@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-whiteboard
+      name: '@local/dsh-whiteboard'
+      config:
+        voiceModel: qwen3.8-omni-flash-realtime
+        voiceRegion: cn-beijing

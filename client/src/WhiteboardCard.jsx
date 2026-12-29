@@ -1,0 +1,180 @@
+import {
+  Component, useEffect, useRef, useSyncExternalStore, createElement as h, Fragment,
+} from 'react';
+import { Icon } from './icons.jsx';
+import { MiniPreview } from './MiniPreview.jsx';
+import { WhiteboardOverlay } from './WhiteboardOverlay.jsx';
+import styles from './styles.css';
+
+class WhiteboardUiBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('[dsh-whiteboard] UI render failed', error, info?.componentStack);
+  }
+
+  render() {
+    if (this.state.error) {
+      const detail = String(this.state.error?.stack || this.state.error);
+      const t = this.props.t ?? (key => key);
+      return (
+        <div data-dsh-wb-error-report="" className="dsh-wb-error-report" role="alert">
+          <div className="dsh-wb-error-report-head">
+            <strong>{t('ui.error.title')}</strong>
+            <button type="button" onClick={() => this.setState({ error: null })}>{t('ui.error.retry')}</button>
+          </div>
+          <p>{t('ui.error.body')}</p>
+          <details>
+            <summary>{t('ui.error.details')}</summary>
+            <pre>{detail}</pre>
+          </details>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSession }) {
+  const snapshot = useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot);
+  const draft = useInput(state => state.draft);
+  const phase = useInput(state => state.phase);
+  const useSessionHook = typeof useSession === 'function' ? useSession : selector => undefined;
+  const running = Boolean(useSessionHook(state => state?.running));
+  const triggerRef = useRef(null);
+  const submitTranscriptRef = useRef(null);
+  const pendingVoiceRef = useRef([]);
+  const draftRef = useRef(draft ?? '');
+  draftRef.current = draft ?? '';
+  const runningRef = useRef(running);
+  runningRef.current = running;
+
+  useEffect(() => {
+    client.retain();
+    return () => client.release();
+  }, [client]);
+
+  useEffect(() => {
+    if (phase !== 'plain' || pendingVoiceRef.current.length === 0 || !inputActions) return;
+    const combined = pendingVoiceRef.current.splice(0).join('\n');
+    const current = draftRef.current;
+    inputActions.setDraft(current.trim() ? `${current.replace(/\s+$/, '')}\n${combined}` : combined);
+  }, [phase, draft, inputActions]);
+
+  submitTranscriptRef.current = async text => {
+    const clean = String(text ?? '').trim();
+    if (!clean) return 'empty';
+    if (phase && phase !== 'plain') {
+      pendingVoiceRef.current = [...pendingVoiceRef.current.slice(-4), clean];
+      return 'locked';
+    }
+    if (typeof client.sendMessage === 'function' && typeof client.sendPrompt === 'function') {
+      try {
+        const mode = runningRef.current ? 'steer' : 'queue';
+        const result = await client.sendMessage(clean, mode);
+        if (!result?.ok) return 'error';
+        return mode === 'steer' ? 'steered' : 'sent';
+      } catch {
+        return 'error';
+      }
+    }
+    if (!inputActions) return 'locked';
+    const current = draft ?? '';
+    if (current.trim() === '') {
+      inputActions.setDraft(clean);
+      inputActions.submit();
+      return 'sent';
+    }
+    inputActions.setDraft(`${current.replace(/\s+$/, '')}\n${clean}`);
+    return 'drafted';
+  };
+
+  const board = snapshot.board;
+  const count = board?.elements?.length ?? 0;
+  const loading = snapshot.loading && !board;
+  const connectionError = snapshot.error && !board;
+  const offline = Boolean(snapshot.error);
+  const syncing = snapshot.syncing;
+  const agentUpdated = Boolean(snapshot.agentUnread) && !offline && !syncing;
+  let subtitle;
+  if (loading) subtitle = t('card.loading');
+  else if (connectionError) subtitle = t('card.error');
+  else if (offline) subtitle = t('card.subtitle.offline');
+  else if (syncing) subtitle = t('card.subtitle.syncing');
+  else if (agentUpdated) subtitle = t('card.subtitle.agent').replace('{count}', String(count));
+  else if (count > 0) subtitle = t('card.subtitle.count').replace('{count}', String(count));
+  else if (board) subtitle = t('card.subtitle.blank');
+  else subtitle = t('card.subtitle.empty');
+
+  const open = () => {
+    if (loading) return;
+    if (connectionError) {
+      client.retry();
+      return;
+    }
+    client.setOpen(true);
+  };
+
+  const close = () => {
+    client.setOpen(false);
+    triggerRef.current?.focus?.({ preventScroll: true });
+  };
+
+  return (
+    <WhiteboardUiBoundary t={t}>
+      <style>{styles}</style>
+      <div className="dsh-wb-card-wrap" data-dsh-whiteboard-card="">
+        <button
+          ref={triggerRef}
+          type="button"
+          className={`dsh-wb-card ${agentUpdated ? 'has-agent-update' : ''} ${offline ? 'has-error' : ''}`}
+          onClick={open}
+          aria-haspopup="dialog"
+          aria-expanded={snapshot.open}
+          aria-label={`${t('card.title')} — ${subtitle} — ${connectionError ? t('board.retry') : t('card.open')}`}
+        >
+          <span className="dsh-wb-card-thumb" aria-hidden="true">
+            {board && count > 0 ? (
+              <MiniPreview board={board} />
+            ) : (
+              <span className="dsh-wb-card-thumb-empty">
+                <Icon name={connectionError ? 'close' : 'board'} size={23} strokeWidth={1.8} />
+              </span>
+            )}
+          </span>
+          <span className="dsh-wb-card-copy">
+            <span className="dsh-wb-card-title-row">
+              <span className="dsh-wb-card-title">{t('card.title')}</span>
+              {!connectionError && <span className="dsh-wb-card-badge">{t('card.badge')}</span>}
+            </span>
+            <span className="dsh-wb-card-subtitle">{subtitle}</span>
+          </span>
+          <span className="dsh-wb-card-cta">
+            {connectionError ? t('board.retry') : t('card.open')}
+            <Icon name="chevron" size={15} />
+          </span>
+        </button>
+      </div>
+      {snapshot.open && board && (
+        <WhiteboardOverlay
+          client={client}
+          board={board}
+          live={snapshot.live}
+          running={running}
+          t={t}
+          onClose={close}
+          transcriptSubmitRef={submitTranscriptRef}
+          inputActions={inputActions}
+          useInput={useInput}
+        />
+      )}
+    </WhiteboardUiBoundary>
+  );
+}

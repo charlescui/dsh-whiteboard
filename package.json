@@ -1,0 +1,54 @@
+{
+  "name": "@local/dsh-whiteboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A shared visual whiteboard for DeepSeek Harness conversations, with Agent tools and optional Qwen Omni realtime voice input.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/charlescui/dsh-whiteboard.git"
+  },
+  "homepage": "https://github.com/charlescui/dsh-whiteboard#readme",
+  "bugs": {
+    "url": "https://github.com/charlescui/dsh-whiteboard/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "client/src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}
