@@ -9,6 +9,8 @@ test('Host plugin wires the tool, RPC mutations, live prompt context and voice r
   const directory = await mkdtemp(join(tmpdir(), 'dsh-whiteboard-host-'));
   const previousHome = process.env.DSH_HOME;
   process.env.DSH_HOME = directory;
+  const previousKey = process.env.DASHSCOPE_API_KEY;
+  delete process.env.DASHSCOPE_API_KEY;
   try {
     const tools = [];
     const events = {};
@@ -113,10 +115,14 @@ test('Host plugin wires the tool, RPC mutations, live prompt context and voice r
     assert.equal(readTool.view.cx, 900);
     assert.equal(readTool.bounds.x, 100);
     assert.equal(readTool.nextBlankArea.w, 1200);
+    const arrowId = toolResult.elements[0].id;
+    await rpcHandler('selection.set', { sessionId: 'host-session', ids: [arrowId, 'nonexistent'] }, signal, owner);
     const contextText = promptContext.text({ agent: { id: 'host-session', session: { id: 'host-session' } } });
     assert.match(contextText, /Shared whiteboard \(live\)/);
     assert.match(contextText, /用户通过 RPC 写的/);
     assert.match(contextText, /arrow/);
+    assert.ok(contextText.includes('“这里”）：' + arrowId));
+    assert.doesNotMatch(contextText, /nonexistent/);
     assert.match(contextText, /User viewport: center \(900, 500\)/);
     assert.equal(promptContext.text({ agent: { id: 'another-session' } }), '');
 
@@ -136,6 +142,7 @@ test('Host plugin wires the tool, RPC mutations, live prompt context and voice r
 
     for (const dispose of disposers.reverse()) await dispose();
   } finally {
+    if (previousKey !== undefined) process.env.DASHSCOPE_API_KEY = previousKey;
     if (previousHome === undefined) delete process.env.DSH_HOME;
     else process.env.DSH_HOME = previousHome;
     await rm(directory, { recursive: true, force: true });

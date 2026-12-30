@@ -78,6 +78,7 @@ export function estimateTextHeight(element, text) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return element.h;
+  if (element.lesson) return clamp(lessonLayout(ctx, { ...element, text }).height, 48, BOARD_HEIGHT);
   ctx.font = `${element.type === 'sticky' ? 600 : 500} ${fontSize}px ${FONT_FAMILY}`;
   const lines = wrapText(ctx, text, innerW);
   return clamp(Math.ceil(lines.length * fontSize * 1.34 + padding * 2 + 8), 24, BOARD_HEIGHT);
@@ -107,6 +108,59 @@ function drawTextBlock(ctx, text, x, y, w, h, fontSize, color, align, theme, { p
     const tx = align === 'center' ? innerX + innerW / 2 : innerX;
     ctx.fillText(line, tx, startY + index * lineHeight, innerW);
   });
+  ctx.restore();
+}
+
+// Wrap the complete row once so letters do not jump while the pen advances.
+const rowLayouts = new WeakMap();
+
+function lessonLayout(ctx, element) {
+  if (rowLayouts.has(element)) return rowLayouts.get(element);
+  const [work, ...notes] = element.text.split('\n');
+  const size = element.fontSize;
+  const noteSize = Math.round(size * 0.7);
+  const width = Math.max(20, element.w - 70);
+  const mainFont = `600 ${size}px ${FONT_FAMILY}`;
+  const noteFont = `500 ${noteSize}px ${FONT_FAMILY}`;
+  ctx.font = mainFont;
+  const main = wrapText(ctx, work, width);
+  ctx.font = noteFont;
+  const why = notes.length ? wrapText(ctx, notes.join('\n'), width) : [];
+  const height = Math.ceil(19 + (main.length * size + why.length * noteSize) * 1.34);
+  const layout = { main, why, mainFont, noteFont, noteSize, height };
+  rowLayouts.set(element, layout);
+  return layout;
+}
+
+function drawLesson(ctx, element, theme, color, reveal) {
+  const { x, y, w, h, fontSize } = element;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  const { main, why, mainFont, noteFont, noteSize } = lessonLayout(ctx, element);
+  const number = String(element.lesson.number).padStart(2, '0');
+  ctx.font = `600 19px ${FONT_FAMILY}`;
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = theme.brand;
+  ctx.fillText(number, x + 4, y + 13, 34);
+  ctx.fillStyle = theme.border;
+  ctx.fillRect(x + 15, y + 42, 2, Math.max(0, h - 53));
+  let top = y + 6;
+  const paint = (lines, font, size, ink, fraction) => {
+    ctx.font = font;
+    ctx.fillStyle = ink;
+    let remaining = Math.ceil(lines.join('').length * clamp(fraction, 0, 1));
+    for (const line of lines) {
+      const text = remaining >= line.length ? line : Array.from(line).slice(0, Math.max(0, remaining)).join('');
+      if (text) ctx.fillText(text, x + 56, top);
+      remaining -= line.length;
+      top += size * 1.34;
+    }
+  };
+  paint(main, mainFont, fontSize, color, reveal / 0.5);
+  top += 6;
+  paint(why, noteFont, noteSize, theme.secondary, (reveal - 0.5) / 0.5);
   ctx.restore();
 }
 
@@ -180,6 +234,10 @@ export function drawElement(ctx, element, theme, { placeholder = '', placeholder
   };
   switch (element.type) {
     case 'text': {
+      if (element.lesson && !skipText) {
+        drawLesson(ctx, element, theme, textColor, opacity);
+        break;
+      }
       if (!skipText) drawTextBlock(ctx, element.text, element.x, element.y, element.w, element.h, fontSize, textColor, element.align || 'left', theme, { padding: 4, valign: 'top', ...textOpts });
       break;
     }

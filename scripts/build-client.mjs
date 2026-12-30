@@ -14,7 +14,7 @@ const result = await build({
   target: ['chrome110'],
   jsxFactory: 'h',
   jsxFragment: 'Fragment',
-  external: ['react', 'react-dom'],
+  external: ['react', 'react-dom', '@deepseek-ai/dsh-client-ui-primitives/client'],
   loader: { '.css': 'text' },
   minify: false,
   legalComments: 'none',

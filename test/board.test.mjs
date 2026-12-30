@@ -160,7 +160,7 @@ test('prompt context carries a live, bounded snapshot', () => {
   const turnTwo = boardPromptContext(state, 6500, 2);
   assert.notEqual(turnOne, turnTwo);
   assert.match(turnOne, /session turn: 1/);
-  assert.match(turnOne, /Never say you cannot see the whiteboard/);
+  assert.match(turnOne, /白板附图/);
 });
 
 test('board service persists, reloads and wakes waiters', async () => {

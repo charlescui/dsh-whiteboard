@@ -14,7 +14,7 @@ const EMPTY_INPUT = Object.freeze({ draft: '', phase: 'plain', queue: [] });
 export function BoardComposer({ t, client, running = false, inputActions, useInput }) {
   const [value, setValue] = useState('');
   const [notice, setNotice] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [submission, setSubmission] = useState(null);
   const textareaRef = useRef(null);
   const noticeTimerRef = useRef(null);
   const useInputState = typeof useInput === 'function' ? useInput : selector => selector(EMPTY_INPUT);
@@ -22,7 +22,7 @@ export function BoardComposer({ t, client, running = false, inputActions, useInp
   const phase = useInputState(state => state.phase) ?? 'plain';
   const queue = useInputState(state => state.queue) ?? [];
   const sending = phase !== 'plain';
-  const busy = sending || submitting;
+  const busy = sending || Boolean(submission);
   const queued = Array.isArray(queue) ? queue.length : 0;
 
   useEffect(() => () => {
@@ -49,9 +49,9 @@ export function BoardComposer({ t, client, running = false, inputActions, useInp
     const text = value.trim();
     if (!text || busy || (!client && !inputActions)) return;
     if (typeof client?.sendMessage === 'function' && typeof client?.sendPrompt === 'function') {
-      setSubmitting(true);
+      const mode = running ? 'steer' : 'queue';
+      setSubmission(mode);
       try {
-        const mode = running ? 'steer' : 'queue';
         const result = await client.sendMessage(text, mode);
         if (!result?.ok) throw new Error(result?.error || t('composer.error'));
         setValue('');
@@ -59,7 +59,7 @@ export function BoardComposer({ t, client, running = false, inputActions, useInp
       } catch (error) {
         flash(t('composer.error').replace('{message}', error instanceof Error ? error.message : String(error)));
       } finally {
-        setSubmitting(false);
+        setSubmission(null);
         requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
       }
       return;
@@ -88,8 +88,8 @@ export function BoardComposer({ t, client, running = false, inputActions, useInp
   const statusText = notice || (
     sending
       ? t('composer.sending')
-      : submitting
-        ? (running ? t('composer.sendingSteer') : t('composer.sending'))
+      : submission
+        ? (submission === 'steer' ? t('composer.sendingSteer') : t('composer.sending'))
         : running
           ? t('composer.interjectHint')
           : queued > 0

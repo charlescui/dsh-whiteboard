@@ -4,3 +4,4 @@ node_modules/
 .env.*
 *.log
 npm-debug.log*
+/local-dsh-whiteboard-*.tgz

@@ -55,7 +55,7 @@ function createShapeDraft(inter, color, t) {
 }
 
 export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
-  board, t, tool, color, selection, setSelection, editingId, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange,
+  board, preview, onInk, t, tool, color, selection, setSelection, editingId, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange,
 }, ref) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
@@ -63,6 +63,9 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
   const viewRef = useRef({ scale: 0.5, tx: 0, ty: 0 });
   const boardRef = useRef(board);
   boardRef.current = board;
+  const previewRef = useRef(null);
+  previewRef.current = preview;
+  const previousDraft = useRef(null);
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
   const editingRef = useRef(editingId);
@@ -74,7 +77,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
   const tRef = useRef(t);
   tRef.current = t;
   const callbacksRef = useRef({});
-  callbacksRef.current = { setSelection, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange };
+  callbacksRef.current = { onInk, setSelection, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange };
   const interactionRef = useRef(null);
   const spaceRef = useRef(false);
   const userMovedRef = useRef(false);
@@ -153,7 +156,16 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
     const renderState = renderStateRef.current;
     const elements = displayElements();
     const frameNow = typeof performance !== 'undefined' ? performance.now() : 0;
+    const markVisible = (element, draft) => {
+      const left = element.x * scale + tx;
+      const top = element.y * scale + ty;
+      if (left < rect.width && top < rect.height && left + element.w * scale > 0 && top + element.h * scale > 0) {
+        callbacksRef.current.onInk?.(element, draft);
+      }
+    };
     for (const element of elements) {
+      if ((element.x + element.w) * scale + tx < -24 || element.x * scale + tx > rect.width + 24
+        || (element.y + element.h) * scale + ty < -24 || element.y * scale + ty > rect.height + 24) continue;
       const isEditing = element.id === editingRef.current;
       let reveal = 1;
       const animation = revealRef.current.items.get(element.id);
@@ -161,7 +173,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
         const raw = (frameNow - animation.startAt) / Math.max(1, animation.duration);
         if (raw <= 0) continue;
         const linear = clamp(raw, 0, 1);
-        reveal = 1 - Math.pow(1 - linear, 3);
+        reveal = element.lesson ? linear : 1 - Math.pow(1 - linear, 3);
       }
       drawElement(ctx, element, theme, {
         placeholder: element.type === 'text' ? tr('board.placeholder.text') : tr('board.placeholder.sticky'),
@@ -169,6 +181,17 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
         skipText: isEditing,
         reveal,
       });
+      if (!isEditing && reveal > 0 && !renderState.previewMap.has(element.id)) markVisible(element, false);
+    }
+    if (previewRef.current) {
+      // Streaming drafts are paint-only. They never participate in hit tests or undo.
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      for (const element of previewRef.current.diagram ?? [previewRef.current]) {
+        drawElement(ctx, element, theme);
+        markVisible(element, true);
+      }
+      ctx.restore();
     }
     if (renderState.draft) {
       drawElement(ctx, renderState.draft, theme, { skipText: renderState.draft.id === editingRef.current });
@@ -203,6 +226,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
   // drawn progressively) instead of appearing as one finished block. User
   // edits, initial board loads, reloads and reduced-motion mode stay instant.
   useEffect(() => {
+    if (preview) previousDraft.current = preview;
     const current = board;
     const previous = prevBoardRef.current;
     prevBoardRef.current = current;
@@ -212,16 +236,22 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
       && typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
-    const previousIds = new Set((previous.elements ?? []).map(element => element.id));
+    const previousIds = new Map(previous.elements.map(element => [element.id, element]));
+    const draft = previousDraft.current;
+    previousDraft.current = null;
     const added = (current.elements ?? []).filter(
-      element => !previousIds.has(element.id) && element.createdBy === 'agent',
+      element => current.lastActor === 'agent' && element.createdBy === 'agent'
+        && (!previousIds.has(element.id) || (element.lesson && element.text !== previousIds.get(element.id).text))
+        && !(draft && draft.revision === previous.revision && (draft.diagram
+          ? draft.diagram.some(e => e.type === element.type && e.text === element.text && e.x === element.x && e.y === element.y)
+          : draft.text === element.text)),
     );
     if (added.length === 0) return;
     const registry = revealRef.current;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     let latestEnd = now;
     for (const item of registry.items.values()) latestEnd = Math.max(latestEnd, item.startAt + item.duration);
-    let cursor = latestEnd + 55;
+    let cursor = latestEnd;
     const sequential = added.length <= 7;
     const durationFor = element => {
       if (element.type === 'draw') {
@@ -229,6 +259,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
         return Math.min(780, Math.max(220, 180 + pairs * 16));
       }
       if (element.type === 'line' || element.type === 'arrow') return 340;
+      if (element.lesson) return clamp(390 + element.text.length * 16, 480, 1050);
       if (element.type === 'text') return 280;
       return 300;
     };
@@ -252,7 +283,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
       }
     };
     registry.raf = requestAnimationFrame(tick);
-  }, [board?.revision]);
+  }, [board?.revision, preview?.id]);
 
   useEffect(() => () => {
     if (revealRef.current.raf) cancelAnimationFrame(revealRef.current.raf);
@@ -312,6 +343,41 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
     }, { userMoved: false });
   }, [applyFit]);
 
+  // Reserve a stable writing area instead of re-centering every line. On a
+  // long lesson follow the current section until the student pans or zooms.
+  const followLesson = useCallback(() => {
+    const state = boardRef.current;
+    const current = previewRef.current ?? state.elements.at(-1);
+    if (userMovedRef.current || interactionRef.current || editingRef.current) return false;
+    // Keep diagrams visible when the model adds a short derivation alongside
+    // them. Only follow a single column for long text-only lessons.
+    if (state.elements.some(e => !e.lesson && e.type !== 'text' && e.createdBy === 'agent')) {
+      const bounds = contentBounds(previewRef.current?.lesson ? [...state.elements, current] : state.elements);
+      if (bounds && bounds.w <= 3600 && bounds.h <= 2000) {
+        applyFit({ x: bounds.x - 44, y: bounds.y - 44, w: bounds.w + 88, h: bounds.h + 88 });
+        return true;
+      }
+    }
+    if (!current?.lesson) return false;
+    const group = state.elements.filter(row => row.lesson?.group === current.lesson.group);
+    const startY = group[0]?.y ?? current.y;
+    const height = Math.max(current.h, 480);
+    applyFit({
+      x: current.x - 12, y: Math.max(startY, current.y + current.h - height),
+      w: current.w + 24, h: height,
+    });
+    return true;
+  }, [applyFit]);
+
+  useEffect(() => {
+    if (!preview?.diagram && (preview || board.lastActor === 'agent')) {
+      const followed = followLesson();
+      if (!followed && !preview && !userMovedRef.current && !interactionRef.current && !editingRef.current
+        && board.elements.length && !board.elements.some(e => e.lesson)) fitAll();
+    }
+    draw();
+  }, [board, preview, followLesson, draw, fitAll]);
+
   const focusBlank = useCallback(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -369,15 +435,17 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
     if (!stage) return undefined;
     const observer = new ResizeObserver(() => {
       if (userMovedRef.current) draw();
-      else fitAll();
+      else if (!followLesson()) fitAll();
     });
     observer.observe(stage);
-    const frame = requestAnimationFrame(() => fitAll());
+    const frame = requestAnimationFrame(() => {
+      if (!followLesson()) fitAll();
+    });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [draw, fitAll]);
+  }, [draw, fitAll, followLesson]);
 
   useEffect(() => {
     const observer = new MutationObserver(() => draw());
@@ -391,7 +459,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
 
   useEffect(() => {
     draw();
-  }, [board, selection, editingId, draw]);
+  }, [selection, editingId, draw]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -711,8 +779,8 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
         const id = newId('st');
         const input = { id, type: 'draw', points: [...interaction.points], color: colorRef.current };
         finish();
-        callbacks.setSelection([id]);
-        callbacks.onToolChange?.('select');
+        // Stay in pen mode between strokes, without selection handles on the ink.
+        callbacks.setSelection([]);
         void commit([{ type: 'add', elements: [input] }], [{ type: 'delete', ids: [id] }], [{ type: 'add', elements: [input] }]);
         return;
       }

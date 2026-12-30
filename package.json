@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-whiteboard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "A shared visual whiteboard for DeepSeek Harness conversations, with Agent tools and optional Qwen Omni realtime voice input.",
+  "description": "A shared whiteboard for each DeepSeek Harness conversation, with Agent tools and optional voice input.",
   "repository": {
     "type": "git",
     "url": "https://github.com/charlescui/dsh-whiteboard.git"
@@ -32,7 +32,8 @@
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "pack:plugin": "npm run check && npm pack"
   },
   "devDependencies": {
     "esbuild": "^0.25.12"

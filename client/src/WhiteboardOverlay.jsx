@@ -43,7 +43,7 @@ export function WhiteboardOverlay({
   const [interrupting, setInterrupting] = useState(false);
   const [liveActionError, setLiveActionError] = useState('');
   const interruptingRef = useRef(false);
-  const wasRunningRef = useRef(false);
+  const [advancing, setAdvancing] = useState(false);
   const [memory, setMemory] = useState(null);
   const [memoryError, setMemoryError] = useState(null);
   const [memoryCopied, setMemoryCopied] = useState(false);
@@ -139,6 +139,7 @@ export function WhiteboardOverlay({
 
   const handleViewChange = useCallback(view => {
     if (!view || !Number.isFinite(view.cx) || !Number.isFinite(view.cy)) return;
+    client.boardView = view;
     const last = lastReportedViewRef.current;
     if (last
       && Math.abs((last.cx ?? 0) - view.cx) < 1
@@ -157,18 +158,40 @@ export function WhiteboardOverlay({
         height: view.height,
         scale: view.scale,
       }).catch(() => {});
-    }, 280);
+    }, last.region === -1 ? 0 : 160);
   }, [client]);
+
+  useEffect(() => {
+    // Send references separately from the debounced viewport. A student can
+    // point at a row and immediately ask "why here?" by text or voice.
+    const frame = requestAnimationFrame(() => {
+      void client.call('selection.set', { sessionId: client.sessionId, ids: selection.slice(0, 12) }).catch(() => {});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [client, selection]);
 
   const focusBlank = useCallback(() => {
     canvasRef.current?.focusBlank?.();
   }, []);
 
-  useEffect(() => {
-    const active = Boolean(running || live?.running);
-    if (active && !wasRunningRef.current) setLiveExpanded(true);
-    wasRunningRef.current = active;
-  }, [running, live?.running]);
+  const advance = async (hint = false) => {
+    if (advancing) return;
+    setAdvancing(true);
+    setLiveActionError('');
+    try {
+      if (live?.reading) {
+        await client.call('live.advance', { sessionId: client.sessionId });
+      } else {
+        const result = await client.sendMessage(t(hint ? 'live.hintPrompt' : 'live.continuePrompt'), running ? 'steer' : 'queue');
+        if (!result?.ok) throw new Error(result?.error || t('error.generic'));
+      }
+    } catch (error) {
+      setLiveExpanded(true);
+      setLiveActionError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setAdvancing(false);
+    }
+  };
 
   const handleInterrupt = useCallback(async () => {
     if (interruptingRef.current) return;
@@ -407,7 +430,9 @@ export function WhiteboardOverlay({
 
   if (!board) return null;
 
+  const preview = live?.preview?.revision === board.revision ? live.preview : null;
   const isEmpty = board.elements.length === 0;
+  const showNext = live?.reading || (!running && client.sendPrompt && (live?.question || live?.paused || board.elements.at(-1)?.lesson));
   const history = historyRef.current;
   const selectedColors = selection.length > 0
     ? [...new Set(board.elements.filter(element => selection.includes(element.id)).map(element => element.color))]
@@ -530,6 +555,10 @@ export function WhiteboardOverlay({
         <LiveTeacher
           t={t}
           live={live}
+          client={client}
+          preview={preview}
+          onAdvance={showNext ? () => advance() : null}
+          advancing={advancing}
           running={running}
           expanded={liveExpanded}
           onToggle={() => setLiveExpanded(value => !value)}
@@ -538,7 +567,7 @@ export function WhiteboardOverlay({
           error={liveActionError}
         />
 
-        <div className="dsh-wb-body">
+        <div className="dsh-wb-body" onPointerDown={() => setLiveExpanded(false)}>
           <aside className="dsh-wb-toolbar" role="toolbar" aria-label={t('board.toolbar.aria')} aria-orientation="vertical">
             <div className="dsh-wb-tool-list">
               {TOOLS.map(item => (
@@ -601,6 +630,8 @@ export function WhiteboardOverlay({
           <WhiteboardCanvas
             ref={canvasRef}
             board={board}
+            preview={preview}
+            onInk={(element, draft) => client.painted(element, draft)}
             t={t}
             tool={tool}
             color={color}
@@ -614,12 +645,12 @@ export function WhiteboardOverlay({
             onViewChange={handleViewChange}
           />
 
-          {isEmpty && (
+          {isEmpty && !preview && (
             <div className="dsh-wb-empty" aria-hidden="true">
               <div className="dsh-wb-empty-orb"><Icon name="sparkle" size={24} /></div>
-              <h2>{t('board.empty.title')}</h2>
-              <p>{t('board.empty.hint')}</p>
-              <span className="dsh-wb-empty-kbd">{t('board.empty.kbd')}</span>
+              <h2>{running ? t('live.prompt') : t('board.empty.title')}</h2>
+              <p>{running ? live?.lastUserMessage || t('live.thinkingHint') : t('board.empty.hint')}</p>
+              {!running && <span className="dsh-wb-empty-kbd">{t('board.empty.kbd')}</span>}
             </div>
           )}
 
@@ -733,7 +764,18 @@ export function WhiteboardOverlay({
           )}
         </div>
 
-        <footer className="dsh-wb-dock" aria-label={t('composer.dock')}>
+        <footer onFocus={() => setLiveExpanded(false)} className="dsh-wb-dock" aria-label={t('composer.dock')}>
+          {live?.question && !live.paused && (
+            <div className="dsh-wb-question">
+              <strong>{t('live.try')}</strong>
+              <span role="status">{live.question}</span>
+              {client.sendPrompt && (
+                <button type="button" className="dsh-wb-live-toggle" disabled={advancing} onClick={() => advance(true)}>
+                  {t('live.hint')}
+                </button>
+              )}
+            </div>
+          )}
           <VoiceConsole
             t={t}
             client={client}

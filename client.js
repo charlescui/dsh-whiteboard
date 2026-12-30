@@ -33,12 +33,11 @@ var import_react10 = require("react");
 // client/src/locales.js
 var NS = "dsh-whiteboard";
 var zh = {
-  "card.title": "\u5171\u4EAB\u767D\u677F",
-  "card.badge": "\u4E0E Agent \u5B9E\u65F6\u5171\u4EAB",
-  "card.subtitle.empty": "\u8FB9\u753B\u8FB9\u8BF4\uFF0C\u548C Agent \u4E00\u8D77\u628A\u60F3\u6CD5\u753B\u51FA\u6765",
+  "card.title": "\u767D\u677F",
+  "card.offline": "\u79BB\u7EBF",
   "card.subtitle.agent": "Agent \u66F4\u65B0\u4E86\u767D\u677F \xB7 {count} \u4E2A\u5143\u7D20",
   "card.subtitle.count": "\u5DF2\u540C\u6B65 \xB7 {count} \u4E2A\u5143\u7D20",
-  "card.subtitle.blank": "\u5DF2\u540C\u6B65 \xB7 \u7A7A\u767D\u753B\u5E03",
+  "card.subtitle.blank": "\u6253\u5F00\u753B\u5E03\uFF0C\u548C Agent \u4E00\u8D77\u753B",
   "card.subtitle.syncing": "\u6B63\u5728\u540C\u6B65\u2026",
   "card.subtitle.offline": "\u540C\u6B65\u4E2D\u65AD\uFF0C\u6B63\u5728\u91CD\u8BD5\u2026",
   "card.open": "\u6253\u5F00\u767D\u677F",
@@ -104,51 +103,70 @@ var zh = {
   "canvas.blankHint": "\u79FB\u5230\u5185\u5BB9\u53F3\u4FA7\u7684\u7A7A\u767D\u533A\u57DF\u7EE7\u7EED\u753B\uFF08\u4E0D\u64E6\u9664\u65E7\u5185\u5BB9\uFF09",
   "composer.dock": "\u767D\u677F\u4EA4\u4E92\u533A",
   "composer.aria": "\u5728\u767D\u677F\u4E0B\u5411 Agent \u8F93\u5165\u6D88\u606F",
-  "composer.placeholder": "\u8F93\u5165\u6216\u7C98\u8D34\u5185\u5BB9\uFF0CEnter \u53D1\u9001\uFF0CShift+Enter \u6362\u884C\u2026",
+  "composer.placeholder": "\u5199\u4E0B\u95EE\u9898\u6216\u4F60\u7684\u60F3\u6CD5\u2026",
   "composer.send": "\u53D1\u9001",
   "composer.hint": "Enter \u53D1\u9001 \xB7 Shift+Enter \u6362\u884C \xB7 Agent \u5DE5\u4F5C\u65F6\u4E5F\u53EF\u7EE7\u7EED\u8F93\u5165",
   "composer.sending": "\u6B63\u5728\u53D1\u9001\u4E0A\u4E00\u6761\u2026",
   "composer.queued": "Agent \u6B63\u5728\u5904\u7406\uFF0C\u5DF2\u6392\u961F {count} \u6761\uFF08\u53EF\u7EE7\u7EED\u8F93\u5165\uFF09",
   "composer.sent": "\u5DF2\u53D1\u9001\u5230\u5F53\u524D\u5BF9\u8BDD",
   "composer.interject": "\u63D2\u8BDD",
-  "composer.interjectPlaceholder": "\u60F3\u5230\u4EC0\u4E48\u5C31\u63D2\u8BDD\uFF1A\u8001\u5E08\u4F1A\u5148\u56DE\u5E94\u4F60\uFF0C\u518D\u7EE7\u7EED\u753B\u2026",
-  "composer.steered": "\u5DF2\u63D2\u8BDD\uFF1A\u8001\u5E08\u4F1A\u5728\u4E0B\u4E00\u6B65\u5148\u56DE\u5E94\u4F60",
+  "composer.interjectPlaceholder": "\u968F\u65F6\u63D2\u8BDD\uFF0C\u6216\u6362\u4E2A\u601D\u8DEF\u2026",
+  "composer.steered": "\u5DF2\u63D2\u8BDD\uFF0C\u6B63\u5728\u5904\u7406\u4F60\u7684\u95EE\u9898",
   "composer.sendingSteer": "\u6B63\u5728\u628A\u63D2\u8BDD\u4EA4\u7ED9\u8001\u5E08\u2026",
   "composer.interjectHint": "\u8001\u5E08\u6B63\u5728\u5DE5\u4F5C \xB7 \u76F4\u63A5\u53D1\u9001 = \u63D2\u8BDD\uFF0C\u8001\u5E08\u4F1A\u5148\u56DE\u5E94\u4F60\uFF1B\u60F3\u7ACB\u523B\u505C\u4E0B\u53EF\u70B9\u4E0A\u65B9\u300C\u6682\u505C\u300D",
   "composer.appended": "\u5BF9\u8BDD\u8F93\u5165\u6846\u91CC\u5DF2\u6709\u8349\u7A3F\uFF0C\u5DF2\u628A\u5185\u5BB9\u8FFD\u52A0\u5230\u8349\u7A3F\uFF1B\u56DE\u5230\u5BF9\u8BDD\u540E\u53D1\u9001\u3002",
   "composer.error": "\u53D1\u9001\u5931\u8D25\uFF1A{message}",
+  "live.imageHint": "\u968F\u63D0\u95EE\u53D1\u9001\u5F53\u524D\u53EF\u89C1\u7684\u767D\u677F\u56FE\u50CF\u3002\u81EA\u52A8\u6A21\u5F0F\u4EC5\u5728\u6709\u65B0\u624B\u5199\u6216\u6807\u6CE8\u65F6\u9644\u56FE\u3002",
+  "live.autoImage": "\u81EA\u52A8\u9644\u56FE",
+  "live.alwaysImage": "\u6BCF\u6B21\u9644\u56FE",
+  "live.noImage": "\u4E0D\u9644\u56FE",
+  "live.inkTime": "\u9996\u7B14",
   "live.aria": "\u8001\u5E08\u8FC7\u7A0B\u76F4\u64AD",
-  "live.status.idle": "\u8001\u5E08\u7A7A\u95F2",
-  "live.status.thinking": "\u8001\u5E08\u6B63\u5728\u601D\u8003",
-  "live.status.drawing": "\u8001\u5E08\u6B63\u5728\u753B\u56FE",
+  "live.status.idle": "\u53EF\u4EE5\u63D0\u95EE\u4E86",
+  "live.status.thinking": "\u6B63\u5728\u8BFB\u9898",
+  "live.status.drawing": "\u6B63\u5728\u677F\u4E66",
   "live.status.explaining": "\u8001\u5E08\u6B63\u5728\u8BB2\u89E3",
   "live.status.done": "\u8FD9\u4E00\u6BB5\u8BB2\u5B8C\u4E86",
   "live.status.paused": "\u5DF2\u6682\u505C\uFF0C\u8F6E\u5230\u4F60",
   "live.status.error": "\u76F4\u64AD\u72B6\u6001\u6682\u65F6\u4E0D\u53EF\u7528",
-  "live.idleHint": "\u76F4\u63A5\u63D0\u95EE\uFF1B\u8001\u5E08\u4F1A\u8FB9\u60F3\u3001\u8FB9\u8BF4\u3001\u8FB9\u753B\u3002",
-  "live.thinkingHint": "\u6B63\u5728\u7406\u89E3\u95EE\u9898\u3001\u7EC4\u7EC7\u4E0B\u4E00\u6B65\u2026",
+  "live.idleHint": "\u628A\u9898\u76EE\u5199\u5728\u4E0B\u9762\uFF0C\u6211\u4EEC\u4E00\u6B65\u4E00\u6B65\u6765\u3002",
+  "live.thinkingHint": "\u53EF\u4EE5\u968F\u65F6\u8865\u5145\u6761\u4EF6\uFF0C\u6216\u8BF4\u8BF4\u4F60\u5361\u5728\u54EA\u4E00\u6B65\u3002",
   "live.drawingHint": "\u6B63\u5728\u628A\u56FE\u5F62\u4E00\u7B14\u4E00\u7B14\u753B\u51FA\u6765\u2026",
   "live.explainingHint": "\u6B63\u5728\u8BB2\u89E3\u5F53\u524D\u8FD9\u4E00\u6B65\u2026",
   "live.doneHint": "\u8FD9\u4E00\u6BB5\u5DF2\u8BB2\u5B8C\uFF0C\u6709\u7591\u95EE\u53EF\u4EE5\u7EE7\u7EED\u95EE\u3002",
   "live.pausedHint": "\u5DF2\u6682\u505C\u3002\u8865\u5145\u4F60\u7684\u60F3\u6CD5\uFF0C\u8001\u5E08\u4F1A\u5148\u56DE\u5E94\u4F60\u3002",
   "live.errorHint": "\u6682\u65F6\u8BFB\u4E0D\u5230\u76F4\u64AD\u72B6\u6001\uFF0C\u767D\u677F\u4ECD\u53EF\u6B63\u5E38\u4F7F\u7528\u3002",
-  "live.drawingDetail": "\u6B63\u5728\u753B\uFF1A{detail}",
-  "live.expand": "\u5C55\u5F00\u601D\u8DEF",
-  "live.collapse": "\u6536\u8D77\u601D\u8DEF",
+  "live.expand": "\u8BB2\u89E3\u8BB0\u5F55",
+  "live.collapse": "\u6536\u8D77\u8BB0\u5F55",
   "live.pause": "\u6682\u505C",
   "live.pausing": "\u6B63\u5728\u6682\u505C\u2026",
   "live.pauseHint": "\u6253\u65AD\u8001\u5E08\u5F53\u524D\u8FD9\u4E00\u6B65\uFF0C\u5148\u542C\u4F60\u8BF4\u3002\u672A\u53D1\u9001\u7684\u6587\u5B57\u4F1A\u4FDD\u7559\u3002",
-  "live.stepOf": "\u7B2C {index}/{total} \u6B65",
   "live.steps": "\u8BB2\u89E3\u6B65\u9AA4",
   "live.planning": "\u6B63\u5728\u5F62\u6210\u8BB2\u89E3\u6B65\u9AA4\u2026",
   "live.noSteps": "\u8FD8\u6CA1\u6709\u6B65\u9AA4\uFF1B\u5F00\u59CB\u8BB2\u89E3\u540E\u4F1A\u9010\u6B65\u51FA\u73B0\u3002",
-  "live.thought": "\u5B9E\u65F6\u601D\u8003",
   "live.liveTag": "\u76F4\u64AD\u4E2D",
   "live.youSaid": "\u4F60\u521A\u624D\u8BF4",
-  "live.thinkingEmpty": "\u8001\u5E08\u8FD8\u5728\u601D\u8003\uFF0C\u601D\u8DEF\u9A6C\u4E0A\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC\u2026",
-  "live.thoughtEmpty": "\u8FD9\u6B21\u6CA1\u6709\u53EF\u663E\u793A\u7684\u601D\u8003\u6587\u672C\uFF1B\u53EF\u4EE5\u770B\u6B65\u9AA4\u548C\u65C1\u767D\u3002",
   "live.reply": "\u6B63\u5728\u8BB2\u89E3",
-  "live.processNote": "\u8FC7\u7A0B\u76F4\u64AD\u4F1A\u628A\u8BB2\u89E3\u6B65\u9AA4\u3001\u5F53\u524D\u601D\u8DEF\u3001\u5DE5\u5177\u52A8\u4F5C\u548C\u7ED8\u56FE\u8FDB\u5EA6\u5B9E\u65F6\u663E\u793A\u5728\u8FD9\u91CC\u3002",
+  "live.processNote": "\u6709\u7591\u95EE\u968F\u65F6\u63D2\u8BDD\u3002\u70B9\u300C\u4E0B\u4E00\u6B65\u300D\u8DF3\u8FC7\u9605\u8BFB\u65F6\u95F4\uFF0C\u6216\u8BA9\u8001\u5E08\u63A5\u7740\u8BB2\u3002",
+  "live.step": "\u7B2C {index} \u6B65",
+  "live.reason": "\u8FD9\u4E00\u6B65\u7684\u4F9D\u636E",
+  "live.reasonHint": "\u6BCF\u4E00\u6B65\u7684\u4F9D\u636E\u4E5F\u4F1A\u5199\u5728\u677F\u4E66\u4E0A\u3002",
+  "live.prompt": "\u5148\u8BFB\u9898",
+  "live.yourTurn": "\u7B49\u4F60\u56DE\u5E94",
+  "live.preview": "\u6B63\u5728\u7ED8\u5236",
+  "live.writing": "\u63A5\u7740\u770B\u8FD9\u4E00\u6B65\u7684\u4F9D\u636E\u3002",
+  "live.next": "\u4E0B\u4E00\u6B65",
+  "live.try": "\u8BA8\u8BBA",
+  "live.hint": "\u7ED9\u4E2A\u63D0\u793A",
+  "live.hintPrompt": "\u8FD9\u4E00\u6B65\u6211\u6709\u70B9\u5361\u4F4F\u4E86\uFF0C\u8BF7\u7ED9\u4E00\u4E2A\u5C0F\u63D0\u793A\uFF0C\u5148\u4E0D\u8981\u544A\u8BC9\u6211\u7B54\u6848\u3002",
+  "live.continuePrompt": "\u8BF7\u4ECE\u5F53\u524D\u677F\u4E66\u63A5\u7740\u8BB2\u4E0B\u4E00\u6B65\uFF0C\u8BF4\u660E\u4E3A\u4EC0\u4E48\u8FD9\u6837\u505A\u3002",
+  "live.once": "\u4EC5\u672C\u8F6E\u5FEB\u753B",
+  "live.effortHint": "\u672C\u4F1A\u8BDD\u7684\u63A8\u7406\u5F3A\u5EA6\u4E5F\u5F71\u54CD\u4E3B\u5BF9\u8BDD\u3002\u201C\u4EC5\u672C\u8F6E\u5FEB\u753B\u201D\u53EA\u5BF9\u4E0B\u4E00\u8F6E\u767D\u677F\u6D88\u606F\u5173\u95ED\u63A8\u7406\uFF0C\u7ED3\u675F\u65F6\u6062\u590D\u3002\u9002\u5408\u753B\u56FE\u548C\u6807\u6CE8\u3002",
+  "live.default": "\u4F1A\u8BDD\u9ED8\u8BA4",
+  "live.low": "\u8F7B\u91CF\u601D\u8003",
+  "live.high": "\u6DF1\u5165\u601D\u8003",
+  "live.max": "\u6700\u6DF1\u601D\u8003",
+  "live.off": "\u5173\u95ED\u63A8\u7406",
   "live.interruptError": "\u6682\u505C\u6CA1\u6709\u6210\u529F\uFF1A{message}\u3002\u8BF7\u518D\u8BD5\u4E00\u6B21\uFF0C\u6216\u76F4\u63A5\u53D1\u9001\u63D2\u8BDD\u3002",
   "live.stepDone": "\u5DF2\u5B8C\u6210",
   "live.stepActive": "\u8FDB\u884C\u4E2D",
@@ -183,7 +201,7 @@ var zh = {
   "voice.idle.hint": "\u70B9\u51FB\u9EA6\u514B\u98CE\uFF0C\u76F4\u63A5\u548C Agent \u8BF4",
   "voice.idle.sub": "\u8BED\u97F3\u8FDB\u5165\u5F53\u524D\u5BF9\u8BDD\uFF0CAgent \u8FB9\u542C\u8FB9\u753B",
   "voice.sent": "\u5DF2\u9001\u5165\u5F53\u524D\u5BF9\u8BDD",
-  "voice.steered": "\u5DF2\u63D2\u8BDD\uFF1A\u8001\u5E08\u4F1A\u5728\u4E0B\u4E00\u6B65\u5148\u56DE\u5E94\u4F60",
+  "voice.steered": "\u5DF2\u63D2\u8BDD\uFF0C\u6B63\u5728\u5904\u7406\u4F60\u7684\u95EE\u9898",
   "voice.sendFailed": "\u53D1\u9001\u5931\u8D25\uFF0C\u8BF7\u518D\u8BD5\u4E00\u6B21",
   "voice.drafted": "\u5DF2\u6709\u8349\u7A3F\uFF0C\u8F6C\u5199\u5DF2\u8FFD\u52A0\u5230\u8F93\u5165\u6846",
   "voice.locked": "\u8F93\u5165\u6846\u6B63\u5FD9\uFF0C\u8F6C\u5199\u5DF2\u6682\u5B58\uFF0C\u7A0D\u540E\u81EA\u52A8\u586B\u5165",
@@ -246,12 +264,11 @@ var zh = {
   "error.generic": "\u64CD\u4F5C\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5"
 };
 var en = {
-  "card.title": "Shared whiteboard",
-  "card.badge": "Live with the Agent",
-  "card.subtitle.empty": "Draw and talk \u2014 think it through with the Agent",
+  "card.title": "Whiteboard",
+  "card.offline": "Offline",
   "card.subtitle.agent": "Agent updated the board \xB7 {count} elements",
   "card.subtitle.count": "Synced \xB7 {count} elements",
-  "card.subtitle.blank": "Synced \xB7 blank canvas",
+  "card.subtitle.blank": "Open the canvas to draw with the Agent",
   "card.subtitle.syncing": "Syncing\u2026",
   "card.subtitle.offline": "Connection interrupted \u2014 retrying\u2026",
   "card.open": "Open whiteboard",
@@ -317,19 +334,24 @@ var en = {
   "canvas.blankHint": "Move to blank space to the right of all content and keep drawing without erasing",
   "composer.dock": "Whiteboard interaction area",
   "composer.aria": "Message the Agent from below the whiteboard",
-  "composer.placeholder": "Type or paste content \u2014 Enter sends, Shift+Enter adds a line\u2026",
+  "composer.placeholder": "Ask or share an idea\u2026",
   "composer.send": "Send",
   "composer.hint": "Enter sends \xB7 Shift+Enter adds a line \xB7 keep typing while the Agent works",
   "composer.sending": "Sending the previous message\u2026",
   "composer.queued": "Agent is working \u2014 {count} message(s) queued (keep typing)",
   "composer.sent": "Sent to this conversation",
   "composer.interject": "Interject",
-  "composer.interjectPlaceholder": "Have a thought? Interject \u2014 the teacher will answer you first, then continue\u2026",
-  "composer.steered": "Interjection sent \u2014 the teacher will respond first at the next step",
+  "composer.interjectPlaceholder": "Ask or change direction\u2026",
+  "composer.steered": "Interjection sent",
   "composer.sendingSteer": "Handing your interjection to the teacher\u2026",
   "composer.interjectHint": "Teacher is working \xB7 sending now = interject; the teacher will answer you first. Use Pause above to stop immediately.",
   "composer.appended": "The chat composer already had a draft, so your text was appended; return to the chat to send it.",
   "composer.error": "Could not send: {message}",
+  "live.imageHint": "Attach the visible board. Auto sends new handwriting and annotations.",
+  "live.autoImage": "Auto image",
+  "live.alwaysImage": "Always attach",
+  "live.noImage": "No image",
+  "live.inkTime": "First ink",
   "live.aria": "Live classroom process",
   "live.status.idle": "Teacher is free",
   "live.status.thinking": "Teacher is thinking",
@@ -345,23 +367,37 @@ var en = {
   "live.doneHint": "This part is finished \u2014 ask a follow-up any time.",
   "live.pausedHint": "Paused. Add your thought and the teacher will respond first.",
   "live.errorHint": "Live status is temporarily unavailable; the board still works.",
-  "live.drawingDetail": "Drawing: {detail}",
-  "live.expand": "Show thinking",
-  "live.collapse": "Hide thinking",
+  "live.expand": "Lesson notes",
+  "live.collapse": "Hide notes",
   "live.pause": "Pause",
   "live.pausing": "Pausing\u2026",
   "live.pauseHint": "Stop the teacher\u2019s current step so they can hear you first. Unsent text is kept.",
-  "live.stepOf": "Step {index} of {total}",
   "live.steps": "Lesson steps",
   "live.planning": "Planning the lesson steps\u2026",
   "live.noSteps": "No steps yet; they will appear as the lesson starts.",
-  "live.thought": "Live thinking",
   "live.liveTag": "LIVE",
   "live.youSaid": "You just said",
-  "live.thinkingEmpty": "The teacher is still thinking; their reasoning will appear here\u2026",
-  "live.thoughtEmpty": "No reasoning text is available for this turn; see the steps and narration.",
   "live.reply": "Now explaining",
-  "live.processNote": "The live feed shows the lesson steps, current reasoning, tool action and drawing progress in real time.",
+  "live.processNote": "Ask a question at any time. Next skips the reading pause or asks the teacher to continue.",
+  "live.step": "Step {index}",
+  "live.reason": "Why this step works",
+  "live.reasonHint": "Look for the reason under each line of work.",
+  "live.prompt": "Reading the question",
+  "live.yourTurn": "Your turn",
+  "live.preview": "Drafting",
+  "live.writing": "Watch for the reason below this line.",
+  "live.next": "Next",
+  "live.try": "Your turn",
+  "live.hint": "Hint",
+  "live.hintPrompt": "I am stuck on this step. Please give me a small hint without revealing the answer.",
+  "live.continuePrompt": "Continue from this board with the next step and explain why it works.",
+  "live.once": "Quick turn",
+  "live.effortHint": "Session effort also affects chat. Quick turn turns off reasoning for one whiteboard turn only.",
+  "live.default": "Session default",
+  "live.low": "Quick",
+  "live.high": "High",
+  "live.max": "Maximum",
+  "live.off": "Reasoning off",
   "live.interruptError": "Pause failed: {message}. Try again or send an interjection directly.",
   "live.stepDone": "Done",
   "live.stepActive": "In progress",
@@ -396,7 +432,7 @@ var en = {
   "voice.idle.hint": "Tap the mic and talk to the Agent",
   "voice.idle.sub": "Speech goes into this conversation while the Agent draws",
   "voice.sent": "Sent to the conversation",
-  "voice.steered": "Interjection sent \u2014 the teacher will respond first at the next step",
+  "voice.steered": "Interjection sent",
   "voice.sendFailed": "Could not send \u2014 try again",
   "voice.drafted": "You had a draft \u2014 the transcript was appended",
   "voice.locked": "Composer busy \u2014 transcript saved and will be added when ready",
@@ -459,288 +495,6 @@ var en = {
   "error.generic": "Something went wrong \u2014 try again"
 };
 
-// client/src/runtime.js
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error ?? "Error");
-}
-function delay(ms, signal) {
-  return new Promise((resolve) => {
-    if (signal?.aborted) return resolve();
-    const timer = setTimeout(done, ms);
-    function done() {
-      clearTimeout(timer);
-      signal?.removeEventListener?.("abort", done);
-      resolve();
-    }
-    signal?.addEventListener?.("abort", done, { once: true });
-  });
-}
-var WhiteboardClient = class {
-  constructor({ sessionId, rpcCall, openVoiceSocket, fallbackError, sendPrompt }) {
-    this.sessionId = sessionId;
-    this.rpcCall = rpcCall;
-    this.openVoiceSocket = openVoiceSocket;
-    this.sendPrompt = sendPrompt;
-    this.fallbackError = fallbackError;
-    this.state = {
-      board: null,
-      live: null,
-      liveError: null,
-      loading: true,
-      error: null,
-      syncing: false,
-      interrupting: false,
-      open: false,
-      agentUnread: false,
-      lastError: null
-    };
-    this.listeners = /* @__PURE__ */ new Set();
-    this.refs = 0;
-    this.abort = null;
-    this.loopPromise = null;
-    this.livePromise = null;
-    this.loopToken = null;
-    this.pendingMutations = 0;
-    this.getSnapshot = this.getSnapshot.bind(this);
-    this.subscribe = this.subscribe.bind(this);
-  }
-  getSnapshot() {
-    return this.state;
-  }
-  subscribe(listener) {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  }
-  _set(patch) {
-    this.state = { ...this.state, ...patch };
-    for (const listener of [...this.listeners]) {
-      try {
-        listener();
-      } catch {
-      }
-    }
-  }
-  async _call(endpoint, payload, signal) {
-    const result = await this.rpcCall(endpoint, payload, signal);
-    if (!result || result.ok !== true) {
-      const error = new Error(result?.error?.message || this.fallbackError);
-      error.code = result?.error?.code;
-      throw error;
-    }
-    return result.value;
-  }
-  retain() {
-    this.refs += 1;
-    if (this.refs === 1) this.startSync();
-  }
-  release() {
-    this.refs = Math.max(0, this.refs - 1);
-    if (this.refs === 0) this.stopSync();
-  }
-  startSync() {
-    if (this.loopPromise) return;
-    const abort = new AbortController();
-    const token = {};
-    this.abort = abort;
-    this.loopToken = token;
-    this.loopPromise = this._loop(abort.signal, token).finally(() => {
-      if (this.loopToken === token) {
-        this.loopPromise = null;
-        this.abort = null;
-        this.loopToken = null;
-      }
-    });
-    this.livePromise = this._liveLoop(abort.signal, token).finally(() => {
-      if (this.loopToken === token) this.livePromise = null;
-    });
-  }
-  stopSync() {
-    this.loopToken = null;
-    this.abort?.abort();
-    this.abort = null;
-    this.loopPromise = null;
-    this.livePromise = null;
-  }
-  retry() {
-    this.stopSync();
-    this._set({ loading: this.state.board === null, error: null });
-    this.startSync();
-  }
-  async _loop(signal, token) {
-    let since = null;
-    while (!signal.aborted && this.loopToken === token) {
-      try {
-        const endpoint = since === null ? "state" : "wait";
-        const payload = since === null ? { sessionId: this.sessionId } : { sessionId: this.sessionId, since };
-        const value = await this._call(endpoint, payload, signal);
-        if (signal.aborted || this.loopToken !== token) break;
-        const board = value?.board ?? value;
-        if (!board || !Number.isInteger(board.revision)) throw new Error(this.fallbackError);
-        const advanced = since === null || board.revision > since;
-        const current = this.state.board;
-        if (!current || board.revision >= current.revision) {
-          const freshAgentChange = board.lastActor === "agent" && (!current || board.revision > current.revision);
-          this._set({
-            board,
-            loading: false,
-            error: null,
-            ...freshAgentChange ? { agentUnread: true } : {}
-          });
-        }
-        since = Math.max(board.revision, since ?? -1);
-        if (!advanced) await delay(180, signal);
-      } catch (error) {
-        if (signal.aborted || this.loopToken !== token) break;
-        this._set({ loading: false, error: errorMessage(error) });
-        since = null;
-        await delay(1200, signal);
-      }
-    }
-  }
-  async mutate(ops, { lenient = false } = {}) {
-    this.pendingMutations += 1;
-    this._set({ syncing: true, lastError: null });
-    try {
-      const board = await this._call("mutate", { sessionId: this.sessionId, ops, lenient });
-      if (board && Number.isInteger(board.revision) && (!this.state.board || board.revision >= this.state.board.revision)) {
-        this._set({
-          board,
-          loading: false,
-          error: null,
-          ...board.lastActor === "user" ? { agentUnread: false } : {}
-        });
-      }
-      return board;
-    } catch (error) {
-      this._set({ lastError: errorMessage(error) });
-      throw error;
-    } finally {
-      this.pendingMutations = Math.max(0, this.pendingMutations - 1);
-      this._set({ syncing: this.pendingMutations > 0 });
-    }
-  }
-  /** Poll the ephemeral live-classroom feed: current step, narration, thought and reply tails. */
-  async _liveLoop(signal, token) {
-    let since = null;
-    while (!signal.aborted && this.loopToken === token) {
-      try {
-        const endpoint = since === null ? "live.get" : "live.wait";
-        const payload = since === null ? { sessionId: this.sessionId } : { sessionId: this.sessionId, since };
-        const live = await this._call(endpoint, payload, signal);
-        if (signal.aborted || this.loopToken !== token) break;
-        if (!live || !Number.isInteger(live.revision)) throw new Error(this.fallbackError);
-        this._set({ live, liveError: null });
-        const advanced = since === null || live.revision !== since;
-        since = live.revision;
-        if (!advanced) await delay(160, signal);
-      } catch (error) {
-        if (signal.aborted || this.loopToken !== token) break;
-        this._set({ liveError: errorMessage(error) });
-        since = null;
-        await delay(1200, signal);
-      }
-    }
-  }
-  /**
-   * Send text through the same Session input path as the main composer.
-   * `steer` interrupts the running turn at its next step boundary; `queue`
-   * starts or appends a normal turn when the Agent is idle.
-   */
-  async sendMessage(text, mode = "queue") {
-    if (typeof this.sendPrompt !== "function") throw new Error("\u5F53\u524D\u4F1A\u8BDD\u5C1A\u672A\u51C6\u5907\u597D\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
-    return await this.sendPrompt(text, mode);
-  }
-  /** Ask the Host to cancel the running turn while keeping pending inbox input. */
-  async interrupt() {
-    if (this.state.interrupting) return this.state.live;
-    this._set({ interrupting: true });
-    try {
-      const live = await this._call("interrupt", { sessionId: this.sessionId });
-      if (live && Number.isInteger(live.revision)) {
-        const current = this.state.live;
-        if (!current || live.revision >= current.revision) this._set({ live });
-      }
-      return live;
-    } finally {
-      this._set({ interrupting: false });
-    }
-  }
-  async call(endpoint, payload, signal) {
-    return await this._call(endpoint, payload, signal);
-  }
-  openVoice() {
-    return this.openVoiceSocket();
-  }
-  setOpen(open) {
-    this._set(open === true ? { open: true, agentUnread: false } : { open: false });
-  }
-  clearLastError() {
-    if (this.state.lastError !== null) this._set({ lastError: null });
-  }
-};
-
-// client/src/WhiteboardCard.jsx
-var import_react9 = require("react");
-
-// client/src/icons.jsx
-var import_react = require("react");
-var P = {
-  select: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5.5 3.5 18.5 11l-5.4 1.7L15.6 20l-2.4 1.1-2.5-7.2-4.5 3.6L5.5 3.5Z" }),
-  hand: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8.5 11V5.8a1.4 1.4 0 0 1 2.8 0V10" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M11.3 10V4.6a1.4 1.4 0 0 1 2.8 0V10" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M14.1 10V5.6a1.4 1.4 0 0 1 2.8 0v6.9c0 4-2.6 6.5-5.9 6.5-2.7 0-4.3-1.3-5.8-3.7l-2-3.6a1.5 1.5 0 0 1 2.4-1.7l1.7 1.7V9.5a1.4 1.4 0 0 1 2.8 0V12" })),
-  text: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5 6V4h14v2M12 4v16M8.5 20h7" })),
-  sticky: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5 4h14v10l-5 6H5V4Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M14 20v-6h5" })),
-  rect: /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "3.5", y: "5", width: "17", height: "14", rx: "2.5" }),
-  ellipse: /* @__PURE__ */ (0, import_react.createElement)("ellipse", { cx: "12", cy: "12", rx: "8.5", ry: "6.8" }),
-  diamond: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m12 3 9 9-9 9-9-9 9-9Z" }),
-  arrow: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 18 19 5" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12.5 5H19v6.5" })),
-  line: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4.5 18.5 19.5 5.5" }),
-  pen: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m4 20 4.2-1 10.5-10.5a2.2 2.2 0 0 0-3.1-3.1L5 15.9 4 20Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m14 6.5 3.5 3.5" })),
-  eraser: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m8.2 19-4.3-4.3a1.5 1.5 0 0 1 0-2.1l8-8a1.5 1.5 0 0 1 2.1 0l4.6 4.6a1.5 1.5 0 0 1 0 2.1L13.5 19" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M10.5 8.5 15.5 13.5M8.2 19H20" })),
-  undo: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8 5 3.5 9.5 8 14" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M3.5 9.5H14a6 6 0 0 1 0 12h-2" })),
-  redo: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m16 5 4.5 4.5L16 14" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M20.5 9.5H10a6 6 0 0 0 0 12h2" })),
-  close: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m6 6 12 12M18 6 6 18" }),
-  settings: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2L5 5.9 3 9.3l2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" })),
-  mic: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "9", y: "3", width: "6", height: "12", rx: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" })),
-  stop: /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "6.5", y: "6.5", width: "11", height: "11", rx: "2.5" }),
-  plus: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12 5v14M5 12h14" }),
-  minus: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5 12h14" }),
-  fit: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" }), /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "8", y: "8", width: "8", height: "8", rx: "1.5" })),
-  trash: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 7h16M9 7V4h6v3M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5" })),
-  send: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m21 3-7.2 18-4-7.8L3 9.2 21 3Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M9.8 13.2 21 3" })),
-  check: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m5 12.5 4.3 4.3L19 6.8" }),
-  chevron: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m9 5 7 7-7 7" }),
-  sparkle: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12 3.5 13.7 8.3 18.5 10 13.7 11.7 12 16.5 10.3 11.7 5.5 10 10.3 8.3 12 3.5Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m18.5 16 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" })),
-  wave: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" })),
-  volume: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 10v4h3.5l4.5 4V6l-4.5 4H4Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" })),
-  lock: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "5", y: "10.5", width: "14", height: "10", rx: "2.5" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" })),
-  memory: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M6.5 4.5h11A1.5 1.5 0 0 1 19 6v13.5l-6.5-3.5-6.5 3.5V6a1.5 1.5 0 0 1 1.5-1.5Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8.5 9h7M8.5 12.5h4.5" })),
-  copy: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "8.5", y: "8.5", width: "11", height: "11", rx: "2" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" })),
-  board: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "3.5", y: "4.5", width: "17", height: "14", rx: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M7.5 9h5M7.5 13h2.5" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m13 14 4.5-4.5" })),
-  more: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "5", cy: "12", r: "1", fill: "currentColor", stroke: "none" }), /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "12", cy: "12", r: "1", fill: "currentColor", stroke: "none" }), /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "19", cy: "12", r: "1", fill: "currentColor", stroke: "none" }))
-};
-function Icon({ name, size = 18, strokeWidth = 1.8 }) {
-  return /* @__PURE__ */ (0, import_react.createElement)(
-    "svg",
-    {
-      className: `dsh-wb-icon dsh-wb-icon-${name}`,
-      width: size,
-      height: size,
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth,
-      strokeLinecap: "round",
-      strokeLinejoin: "round",
-      "aria-hidden": "true",
-      focusable: "false"
-    },
-    P[name] ?? P.board
-  );
-}
-
-// client/src/MiniPreview.jsx
-var import_react2 = require("react");
-
 // client/src/constants.js
 var BOARD_WIDTH = 1600;
 var BOARD_HEIGHT = 1e3;
@@ -784,130 +538,6 @@ function newId(prefix = "el") {
   const random = globalThis.crypto?.randomUUID?.().replaceAll("-", "").slice(0, 12) ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   return `${prefix}_${random}`;
 }
-
-// client/src/space.js
-function contentBounds(elements) {
-  const list = Array.isArray(elements) ? elements : [];
-  if (list.length === 0) return null;
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const element of list) {
-    minX = Math.min(minX, element.x);
-    minY = Math.min(minY, element.y);
-    maxX = Math.max(maxX, element.x + element.w);
-    maxY = Math.max(maxY, element.y + element.h);
-  }
-  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
-}
-function fallbackBounds() {
-  return { x: 0, y: 0, w: BOARD_WIDTH, h: BOARD_HEIGHT };
-}
-
-// client/src/MiniPreview.jsx
-function strokeOf(color) {
-  return color === "ink" ? "var(--dsw-alias-label-primary, #334155)" : PALETTE[color]?.hex ?? PALETTE.blue.hex;
-}
-function textOf(color) {
-  return color === "ink" ? "var(--dsw-alias-label-primary, #334155)" : PALETTE[color]?.text ?? PALETTE.blue.text;
-}
-function pointsPath(element) {
-  const values = element.points?.length ? element.points : [0, 1, 1, 0];
-  const parts = [];
-  for (let index = 0; index + 1 < values.length; index += 2) {
-    const x = element.x + element.w * values[index];
-    const y = element.y + element.h * values[index + 1];
-    parts.push(`${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`);
-  }
-  return parts.join(" ");
-}
-function shortLines(text, first = 10, second = 8) {
-  const cleaned = String(text ?? "").replace(/\s+/g, " ").trim();
-  if (!cleaned) return [];
-  if (cleaned.length <= first) return [cleaned];
-  return [cleaned.slice(0, first), cleaned.length > first ? `${cleaned.slice(first, first + second)}${cleaned.length > first + second ? "\u2026" : ""}` : ""];
-}
-function PreviewText({ element, color, fill, size = 30, anchor = "start", x, y }) {
-  const lines = shortLines(element.text, 12, 10);
-  return lines.map((line, index) => /* @__PURE__ */ (0, import_react2.createElement)(
-    "text",
-    {
-      key: `${element.id}-t${index}`,
-      x,
-      y: y + index * size * 1.35,
-      fill,
-      fontSize: size,
-      fontWeight: "600",
-      textAnchor: anchor,
-      fontFamily: "PingFang SC, Microsoft YaHei, system-ui, sans-serif"
-    },
-    line
-  ));
-}
-function MiniPreview({ board }) {
-  const elements = Array.isArray(board?.elements) ? board.elements.slice(0, 80) : [];
-  const bounds = contentBounds(elements) ?? fallbackBounds();
-  const pad = 80;
-  const viewX = Math.floor(bounds.x - pad);
-  const viewY = Math.floor(bounds.y - pad);
-  const viewW = Math.ceil(bounds.w + pad * 2);
-  const viewH = Math.ceil(bounds.h + pad * 2);
-  return /* @__PURE__ */ (0, import_react2.createElement)("svg", { className: "dsh-wb-preview", viewBox: `${viewX} ${viewY} ${viewW} ${viewH}`, preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react2.createElement)("defs", null, /* @__PURE__ */ (0, import_react2.createElement)("pattern", { id: "dsh-wb-mini-grid", width: "64", height: "64", patternUnits: "userSpaceOnUse" }, /* @__PURE__ */ (0, import_react2.createElement)("circle", { cx: "4", cy: "4", r: "2.2", fill: "var(--dsw-alias-border-l2, #cbd5e1)", opacity: ".42" }))), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "var(--dsw-alias-bg-layer-2, #f8fafc)" }), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "url(#dsh-wb-mini-grid)" }), elements.map((element) => {
-    const stroke = strokeOf(element.color);
-    const soft = PALETTE[element.color]?.soft ?? PALETTE.blue.soft;
-    const sticky = PALETTE[element.color]?.sticky ?? PALETTE.amber.sticky;
-    if (element.type === "text") {
-      return /* @__PURE__ */ (0, import_react2.createElement)(
-        PreviewText,
-        {
-          key: element.id,
-          element,
-          color: element.color,
-          fill: textOf(element.color),
-          size: element.fontSize || 28,
-          x: element.x,
-          y: element.y + (element.fontSize || 28)
-        }
-      );
-    }
-    if (element.type === "sticky") {
-      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: element.x, y: element.y, width: element.w, height: element.h, rx: "18", fill: sticky }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: "#243041", size: element.fontSize || 24, x: element.x + 16, y: element.y + 52 }));
-    }
-    if (element.type === "rect") {
-      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: element.x, y: element.y, width: element.w, height: element.h, rx: "20", fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
-    }
-    if (element.type === "ellipse") {
-      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("ellipse", { cx: element.x + element.w / 2, cy: element.y + element.h / 2, rx: element.w / 2, ry: element.h / 2, fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
-    }
-    if (element.type === "diamond") {
-      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("path", { d: `M${element.x + element.w / 2} ${element.y} L${element.x + element.w} ${element.y + element.h / 2} L${element.x + element.w / 2} ${element.y + element.h} L${element.x} ${element.y + element.h / 2} Z`, fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8", strokeLinejoin: "round" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
-    }
-    if (element.type === "line" || element.type === "arrow" || element.type === "draw") {
-      return /* @__PURE__ */ (0, import_react2.createElement)(
-        "path",
-        {
-          key: element.id,
-          d: pointsPath(element),
-          fill: "none",
-          stroke,
-          strokeWidth: element.type === "draw" ? 10 : 12,
-          strokeLinecap: "round",
-          strokeLinejoin: "round",
-          strokeDasharray: element.type === "draw" ? void 0 : "24 18"
-        }
-      );
-    }
-    return null;
-  }));
-}
-
-// client/src/WhiteboardOverlay.jsx
-var import_react8 = require("react");
-var import_react_dom = require("react-dom");
-
-// client/src/WhiteboardCanvas.jsx
-var import_react3 = require("react");
 
 // client/src/canvas-model.js
 var FONT_FAMILY = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
@@ -980,6 +610,7 @@ function estimateTextHeight(element, text) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) return element.h;
+  if (element.lesson) return clamp(lessonLayout(ctx, { ...element, text }).height, 48, BOARD_HEIGHT);
   ctx.font = `${element.type === "sticky" ? 600 : 500} ${fontSize}px ${FONT_FAMILY}`;
   const lines = wrapText(ctx, text, innerW);
   return clamp(Math.ceil(lines.length * fontSize * 1.34 + padding * 2 + 8), 24, BOARD_HEIGHT);
@@ -1008,6 +639,55 @@ function drawTextBlock(ctx, text, x, y, w, h11, fontSize, color, align, theme, {
     const tx = align === "center" ? innerX + innerW / 2 : innerX;
     ctx.fillText(line, tx, startY + index * lineHeight, innerW);
   });
+  ctx.restore();
+}
+var rowLayouts = /* @__PURE__ */ new WeakMap();
+function lessonLayout(ctx, element) {
+  if (rowLayouts.has(element)) return rowLayouts.get(element);
+  const [work, ...notes] = element.text.split("\n");
+  const size = element.fontSize;
+  const noteSize = Math.round(size * 0.7);
+  const width = Math.max(20, element.w - 70);
+  const mainFont = `600 ${size}px ${FONT_FAMILY}`;
+  const noteFont = `500 ${noteSize}px ${FONT_FAMILY}`;
+  ctx.font = mainFont;
+  const main = wrapText(ctx, work, width);
+  ctx.font = noteFont;
+  const why = notes.length ? wrapText(ctx, notes.join("\n"), width) : [];
+  const height = Math.ceil(19 + (main.length * size + why.length * noteSize) * 1.34);
+  const layout = { main, why, mainFont, noteFont, noteSize, height };
+  rowLayouts.set(element, layout);
+  return layout;
+}
+function drawLesson(ctx, element, theme, color, reveal) {
+  const { x, y, w, h: h11, fontSize } = element;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h11);
+  ctx.clip();
+  const { main, why, mainFont, noteFont, noteSize } = lessonLayout(ctx, element);
+  const number = String(element.lesson.number).padStart(2, "0");
+  ctx.font = `600 19px ${FONT_FAMILY}`;
+  ctx.textBaseline = "top";
+  ctx.fillStyle = theme.brand;
+  ctx.fillText(number, x + 4, y + 13, 34);
+  ctx.fillStyle = theme.border;
+  ctx.fillRect(x + 15, y + 42, 2, Math.max(0, h11 - 53));
+  let top = y + 6;
+  const paint = (lines, font, size, ink, fraction) => {
+    ctx.font = font;
+    ctx.fillStyle = ink;
+    let remaining = Math.ceil(lines.join("").length * clamp(fraction, 0, 1));
+    for (const line of lines) {
+      const text = remaining >= line.length ? line : Array.from(line).slice(0, Math.max(0, remaining)).join("");
+      if (text) ctx.fillText(text, x + 56, top);
+      remaining -= line.length;
+      top += size * 1.34;
+    }
+  };
+  paint(main, mainFont, fontSize, color, reveal / 0.5);
+  top += 6;
+  paint(why, noteFont, noteSize, theme.secondary, (reveal - 0.5) / 0.5);
   ctx.restore();
 }
 function absolutePoints(element) {
@@ -1075,6 +755,10 @@ function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity
   };
   switch (element.type) {
     case "text": {
+      if (element.lesson && !skipText) {
+        drawLesson(ctx, element, theme, textColor, opacity);
+        break;
+      }
       if (!skipText) drawTextBlock(ctx, element.text, element.x, element.y, element.w, element.h, fontSize, textColor, element.align || "left", theme, { padding: 4, valign: "top", ...textOpts });
       break;
     }
@@ -1367,7 +1051,515 @@ function draftDraw(flatPoints, color) {
   return { id: "draft", type: "draw", x, y, w, h: h11, text: "", color, fontSize: 22, align: "left", style: "solid", points };
 }
 
+// client/src/space.js
+function contentBounds(elements) {
+  const list = Array.isArray(elements) ? elements : [];
+  if (list.length === 0) return null;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const element of list) {
+    minX = Math.min(minX, element.x);
+    minY = Math.min(minY, element.y);
+    maxX = Math.max(maxX, element.x + element.w);
+    maxY = Math.max(maxY, element.y + element.h);
+  }
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+}
+function fallbackBounds() {
+  return { x: 0, y: 0, w: BOARD_WIDTH, h: BOARD_HEIGHT };
+}
+
+// client/src/board-image.js
+function boardImagePlan(board, view, mode, sent) {
+  if (!board?.elements.length || mode === "off" || !view?.width || !view.height) return null;
+  const left = view.cx - view.width / 2;
+  const top = view.cy - view.height / 2;
+  const elements = board.elements.filter((e) => e.x < left + view.width && e.x + e.w > left && e.y < top + view.height && e.y + e.h > top);
+  if (!elements.length) return null;
+  const signature = elements.filter((e) => e.createdBy === "user" || e.lesson?.edited).map((e) => e.id + ":" + e.updatedAt).join("|");
+  if (mode !== "always" && (!signature || signature === sent)) return null;
+  const bounds = contentBounds(elements);
+  const x = Math.max(left, bounds.x - 36);
+  const y = Math.max(top, bounds.y - 36);
+  const w = Math.min(left + view.width, bounds.x + bounds.w + 36) - x;
+  const h11 = Math.min(top + view.height, bounds.y + bounds.h + 36) - y;
+  const scale = Math.min(3, 1536 / Math.max(w, h11));
+  return { elements, signature, x, y, scale, width: Math.min(1536, Math.ceil(w * scale)), height: Math.min(1536, Math.ceil(h11 * scale)) };
+}
+function renderBoardImage(plan, revision) {
+  const { width, height, x, y, scale } = plan;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  const theme = readTheme(null);
+  ctx.fillStyle = theme.paper;
+  ctx.fillRect(0, 0, width, height);
+  ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+  for (const element of plan.elements) drawElement(ctx, element, theme);
+  const previewUrl = canvas.toDataURL("image/png");
+  if (!previewUrl.startsWith("data:image/png;base64,")) throw new Error("\u767D\u677F\u9644\u56FE\u751F\u6210\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u6216\u5207\u6362\u4E3A\u4E0D\u9644\u56FE\u3002");
+  return { previewUrl, name: "whiteboard-r" + revision + ".png", width, height };
+}
+
+// client/src/runtime.js
+function errorMessage(error) {
+  return error instanceof Error ? error.message : String(error ?? "Error");
+}
+function delay(ms, signal) {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve();
+    const timer = setTimeout(done, ms);
+    function done() {
+      clearTimeout(timer);
+      signal?.removeEventListener?.("abort", done);
+      resolve();
+    }
+    signal?.addEventListener?.("abort", done, { once: true });
+  });
+}
+var WhiteboardClient = class {
+  constructor({ sessionId, rpcCall, openVoiceSocket, fallbackError, sendPrompt }) {
+    this.sessionId = sessionId;
+    this.rpcCall = rpcCall;
+    this.openVoiceSocket = openVoiceSocket;
+    this.sendPrompt = sendPrompt;
+    this.fallbackError = fallbackError;
+    this.state = {
+      board: null,
+      imageMode: "auto",
+      live: null,
+      liveError: null,
+      loading: true,
+      error: null,
+      syncing: false,
+      interrupting: false,
+      open: false,
+      agentUnread: false,
+      lastError: null
+    };
+    this.listeners = /* @__PURE__ */ new Set();
+    this.refs = 0;
+    this.abort = null;
+    this.loopPromise = null;
+    this.livePromise = null;
+    this.loopToken = null;
+    this.pendingMutations = 0;
+    this.pendingWrites = /* @__PURE__ */ new Set();
+    this.getSnapshot = this.getSnapshot.bind(this);
+    this.subscribe = this.subscribe.bind(this);
+  }
+  getSnapshot() {
+    return this.state;
+  }
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  _set(patch) {
+    this.state = { ...this.state, ...patch };
+    for (const listener of [...this.listeners]) {
+      try {
+        listener();
+      } catch {
+      }
+    }
+  }
+  async _call(endpoint, payload, signal) {
+    const result = await this.rpcCall(endpoint, payload, signal);
+    if (!result || result.ok !== true) {
+      const error = new Error(result?.error?.message || this.fallbackError);
+      error.code = result?.error?.code;
+      throw error;
+    }
+    return result.value;
+  }
+  retain() {
+    this.refs += 1;
+    if (this.refs === 1) this.startSync();
+  }
+  release() {
+    this.refs = Math.max(0, this.refs - 1);
+    if (this.refs === 0) this.stopSync();
+  }
+  startSync() {
+    if (this.loopPromise) return;
+    const abort = new AbortController();
+    const token = {};
+    this.abort = abort;
+    this.loopToken = token;
+    this.loopPromise = this._loop(abort.signal, token).finally(() => {
+      if (this.loopToken === token) {
+        this.loopPromise = null;
+        this.abort = null;
+        this.loopToken = null;
+      }
+    });
+    this.livePromise = this._liveLoop(abort.signal, token).finally(() => {
+      if (this.loopToken === token) this.livePromise = null;
+    });
+  }
+  stopSync() {
+    this.loopToken = null;
+    this.abort?.abort();
+    this.abort = null;
+    this.loopPromise = null;
+    this.livePromise = null;
+  }
+  retry() {
+    this.stopSync();
+    this._set({ loading: this.state.board === null, error: null });
+    this.startSync();
+  }
+  async _loop(signal, token) {
+    let since = null;
+    while (!signal.aborted && this.loopToken === token) {
+      try {
+        const endpoint = since === null ? "state" : "wait";
+        const payload = since === null ? { sessionId: this.sessionId } : { sessionId: this.sessionId, since };
+        const value = await this._call(endpoint, payload, signal);
+        if (signal.aborted || this.loopToken !== token) break;
+        const board = value?.board ?? value;
+        if (!board || !Number.isInteger(board.revision)) throw new Error(this.fallbackError);
+        const advanced = since === null || board.revision > since;
+        const current = this.state.board;
+        if (!current || board.revision >= current.revision) {
+          const changed = current && board.revision > current.revision;
+          this._set({
+            board,
+            loading: false,
+            error: null,
+            ...changed ? { agentUnread: !this.state.open && board.lastActor === "agent" } : {}
+          });
+        }
+        since = Math.max(board.revision, since ?? -1);
+        if (!advanced) await delay(180, signal);
+      } catch (error) {
+        if (signal.aborted || this.loopToken !== token) break;
+        this._set({ loading: false, error: errorMessage(error) });
+        since = null;
+        await delay(1200, signal);
+      }
+    }
+  }
+  mutate(ops, options) {
+    const write = this._mutate(ops, options);
+    this.pendingWrites.add(write);
+    const remove = () => this.pendingWrites.delete(write);
+    write.then(remove, remove);
+    return write;
+  }
+  async _mutate(ops, { lenient = false } = {}) {
+    this.pendingMutations += 1;
+    this._set({ syncing: true, lastError: null });
+    try {
+      const board = await this._call("mutate", { sessionId: this.sessionId, ops, lenient });
+      if (board && Number.isInteger(board.revision) && (!this.state.board || board.revision >= this.state.board.revision)) {
+        this._set({
+          board,
+          loading: false,
+          error: null,
+          ...board.lastActor === "user" ? { agentUnread: false } : {}
+        });
+      }
+      return board;
+    } catch (error) {
+      this._set({ lastError: errorMessage(error) });
+      throw error;
+    } finally {
+      this.pendingMutations = Math.max(0, this.pendingMutations - 1);
+      this._set({ syncing: this.pendingMutations > 0 });
+    }
+  }
+  /** Poll the ephemeral live-classroom feed: current step, narration, draft and public replies. */
+  async _liveLoop(signal, token) {
+    let since = null;
+    while (!signal.aborted && this.loopToken === token) {
+      try {
+        const endpoint = since === null ? "live.get" : "live.wait";
+        const payload = since === null ? { sessionId: this.sessionId } : { sessionId: this.sessionId, since };
+        payload.open = this.state.open;
+        const requestedAt = Date.now();
+        const live = await this._call(endpoint, payload, signal);
+        if (signal.aborted || this.loopToken !== token) break;
+        if (!live || !Number.isInteger(live.revision)) throw new Error(this.fallbackError);
+        const advanced = since === null || live.revision !== since;
+        if (this.state.live?.running && !live.running) {
+          this.boardPrompt = null;
+          if (this.state.fastTurn) this._set({ fastTurn: false });
+        }
+        if (advanced || this.state.liveError) this._set({ live, liveError: null });
+        since = live.revision;
+        if (!advanced && Date.now() - requestedAt < 150) await delay(160, signal);
+      } catch (error) {
+        if (signal.aborted || this.loopToken !== token) break;
+        this._set({ liveError: errorMessage(error) });
+        since = null;
+        await delay(1200, signal);
+      }
+    }
+  }
+  canPreempt() {
+    const { live } = this.state;
+    return Boolean(live?.running && live.streaming && this.boardPrompt && this.boardPrompt === live.lastUserMessage);
+  }
+  setQuickStart(model) {
+    this._set({ quickStart: model });
+  }
+  setImageMode(imageMode) {
+    this._set({ imageMode });
+  }
+  /**
+   * Send text through the same Session input path as the main composer.
+   * `steer` interrupts the running turn at its next step boundary; `queue`
+   * starts or appends a normal turn when the Agent is idle.
+   */
+  async sendMessage(text, mode = "queue") {
+    if (typeof this.sendPrompt !== "function") throw new Error("\u5F53\u524D\u4F1A\u8BDD\u5C1A\u672A\u51C6\u5907\u597D\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+    const timing = {
+      start: performance.now(),
+      revision: this.state.board?.revision,
+      preview: this.state.live?.preview?.callId,
+      previous: new Map(this.state.board?.elements.map((e) => [e.id, e.updatedAt]))
+    };
+    this.timing = timing;
+    this._set({ firstInkMs: null });
+    let armed = false;
+    try {
+      if (this.pendingWrites.size) await Promise.all(this.pendingWrites);
+      const { board, imageMode } = this.state;
+      const plan = boardImagePlan(board, this.boardView, imageMode, this.sentInk);
+      const image = plan ? renderBoardImage(plan, board.revision) : null;
+      const preempt = mode === "steer" && this.canPreempt();
+      const quick = this.state.quickStart;
+      if (quick && (mode === "queue" || preempt)) {
+        await this._call("effort.once", { sessionId: this.sessionId, provider: quick.provider, model: quick.model, text, preempt });
+        armed = true;
+      }
+      const result = await this.sendPrompt(text, mode, image, preempt);
+      if (result?.ok && quick) {
+        armed = false;
+        this._set({ quickStart: null, fastTurn: true });
+      }
+      if (result?.ok) this.boardPrompt = text.trim().slice(0, 280);
+      if (result?.ok && imageMode !== "off") this.sentInk = plan?.signature ?? this.sentInk;
+      if (!result?.ok && this.timing === timing) this.timing = null;
+      return result;
+    } catch (error) {
+      if (this.timing === timing) this.timing = null;
+      throw error;
+    } finally {
+      if (armed) await this._call("effort.disarm", { sessionId: this.sessionId }).catch(() => {
+      });
+    }
+  }
+  /** Measure on the rendering clock, excluding status changes and existing ink. */
+  painted(element, draft) {
+    const timing = this.timing;
+    if (!timing || element.createdBy !== "agent") return;
+    if (draft ? this.state.live?.preview?.callId === timing.preview : this.state.board?.lastActor !== "agent" || this.state.board.revision === timing.revision || timing.previous.get(element.id) === element.updatedAt) return;
+    const firstInkMs = Math.round(performance.now() - timing.start);
+    this.timing = null;
+    this._set({ firstInkMs });
+  }
+  /** Ask the Host to cancel the running turn while keeping pending inbox input. */
+  async interrupt() {
+    if (this.state.interrupting) return this.state.live;
+    this._set({ interrupting: true });
+    try {
+      const live = await this._call("interrupt", { sessionId: this.sessionId });
+      if (live && Number.isInteger(live.revision)) {
+        const current = this.state.live;
+        if (!current || live.revision >= current.revision) this._set({ live });
+      }
+      return live;
+    } finally {
+      this._set({ interrupting: false });
+    }
+  }
+  async call(endpoint, payload, signal) {
+    return await this._call(endpoint, payload, signal);
+  }
+  openVoice() {
+    return this.openVoiceSocket();
+  }
+  setOpen(open) {
+    if (!open) this.timing = null;
+    void this._call("live.watch", { sessionId: this.sessionId, open }).catch(() => {
+    });
+    this._set(open === true ? { open: true, agentUnread: false } : { open: false });
+  }
+  clearLastError() {
+    if (this.state.lastError !== null) this._set({ lastError: null });
+  }
+};
+
+// client/src/WhiteboardCard.jsx
+var import_react9 = require("react");
+var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+// client/src/icons.jsx
+var import_react = require("react");
+var P = {
+  select: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5.5 3.5 18.5 11l-5.4 1.7L15.6 20l-2.4 1.1-2.5-7.2-4.5 3.6L5.5 3.5Z" }),
+  hand: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8.5 11V5.8a1.4 1.4 0 0 1 2.8 0V10" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M11.3 10V4.6a1.4 1.4 0 0 1 2.8 0V10" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M14.1 10V5.6a1.4 1.4 0 0 1 2.8 0v6.9c0 4-2.6 6.5-5.9 6.5-2.7 0-4.3-1.3-5.8-3.7l-2-3.6a1.5 1.5 0 0 1 2.4-1.7l1.7 1.7V9.5a1.4 1.4 0 0 1 2.8 0V12" })),
+  text: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5 6V4h14v2M12 4v16M8.5 20h7" })),
+  sticky: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5 4h14v10l-5 6H5V4Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M14 20v-6h5" })),
+  rect: /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "3.5", y: "5", width: "17", height: "14", rx: "2.5" }),
+  ellipse: /* @__PURE__ */ (0, import_react.createElement)("ellipse", { cx: "12", cy: "12", rx: "8.5", ry: "6.8" }),
+  diamond: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m12 3 9 9-9 9-9-9 9-9Z" }),
+  arrow: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 18 19 5" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12.5 5H19v6.5" })),
+  line: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4.5 18.5 19.5 5.5" }),
+  pen: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m4 20 4.2-1 10.5-10.5a2.2 2.2 0 0 0-3.1-3.1L5 15.9 4 20Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m14 6.5 3.5 3.5" })),
+  eraser: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m8.2 19-4.3-4.3a1.5 1.5 0 0 1 0-2.1l8-8a1.5 1.5 0 0 1 2.1 0l4.6 4.6a1.5 1.5 0 0 1 0 2.1L13.5 19" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M10.5 8.5 15.5 13.5M8.2 19H20" })),
+  undo: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8 5 3.5 9.5 8 14" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M3.5 9.5H14a6 6 0 0 1 0 12h-2" })),
+  redo: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m16 5 4.5 4.5L16 14" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M20.5 9.5H10a6 6 0 0 0 0 12h2" })),
+  close: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m6 6 12 12M18 6 6 18" }),
+  settings: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2L5 5.9 3 9.3l2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" })),
+  mic: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "9", y: "3", width: "6", height: "12", rx: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" })),
+  stop: /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "6.5", y: "6.5", width: "11", height: "11", rx: "2.5" }),
+  plus: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12 5v14M5 12h14" }),
+  minus: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5 12h14" }),
+  fit: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" }), /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "8", y: "8", width: "8", height: "8", rx: "1.5" })),
+  trash: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 7h16M9 7V4h6v3M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5" })),
+  send: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m21 3-7.2 18-4-7.8L3 9.2 21 3Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M9.8 13.2 21 3" })),
+  check: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m5 12.5 4.3 4.3L19 6.8" }),
+  chevron: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m9 5 7 7-7 7" }),
+  sparkle: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12 3.5 13.7 8.3 18.5 10 13.7 11.7 12 16.5 10.3 11.7 5.5 10 10.3 8.3 12 3.5Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m18.5 16 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" })),
+  wave: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" })),
+  volume: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 10v4h3.5l4.5 4V6l-4.5 4H4Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" })),
+  lock: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "5", y: "10.5", width: "14", height: "10", rx: "2.5" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" })),
+  memory: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M6.5 4.5h11A1.5 1.5 0 0 1 19 6v13.5l-6.5-3.5-6.5 3.5V6a1.5 1.5 0 0 1 1.5-1.5Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8.5 9h7M8.5 12.5h4.5" })),
+  copy: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "8.5", y: "8.5", width: "11", height: "11", rx: "2" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" })),
+  board: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "3.5", y: "4.5", width: "17", height: "14", rx: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M7.5 9h5M7.5 13h2.5" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m13 14 4.5-4.5" })),
+  more: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "5", cy: "12", r: "1", fill: "currentColor", stroke: "none" }), /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "12", cy: "12", r: "1", fill: "currentColor", stroke: "none" }), /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "19", cy: "12", r: "1", fill: "currentColor", stroke: "none" }))
+};
+function Icon({ name, size = 18, strokeWidth = 1.8 }) {
+  return /* @__PURE__ */ (0, import_react.createElement)(
+    "svg",
+    {
+      className: `dsh-wb-icon dsh-wb-icon-${name}`,
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true",
+      focusable: "false"
+    },
+    P[name] ?? P.board
+  );
+}
+
+// client/src/MiniPreview.jsx
+var import_react2 = require("react");
+function strokeOf(color) {
+  return color === "ink" ? "var(--dsw-alias-label-primary, #334155)" : PALETTE[color]?.hex ?? PALETTE.blue.hex;
+}
+function textOf(color) {
+  return color === "ink" ? "var(--dsw-alias-label-primary, #334155)" : PALETTE[color]?.text ?? PALETTE.blue.text;
+}
+function pointsPath(element) {
+  const values = element.points?.length ? element.points : [0, 1, 1, 0];
+  const parts = [];
+  for (let index = 0; index + 1 < values.length; index += 2) {
+    const x = element.x + element.w * values[index];
+    const y = element.y + element.h * values[index + 1];
+    parts.push(`${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return parts.join(" ");
+}
+function shortLines(text, first = 10, second = 8) {
+  const cleaned = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return [];
+  if (cleaned.length <= first) return [cleaned];
+  return [cleaned.slice(0, first), cleaned.length > first ? `${cleaned.slice(first, first + second)}${cleaned.length > first + second ? "\u2026" : ""}` : ""];
+}
+function PreviewText({ element, color, fill, size = 30, anchor = "start", x, y }) {
+  const lines = shortLines(element.text, 12, 10);
+  return lines.map((line, index) => /* @__PURE__ */ (0, import_react2.createElement)(
+    "text",
+    {
+      key: `${element.id}-t${index}`,
+      x,
+      y: y + index * size * 1.35,
+      fill,
+      fontSize: size,
+      fontWeight: "600",
+      textAnchor: anchor,
+      fontFamily: "PingFang SC, Microsoft YaHei, system-ui, sans-serif"
+    },
+    line
+  ));
+}
+function MiniPreview({ board }) {
+  const elements = Array.isArray(board?.elements) ? board.elements.slice(-80) : [];
+  const bounds = contentBounds(elements) ?? fallbackBounds();
+  const pad = 80;
+  const viewX = Math.floor(bounds.x - pad);
+  const viewY = Math.floor(bounds.y - pad);
+  const viewW = Math.ceil(bounds.w + pad * 2);
+  const viewH = Math.ceil(bounds.h + pad * 2);
+  return /* @__PURE__ */ (0, import_react2.createElement)("svg", { className: "dsh-wb-preview", viewBox: `${viewX} ${viewY} ${viewW} ${viewH}`, preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react2.createElement)("defs", null, /* @__PURE__ */ (0, import_react2.createElement)("pattern", { id: "dsh-wb-mini-grid", width: "64", height: "64", patternUnits: "userSpaceOnUse" }, /* @__PURE__ */ (0, import_react2.createElement)("circle", { cx: "4", cy: "4", r: "2.2", fill: "var(--dsw-alias-border-l2, #cbd5e1)", opacity: ".42" }))), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "var(--dsw-alias-bg-layer-2, #f8fafc)" }), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "url(#dsh-wb-mini-grid)" }), elements.map((element) => {
+    const stroke = strokeOf(element.color);
+    const soft = PALETTE[element.color]?.soft ?? PALETTE.blue.soft;
+    const sticky = PALETTE[element.color]?.sticky ?? PALETTE.amber.sticky;
+    if (element.type === "text") {
+      return /* @__PURE__ */ (0, import_react2.createElement)(
+        PreviewText,
+        {
+          key: element.id,
+          element,
+          color: element.color,
+          fill: textOf(element.color),
+          size: element.fontSize || 28,
+          x: element.x,
+          y: element.y + (element.fontSize || 28)
+        }
+      );
+    }
+    if (element.type === "sticky") {
+      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: element.x, y: element.y, width: element.w, height: element.h, rx: "18", fill: sticky }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: "#243041", size: element.fontSize || 24, x: element.x + 16, y: element.y + 52 }));
+    }
+    if (element.type === "rect") {
+      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: element.x, y: element.y, width: element.w, height: element.h, rx: "20", fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
+    }
+    if (element.type === "ellipse") {
+      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("ellipse", { cx: element.x + element.w / 2, cy: element.y + element.h / 2, rx: element.w / 2, ry: element.h / 2, fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
+    }
+    if (element.type === "diamond") {
+      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("path", { d: `M${element.x + element.w / 2} ${element.y} L${element.x + element.w} ${element.y + element.h / 2} L${element.x + element.w / 2} ${element.y + element.h} L${element.x} ${element.y + element.h / 2} Z`, fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8", strokeLinejoin: "round" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
+    }
+    if (element.type === "line" || element.type === "arrow" || element.type === "draw") {
+      return /* @__PURE__ */ (0, import_react2.createElement)(
+        "path",
+        {
+          key: element.id,
+          d: pointsPath(element),
+          fill: "none",
+          stroke,
+          strokeWidth: element.type === "draw" ? 10 : 12,
+          strokeLinecap: "round",
+          strokeLinejoin: "round",
+          strokeDasharray: element.type === "draw" ? void 0 : "24 18"
+        }
+      );
+    }
+    return null;
+  }));
+}
+
+// client/src/WhiteboardOverlay.jsx
+var import_react8 = require("react");
+var import_react_dom = require("react-dom");
+
 // client/src/WhiteboardCanvas.jsx
+var import_react3 = require("react");
 function isSpaceTarget(target) {
   if (!(target instanceof Element)) return false;
   return Boolean(target.closest('input, textarea, select, button, a, [contenteditable="true"]'));
@@ -1415,6 +1607,8 @@ function createShapeDraft(inter, color, t) {
 }
 var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2({
   board,
+  preview,
+  onInk,
   t,
   tool,
   color,
@@ -1433,6 +1627,9 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
   const viewRef = (0, import_react3.useRef)({ scale: 0.5, tx: 0, ty: 0 });
   const boardRef = (0, import_react3.useRef)(board);
   boardRef.current = board;
+  const previewRef = (0, import_react3.useRef)(null);
+  previewRef.current = preview;
+  const previousDraft = (0, import_react3.useRef)(null);
   const selectionRef = (0, import_react3.useRef)(selection);
   selectionRef.current = selection;
   const editingRef = (0, import_react3.useRef)(editingId);
@@ -1444,7 +1641,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
   const tRef = (0, import_react3.useRef)(t);
   tRef.current = t;
   const callbacksRef = (0, import_react3.useRef)({});
-  callbacksRef.current = { setSelection, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange };
+  callbacksRef.current = { onInk, setSelection, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange };
   const interactionRef = (0, import_react3.useRef)(null);
   const spaceRef = (0, import_react3.useRef)(false);
   const userMovedRef = (0, import_react3.useRef)(false);
@@ -1515,7 +1712,15 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     const renderState = renderStateRef.current;
     const elements = displayElements();
     const frameNow = typeof performance !== "undefined" ? performance.now() : 0;
+    const markVisible = (element, draft) => {
+      const left = element.x * scale + tx;
+      const top = element.y * scale + ty;
+      if (left < rect.width && top < rect.height && left + element.w * scale > 0 && top + element.h * scale > 0) {
+        callbacksRef.current.onInk?.(element, draft);
+      }
+    };
     for (const element of elements) {
+      if ((element.x + element.w) * scale + tx < -24 || element.x * scale + tx > rect.width + 24 || (element.y + element.h) * scale + ty < -24 || element.y * scale + ty > rect.height + 24) continue;
       const isEditing = element.id === editingRef.current;
       let reveal = 1;
       const animation = revealRef.current.items.get(element.id);
@@ -1523,7 +1728,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
         const raw = (frameNow - animation.startAt) / Math.max(1, animation.duration);
         if (raw <= 0) continue;
         const linear = clamp(raw, 0, 1);
-        reveal = 1 - Math.pow(1 - linear, 3);
+        reveal = element.lesson ? linear : 1 - Math.pow(1 - linear, 3);
       }
       drawElement(ctx, element, theme, {
         placeholder: element.type === "text" ? tr("board.placeholder.text") : tr("board.placeholder.sticky"),
@@ -1531,6 +1736,16 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
         skipText: isEditing,
         reveal
       });
+      if (!isEditing && reveal > 0 && !renderState.previewMap.has(element.id)) markVisible(element, false);
+    }
+    if (previewRef.current) {
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      for (const element of previewRef.current.diagram ?? [previewRef.current]) {
+        drawElement(ctx, element, theme);
+        markVisible(element, true);
+      }
+      ctx.restore();
     }
     if (renderState.draft) {
       drawElement(ctx, renderState.draft, theme, { skipText: renderState.draft.id === editingRef.current });
@@ -1560,6 +1775,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
   }, [displayElements]);
   drawRef.current = draw;
   (0, import_react3.useEffect)(() => {
+    if (preview) previousDraft.current = preview;
     const current = board;
     const previous = prevBoardRef.current;
     prevBoardRef.current = current;
@@ -1567,16 +1783,18 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     if (!(current.revision > previous.revision)) return;
     const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
-    const previousIds = new Set((previous.elements ?? []).map((element) => element.id));
+    const previousIds = new Map(previous.elements.map((element) => [element.id, element]));
+    const draft = previousDraft.current;
+    previousDraft.current = null;
     const added = (current.elements ?? []).filter(
-      (element) => !previousIds.has(element.id) && element.createdBy === "agent"
+      (element) => current.lastActor === "agent" && element.createdBy === "agent" && (!previousIds.has(element.id) || element.lesson && element.text !== previousIds.get(element.id).text) && !(draft && draft.revision === previous.revision && (draft.diagram ? draft.diagram.some((e) => e.type === element.type && e.text === element.text && e.x === element.x && e.y === element.y) : draft.text === element.text))
     );
     if (added.length === 0) return;
     const registry = revealRef.current;
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
     let latestEnd = now;
     for (const item of registry.items.values()) latestEnd = Math.max(latestEnd, item.startAt + item.duration);
-    let cursor = latestEnd + 55;
+    let cursor = latestEnd;
     const sequential = added.length <= 7;
     const durationFor = (element) => {
       if (element.type === "draw") {
@@ -1584,6 +1802,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
         return Math.min(780, Math.max(220, 180 + pairs * 16));
       }
       if (element.type === "line" || element.type === "arrow") return 340;
+      if (element.lesson) return clamp(390 + element.text.length * 16, 480, 1050);
       if (element.type === "text") return 280;
       return 300;
     };
@@ -1607,7 +1826,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       }
     };
     registry.raf = requestAnimationFrame(tick);
-  }, [board?.revision]);
+  }, [board?.revision, preview?.id]);
   (0, import_react3.useEffect)(() => () => {
     if (revealRef.current.raf) cancelAnimationFrame(revealRef.current.raf);
     revealRef.current.raf = 0;
@@ -1662,6 +1881,36 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       h: bounds.h + pad * 2
     }, { userMoved: false });
   }, [applyFit]);
+  const followLesson = (0, import_react3.useCallback)(() => {
+    const state = boardRef.current;
+    const current = previewRef.current ?? state.elements.at(-1);
+    if (userMovedRef.current || interactionRef.current || editingRef.current) return false;
+    if (state.elements.some((e) => !e.lesson && e.type !== "text" && e.createdBy === "agent")) {
+      const bounds = contentBounds(previewRef.current?.lesson ? [...state.elements, current] : state.elements);
+      if (bounds && bounds.w <= 3600 && bounds.h <= 2e3) {
+        applyFit({ x: bounds.x - 44, y: bounds.y - 44, w: bounds.w + 88, h: bounds.h + 88 });
+        return true;
+      }
+    }
+    if (!current?.lesson) return false;
+    const group = state.elements.filter((row) => row.lesson?.group === current.lesson.group);
+    const startY = group[0]?.y ?? current.y;
+    const height = Math.max(current.h, 480);
+    applyFit({
+      x: current.x - 12,
+      y: Math.max(startY, current.y + current.h - height),
+      w: current.w + 24,
+      h: height
+    });
+    return true;
+  }, [applyFit]);
+  (0, import_react3.useEffect)(() => {
+    if (!preview?.diagram && (preview || board.lastActor === "agent")) {
+      const followed = followLesson();
+      if (!followed && !preview && !userMovedRef.current && !interactionRef.current && !editingRef.current && board.elements.length && !board.elements.some((e) => e.lesson)) fitAll();
+    }
+    draw();
+  }, [board, preview, followLesson, draw, fitAll]);
   const focusBlank = (0, import_react3.useCallback)(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -1720,15 +1969,17 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     if (!stage) return void 0;
     const observer = new ResizeObserver(() => {
       if (userMovedRef.current) draw();
-      else fitAll();
+      else if (!followLesson()) fitAll();
     });
     observer.observe(stage);
-    const frame = requestAnimationFrame(() => fitAll());
+    const frame = requestAnimationFrame(() => {
+      if (!followLesson()) fitAll();
+    });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [draw, fitAll]);
+  }, [draw, fitAll, followLesson]);
   (0, import_react3.useEffect)(() => {
     const observer = new MutationObserver(() => draw());
     const observe = (element) => observer.observe(element, {
@@ -1741,7 +1992,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
   }, [draw]);
   (0, import_react3.useEffect)(() => {
     draw();
-  }, [board, selection, editingId, draw]);
+  }, [selection, editingId, draw]);
   (0, import_react3.useEffect)(() => {
     const canvas = canvasRef.current;
     if (!canvas) return void 0;
@@ -1923,11 +2174,11 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       const dx = point.x - interaction.start.x;
       const dy = point.y - interaction.start.y;
       if (Math.abs(dx) + Math.abs(dy) > 1) interaction.moved = true;
-      const preview = /* @__PURE__ */ new Map();
+      const preview2 = /* @__PURE__ */ new Map();
       for (const original of interaction.originals) {
-        preview.set(original.id, { ...original, ...moveBox(original, dx, dy) });
+        preview2.set(original.id, { ...original, ...moveBox(original, dx, dy) });
       }
-      renderState.previewMap = preview;
+      renderState.previewMap = preview2;
       draw();
       return;
     }
@@ -1991,7 +2242,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     }
     canvasRef.current?.classList.remove("is-grabbing");
     const renderState = renderStateRef.current;
-    const preview = renderState.previewMap;
+    const preview2 = renderState.previewMap;
     const commit = callbacksRef.current.onCommit;
     const callbacks = callbacksRef.current;
     const view2 = viewRef.current;
@@ -2001,12 +2252,12 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       draw();
     };
     if (interaction.mode === "move") {
-      if (interaction.moved && preview.size > 0) {
+      if (interaction.moved && preview2.size > 0) {
         const ops = [];
         const undos = [];
         const redos = [];
         for (const original of interaction.originals) {
-          const next = preview.get(original.id);
+          const next = preview2.get(original.id);
           if (!next || next.x === original.x && next.y === original.y) continue;
           ops.push({ type: "update", id: original.id, patch: { x: next.x, y: next.y } });
           undos.push({ type: "update", id: original.id, patch: { x: original.x, y: original.y } });
@@ -2021,7 +2272,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     }
     if (interaction.mode === "resize") {
       const original = interaction.original;
-      const next = preview.get(original.id);
+      const next = preview2.get(original.id);
       if (next && interaction.changed) {
         const oldPatch = { x: original.x, y: original.y, w: original.w, h: original.h };
         const newPatch = { x: next.x, y: next.y, w: next.w, h: next.h };
@@ -2059,8 +2310,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
         const id = newId("st");
         const input = { id, type: "draw", points: [...interaction.points], color: colorRef.current };
         finish();
-        callbacks.setSelection([id]);
-        callbacks.onToolChange?.("select");
+        callbacks.setSelection([]);
         void commit([{ type: "add", elements: [input] }], [{ type: "delete", ids: [id] }], [{ type: "add", elements: [input] }]);
         return;
       }
@@ -2302,7 +2552,7 @@ var EMPTY_INPUT = Object.freeze({ draft: "", phase: "plain", queue: [] });
 function BoardComposer({ t, client, running = false, inputActions, useInput }) {
   const [value, setValue] = (0, import_react4.useState)("");
   const [notice, setNotice] = (0, import_react4.useState)("");
-  const [submitting, setSubmitting] = (0, import_react4.useState)(false);
+  const [submission, setSubmission] = (0, import_react4.useState)(null);
   const textareaRef = (0, import_react4.useRef)(null);
   const noticeTimerRef = (0, import_react4.useRef)(null);
   const useInputState = typeof useInput === "function" ? useInput : (selector) => selector(EMPTY_INPUT);
@@ -2310,7 +2560,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
   const phase = useInputState((state) => state.phase) ?? "plain";
   const queue = useInputState((state) => state.queue) ?? [];
   const sending = phase !== "plain";
-  const busy = sending || submitting;
+  const busy = sending || Boolean(submission);
   const queued = Array.isArray(queue) ? queue.length : 0;
   (0, import_react4.useEffect)(() => () => {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
@@ -2333,9 +2583,9 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
     const text = value.trim();
     if (!text || busy || !client && !inputActions) return;
     if (typeof client?.sendMessage === "function" && typeof client?.sendPrompt === "function") {
-      setSubmitting(true);
+      const mode = running ? "steer" : "queue";
+      setSubmission(mode);
       try {
-        const mode = running ? "steer" : "queue";
         const result = await client.sendMessage(text, mode);
         if (!result?.ok) throw new Error(result?.error || t("composer.error"));
         setValue("");
@@ -2343,7 +2593,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
       } catch (error) {
         flash(t("composer.error").replace("{message}", error instanceof Error ? error.message : String(error)));
       } finally {
-        setSubmitting(false);
+        setSubmission(null);
         requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
       }
       return;
@@ -2367,7 +2617,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
       flash(t("composer.error").replace("{message}", error instanceof Error ? error.message : String(error)));
     }
   };
-  const statusText = notice || (sending ? t("composer.sending") : submitting ? running ? t("composer.sendingSteer") : t("composer.sending") : running ? t("composer.interjectHint") : queued > 0 ? t("composer.queued").replace("{count}", String(queued)) : t("composer.hint"));
+  const statusText = notice || (sending ? t("composer.sending") : submission ? submission === "steer" ? t("composer.sendingSteer") : t("composer.sending") : running ? t("composer.interjectHint") : queued > 0 ? t("composer.queued").replace("{count}", String(queued)) : t("composer.hint"));
   return /* @__PURE__ */ (0, import_react4.createElement)(
     "form",
     {
@@ -3270,7 +3520,56 @@ function phaseIcon(phase) {
   if (phase === "paused") return "stop";
   return "sparkle";
 }
-function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt, interrupting, error }) {
+function EffortSelect({ t, client, running }) {
+  const [model, setModel] = (0, import_react7.useState)(null);
+  const [busy, setBusy] = (0, import_react7.useState)(false);
+  const [error, setError] = (0, import_react7.useState)("");
+  (0, import_react7.useEffect)(() => {
+    const abort = new AbortController();
+    client.call("effort.get", { sessionId: client.sessionId }, abort.signal).then((value) => {
+      if (!abort.signal.aborted) setModel(value);
+    }).catch(() => {
+    });
+    return () => abort.abort();
+  }, [client]);
+  if (!model?.choices?.includes("low")) return null;
+  const change = async (event) => {
+    if (event.target.value === "once") {
+      client.setQuickStart(model);
+      return;
+    }
+    client.setQuickStart(null);
+    setBusy(true);
+    setError("");
+    try {
+      setModel(await client.call("effort.set", {
+        sessionId: client.sessionId,
+        provider: model.provider,
+        model: model.model,
+        effort: event.target.value
+      }));
+    } catch (error2) {
+      setError(error2 instanceof Error ? error2.message : String(error2));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-effort", title: t("live.effortHint") }, /* @__PURE__ */ (0, import_react7.createElement)("select", { value: client.state.quickStart || client.state.fastTurn && running ? "once" : model.effort, onChange: change, disabled: busy || client.state.fastTurn && running, "aria-label": t("live.effortHint") }, model.choices.includes("off") && /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "once", disabled: running && !client.canPreempt() }, t("live.once")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "" }, t("live.default")), model.choices.map((choice) => /* @__PURE__ */ (0, import_react7.createElement)("option", { key: choice, value: choice }, ["low", "high", "off", "max"].includes(choice) ? t(`live.${choice}`) : choice))), error && /* @__PURE__ */ (0, import_react7.createElement)("span", { role: "alert" }, error));
+}
+function LiveTeacher({
+  t,
+  client,
+  live,
+  preview,
+  running,
+  expanded,
+  onToggle,
+  onInterrupt,
+  interrupting,
+  error,
+  onAdvance,
+  advancing
+}) {
   const scrollRef = (0, import_react7.useRef)(null);
   const steps = Array.isArray(live?.steps) ? live.steps : [];
   let phase = live?.phase || "idle";
@@ -3281,17 +3580,11 @@ function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt, interr
   const activeIndex = steps.findIndex((item) => item.status === "active");
   const doneCount = steps.filter((item) => item.status === "done").length;
   const stepIndex = live?.step?.index ?? (activeIndex >= 0 ? activeIndex + 1 : steps.length > 0 && doneCount === steps.length ? steps.length : null);
-  const stepTotal = live?.step?.total ?? steps.length;
-  const currentTitle = live?.step?.title || (activeIndex >= 0 ? steps[activeIndex]?.title : "") || "";
-  const stepLabel = stepIndex && stepTotal ? t("live.stepOf").replace("{index}", String(stepIndex)).replace("{total}", String(stepTotal)) : "";
-  const progress = steps.length === 0 ? phase === "done" ? 100 : 0 : Math.round((doneCount + (activeIndex >= 0 ? 0.5 : 0)) / steps.length * 100);
-  const meterWidth = steps.length === 0 && working ? 24 : progress;
-  const say = String(live?.say ?? "").trim();
-  const thought = String(live?.thought ?? "").trim();
+  const currentTitle = preview?.lesson ? preview.text.split("\n")[0] : live?.step?.title;
+  const say = preview?.lesson ? preview.text.split("\n")[1] || t("live.writing") : String(live?.say ?? "").trim();
   const reply = String(live?.reply ?? "").trim();
-  const toolDetail = live?.tool?.detail ? String(live.tool.detail) : "";
-  const ticker = say || (phase === "drawing" && toolDetail ? t("live.drawingDetail").replace("{detail}", toolDetail) : "") || (phase === "thinking" ? compactLine(thought) : "") || compactLine(reply) || t(HINT_KEYS[phase] || HINT_KEYS.idle);
-  const statusText = t(STATUS_KEYS[phase]);
+  const ticker = live?.draftSay || phase === "paused" && t("live.pausedHint") || phase === "explaining" && compactLine(reply) || say || compactLine(reply) || phase === "thinking" && compactLine(live?.lastUserMessage, 85) || t(HINT_KEYS[phase] || HINT_KEYS.idle);
+  const statusText = live?.draftSay ? t("live.status.explaining") : live?.question ? t("live.yourTurn") : preview ? t("live.preview") : t(STATUS_KEYS[phase]);
   const stepStatusLabel = (status, paused) => {
     if (paused && status === "active") return t("live.stepPaused");
     if (status === "done") return t("live.stepDone");
@@ -3301,15 +3594,14 @@ function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt, interr
   (0, import_react7.useEffect)(() => {
     if (!expanded || !scrollRef.current) return;
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [expanded, thought, reply, phase]);
-  const thoughtEmpty = working ? t("live.thinkingEmpty") : t("live.thoughtEmpty");
+  }, [expanded, say, reply, phase]);
   return /* @__PURE__ */ (0, import_react7.createElement)(
     "section",
     {
       className: `dsh-wb-live is-${phase} ${working ? "is-working" : ""} ${expanded ? "is-expanded" : ""}`,
       "aria-label": t("live.aria")
     },
-    /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-bar" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-orb", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: phaseIcon(phase), size: 15 })), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-copy" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-meta" }, /* @__PURE__ */ (0, import_react7.createElement)("strong", { className: "dsh-wb-live-status", role: "status", "aria-live": "polite" }, statusText), working && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-pulse", "aria-hidden": "true" }), stepLabel && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-count" }, stepLabel), currentTitle && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-step" }, currentTitle)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-say", title: ticker }, ticker)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-actions" }, canPause && /* @__PURE__ */ (0, import_react7.createElement)(
+    /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-bar" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-orb", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: phaseIcon(phase), size: 15 })), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-copy" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-meta" }, /* @__PURE__ */ (0, import_react7.createElement)("strong", { className: "dsh-wb-live-status", role: "status", "aria-live": "polite" }, statusText), working && !live?.question && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-pulse", "aria-hidden": "true" }), stepIndex && !preview && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-count" }, t("live.step").replace("{index}", String(stepIndex))), client.state.firstInkMs != null && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-count" }, t("live.inkTime"), " ", (client.state.firstInkMs / 1e3).toFixed(2), " s"), currentTitle && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-step" }, currentTitle)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-say", "aria-live": "polite", title: ticker }, ticker)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-actions" }, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-effort", title: t("live.imageHint") }, /* @__PURE__ */ (0, import_react7.createElement)("select", { value: client.state.imageMode, onChange: (e) => client.setImageMode(e.target.value), "aria-label": t("live.imageHint") }, /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "auto" }, t("live.autoImage")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "always" }, t("live.alwaysImage")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "off" }, t("live.noImage")))), /* @__PURE__ */ (0, import_react7.createElement)(EffortSelect, { t, client, running: working }), onAdvance && /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "button", className: "dsh-wb-live-toggle is-next", disabled: advancing, onClick: onAdvance }, t("live.next")), canPause && /* @__PURE__ */ (0, import_react7.createElement)(
       "button",
       {
         type: "button",
@@ -3334,11 +3626,10 @@ function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt, interr
       /* @__PURE__ */ (0, import_react7.createElement)("span", null, expanded ? t("live.collapse") : t("live.expand")),
       /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "chevron", size: 13 })
     ))),
-    /* @__PURE__ */ (0, import_react7.createElement)("div", { className: `dsh-wb-live-meter ${working ? "is-working" : ""}`, "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { style: { width: `${Math.max(0, Math.min(100, meterWidth))}%` } })),
     expanded && /* @__PURE__ */ (0, import_react7.createElement)("div", { id: "dsh-wb-live-panel", className: "dsh-wb-live-panel" }, error && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-alert", role: "alert" }, error), live?.lastUserMessage && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-user" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-user-label" }, t("live.youSaid")), /* @__PURE__ */ (0, import_react7.createElement)("p", null, live.lastUserMessage)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-grid" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-steps-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-label" }, t("live.steps")), steps.length > 0 ? /* @__PURE__ */ (0, import_react7.createElement)("ol", { className: "dsh-wb-live-steps" }, steps.map((item, index) => {
       const status = item.status === "active" && phase === "paused" ? "paused" : item.status;
       return /* @__PURE__ */ (0, import_react7.createElement)("li", { key: `${item.title}-${index}`, className: `is-${status}` }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-step-marker", "aria-hidden": "true" }, item.status === "done" ? /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "check", size: 11 }) : null), /* @__PURE__ */ (0, import_react7.createElement)("span", null, item.title), /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-sr" }, stepStatusLabel(item.status, phase === "paused")));
-    })) : /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-empty" }, working ? t("live.planning") : t("live.noSteps"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-thought-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-label" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("live.thought")), working && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-live-tag" }, t("live.liveTag"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-stream", ref: scrollRef }, thought ? /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-thought" }, thought) : /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-empty" }, thoughtEmpty), reply && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-reply-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-reply-label" }, t("live.reply")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-reply" }, reply))))), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-note" }, t("live.processNote")))
+    })) : /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-empty" }, working ? t("live.planning") : t("live.noSteps"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-thought-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-label" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("live.reason")), working && !live?.question && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-live-tag" }, t("live.liveTag"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-stream", ref: scrollRef }, say ? /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-thought" }, say) : /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-empty" }, t("live.reasonHint")), reply && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-reply-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-reply-label" }, t("live.reply")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-reply" }, reply))))), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-note" }, t("live.processNote")))
   );
 }
 
@@ -3384,7 +3675,7 @@ function WhiteboardOverlay({
   const [interrupting, setInterrupting] = (0, import_react8.useState)(false);
   const [liveActionError, setLiveActionError] = (0, import_react8.useState)("");
   const interruptingRef = (0, import_react8.useRef)(false);
-  const wasRunningRef = (0, import_react8.useRef)(false);
+  const [advancing, setAdvancing] = (0, import_react8.useState)(false);
   const [memory, setMemory] = (0, import_react8.useState)(null);
   const [memoryError, setMemoryError] = (0, import_react8.useState)(null);
   const [memoryCopied, setMemoryCopied] = (0, import_react8.useState)(false);
@@ -3473,6 +3764,7 @@ function WhiteboardOverlay({
   }, [client]);
   const handleViewChange = (0, import_react8.useCallback)((view) => {
     if (!view || !Number.isFinite(view.cx) || !Number.isFinite(view.cy)) return;
+    client.boardView = view;
     const last = lastReportedViewRef.current;
     if (last && Math.abs((last.cx ?? 0) - view.cx) < 1 && Math.abs((last.cy ?? 0) - view.cy) < 1 && Math.abs((last.width ?? 0) - (view.width ?? 0)) < 1 && Math.abs((last.height ?? 0) - (view.height ?? 0)) < 1) return;
     if (viewReportTimerRef.current) clearTimeout(viewReportTimerRef.current);
@@ -3488,16 +3780,36 @@ function WhiteboardOverlay({
         scale: view.scale
       }).catch(() => {
       });
-    }, 280);
+    }, last.region === -1 ? 0 : 160);
   }, [client]);
+  (0, import_react8.useEffect)(() => {
+    const frame = requestAnimationFrame(() => {
+      void client.call("selection.set", { sessionId: client.sessionId, ids: selection.slice(0, 12) }).catch(() => {
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [client, selection]);
   const focusBlank = (0, import_react8.useCallback)(() => {
     canvasRef.current?.focusBlank?.();
   }, []);
-  (0, import_react8.useEffect)(() => {
-    const active = Boolean(running || live?.running);
-    if (active && !wasRunningRef.current) setLiveExpanded(true);
-    wasRunningRef.current = active;
-  }, [running, live?.running]);
+  const advance = async (hint = false) => {
+    if (advancing) return;
+    setAdvancing(true);
+    setLiveActionError("");
+    try {
+      if (live?.reading) {
+        await client.call("live.advance", { sessionId: client.sessionId });
+      } else {
+        const result = await client.sendMessage(t(hint ? "live.hintPrompt" : "live.continuePrompt"), running ? "steer" : "queue");
+        if (!result?.ok) throw new Error(result?.error || t("error.generic"));
+      }
+    } catch (error) {
+      setLiveExpanded(true);
+      setLiveActionError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setAdvancing(false);
+    }
+  };
   const handleInterrupt = (0, import_react8.useCallback)(async () => {
     if (interruptingRef.current) return;
     interruptingRef.current = true;
@@ -3734,7 +4046,9 @@ function WhiteboardOverlay({
     return () => window.removeEventListener("keydown", onKeyDown);
   });
   if (!board) return null;
+  const preview = live?.preview?.revision === board.revision ? live.preview : null;
   const isEmpty = board.elements.length === 0;
+  const showNext = live?.reading || !running && client.sendPrompt && (live?.question || live?.paused || board.elements.at(-1)?.lesson);
   const history = historyRef.current;
   const selectedColors = selection.length > 0 ? [...new Set(board.elements.filter((element) => selection.includes(element.id)).map((element) => element.color))] : [];
   const activeColor = selectedColors.length === 1 ? selectedColors[0] : color;
@@ -3859,6 +4173,10 @@ function WhiteboardOverlay({
           {
             t,
             live,
+            client,
+            preview,
+            onAdvance: showNext ? () => advance() : null,
+            advancing,
             running,
             expanded: liveExpanded,
             onToggle: () => setLiveExpanded((value) => !value),
@@ -3869,7 +4187,7 @@ function WhiteboardOverlay({
             error: liveActionError
           }
         ),
-        /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-body" }, /* @__PURE__ */ (0, import_react8.createElement)("aside", { className: "dsh-wb-toolbar", role: "toolbar", "aria-label": t("board.toolbar.aria"), "aria-orientation": "vertical" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-tool-list" }, TOOLS.map((item) => /* @__PURE__ */ (0, import_react8.createElement)(
+        /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-body", onPointerDown: () => setLiveExpanded(false) }, /* @__PURE__ */ (0, import_react8.createElement)("aside", { className: "dsh-wb-toolbar", role: "toolbar", "aria-label": t("board.toolbar.aria"), "aria-orientation": "vertical" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-tool-list" }, TOOLS.map((item) => /* @__PURE__ */ (0, import_react8.createElement)(
           "button",
           {
             key: item.id,
@@ -3928,6 +4246,8 @@ function WhiteboardOverlay({
           {
             ref: canvasRef,
             board,
+            preview,
+            onInk: (element, draft) => client.painted(element, draft),
             t,
             tool,
             color,
@@ -3940,7 +4260,7 @@ function WhiteboardOverlay({
             onZoomChange: setZoomScale,
             onViewChange: handleViewChange
           }
-        ), isEmpty && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-empty", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-empty-orb" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "sparkle", size: 24 })), /* @__PURE__ */ (0, import_react8.createElement)("h2", null, t("board.empty.title")), /* @__PURE__ */ (0, import_react8.createElement)("p", null, t("board.empty.hint")), /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-empty-kbd" }, t("board.empty.kbd"))), errorText && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-errorbar", role: "alert" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, errorText), /* @__PURE__ */ (0, import_react8.createElement)(
+        ), isEmpty && !preview && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-empty", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-empty-orb" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "sparkle", size: 24 })), /* @__PURE__ */ (0, import_react8.createElement)("h2", null, running ? t("live.prompt") : t("board.empty.title")), /* @__PURE__ */ (0, import_react8.createElement)("p", null, running ? live?.lastUserMessage || t("live.thinkingHint") : t("board.empty.hint")), !running && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-empty-kbd" }, t("board.empty.kbd"))), errorText && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-errorbar", role: "alert" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, errorText), /* @__PURE__ */ (0, import_react8.createElement)(
           "button",
           {
             type: "button",
@@ -3982,7 +4302,7 @@ function WhiteboardOverlay({
             onClose: closeVoiceSettings
           }
         )),
-        /* @__PURE__ */ (0, import_react8.createElement)("footer", { className: "dsh-wb-dock", "aria-label": t("composer.dock") }, /* @__PURE__ */ (0, import_react8.createElement)(
+        /* @__PURE__ */ (0, import_react8.createElement)("footer", { onFocus: () => setLiveExpanded(false), className: "dsh-wb-dock", "aria-label": t("composer.dock") }, live?.question && !live.paused && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-question" }, /* @__PURE__ */ (0, import_react8.createElement)("strong", null, t("live.try")), /* @__PURE__ */ (0, import_react8.createElement)("span", { role: "status" }, live.question), client.sendPrompt && /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-live-toggle", disabled: advancing, onClick: () => advance(true) }, t("live.hint"))), /* @__PURE__ */ (0, import_react8.createElement)(
           VoiceConsole,
           {
             t,
@@ -4017,163 +4337,106 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   box-sizing: border-box;
 }
 
+/* This is one inline control in Harness's 22px statistics row. */
 .dsh-wb-card-wrap {
-  position: relative;
-  width: 100%;
-  max-width: var(--dsh-composer-card-max-width, 720px);
-  margin: 8px auto 0;
-  padding: 0 1px;
-  font-family: inherit;
-  color: var(--dsw-alias-label-primary, #111827);
+  display: inline-flex;
+  flex: none;
+  font-size: calc(var(--dsh-content-font-size-secondary, 13px) - 1px);
+  line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px));
 }
 
 .dsh-wb-card {
+  --wb-accent: var(--dsw-alias-state-business-primary, #4176e6);
   appearance: none;
-  -webkit-appearance: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
+  justify-content: center;
+  gap: 5px;
   margin: 0;
-  padding: 9px 11px;
-  border: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
-  border-radius: 14px;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 4%, transparent), transparent 45%),
-    var(--dsw-alias-bg-layer-1, #ffffff);
-  color: var(--dsw-alias-label-primary, #111827);
+  padding: 1px 9px 1px 7px;
+  border: 0;
+  border-radius: 999px;
   font: inherit;
-  text-align: left;
+  font-weight: 550;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--wb-accent) 62%, var(--dsw-alias-label-primary, #111827));
+  background: color-mix(in srgb, var(--wb-accent) 9%, transparent);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease, background 0.16s ease;
+  transition: background-color 140ms ease;
 }
 
-.dsh-wb-card:hover {
-  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 32%, var(--dsw-alias-border-l1, #e5e7eb));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 10%, transparent), 0 1px 2px rgba(15, 23, 42, 0.05);
-  transform: translateY(-1px);
+.dsh-wb-card:hover,
+.dsh-wb-card:focus-visible,
+.dsh-wb-card.has-agent-update {
+  background: color-mix(in srgb, var(--wb-accent) 16%, transparent);
 }
 
 .dsh-wb-card:active {
-  transform: translateY(0);
+  background: color-mix(in srgb, var(--wb-accent) 23%, transparent);
 }
 
 .dsh-wb-card:focus-visible {
-  outline: 2px solid var(--dsw-alias-brand-primary, #3b82f6);
+  outline: 2px solid var(--dsw-focus-ring-color, var(--wb-accent));
   outline-offset: 2px;
 }
 
-.dsh-wb-card.has-agent-update {
-  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 34%, var(--dsw-alias-border-l1, #e5e7eb));
+.dsh-wb-card-mark {
+  display: inline-flex;
+  position: relative;
 }
 
-.dsh-wb-card.has-agent-update .dsh-wb-card-thumb {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 24%, transparent);
+.dsh-wb-card.has-agent-update .dsh-wb-card-mark::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wb-accent);
+  box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-layer-1, white);
 }
 
-.dsh-wb-card.has-error {
-  border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary, #ef4444) 28%, var(--dsw-alias-border-l1, #e5e7eb));
+.dsh-wb-card-count,
+.dsh-wb-card-status {
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-.dsh-wb-card-thumb {
-  flex: 0 0 54px;
-  width: 54px;
-  height: 40px;
-  border-radius: 9px;
-  overflow: hidden;
-  border: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
-  background: var(--dsw-alias-bg-layer-2, #f1f5f9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: box-shadow 0.16s ease;
-}
+.dsh-wb-card[aria-busy="true"] { cursor: progress; }
+.dsh-wb-card.has-error { --wb-accent: var(--dsw-alias-state-error-primary, #d53636); }
 
-.dsh-wb-card-thumb-empty {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--dsw-alias-brand-primary, #3b82f6);
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 14%, transparent) 1px, transparent 1.2px) 0 0 / 8px 8px,
-    linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 10%, transparent), transparent);
-}
-
-.dsh-wb-preview {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.dsh-wb-card-copy {
-  flex: 1 1 auto;
-  min-width: 0;
+/* The host portals the tooltip outside the dock and only mounts the SVG on demand. */
+.dsh-wb-card-hint {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  padding: 3px 1px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
-.dsh-wb-card-title-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
+.dsh-wb-card-hint strong { font-weight: 600; }
+.dsh-wb-card-hint > span { opacity: .84; }
+
+.dsh-wb-preview {
+  width: min(224px, 100vw - 56px);
+  height: 120px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-layer-2, #fff);
 }
 
-.dsh-wb-card-title {
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
-  color: var(--dsw-alias-label-primary, #111827);
-  white-space: nowrap;
+@media (pointer: coarse) {
+  .dsh-wb-card { min-height: 36px; padding-inline: 10px; }
 }
 
-.dsh-wb-card-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 16%, transparent);
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 8%, transparent);
-  color: var(--dsw-alias-brand-primary, #3b82f6);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.dsh-wb-card-subtitle {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--dsw-alias-label-secondary, #64748b);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dsh-wb-card-cta {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  height: 30px;
-  padding: 0 7px 0 10px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 8%, transparent);
-  color: var(--dsw-alias-brand-primary, #3b82f6);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.16s ease;
-}
-
-.dsh-wb-card:hover .dsh-wb-card-cta {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 14%, transparent);
+@media (max-width: 520px) {
+  .dsh-wb-card-count { display: none; }
 }
 
 .dsh-wb-overlay {
@@ -4584,9 +4847,11 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 .dsh-wb-live-say {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--dsw-alias-label-secondary, #64748b);
   font-size: 12px;
   line-height: 1.45;
@@ -4657,40 +4922,30 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   outline-offset: 1px;
 }
 
-.dsh-wb-live-meter {
-  height: 3px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--dsw-alias-border-l1, #e5e7eb) 60%, transparent);
+.dsh-wb-live-toggle.is-next {
+  border-color: transparent;
+  color: #fff;
+  background: var(--dsw-alias-brand-primary, #2563eb);
 }
 
-.dsh-wb-live-meter > span {
+.dsh-wb-live-toggle.is-next:hover {
+  filter: brightness(0.93);
+}
+
+.dsh-wb-effort select {
+  border: 0;
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  color: var(--dsw-alias-label-secondary, #475569);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dsh-wb-effort [role="alert"] {
   display: block;
-  height: 100%;
-  border-radius: 0 2px 2px 0;
-  background: var(--dsw-alias-brand-primary, #3b82f6);
-  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.dsh-wb-live.is-drawing .dsh-wb-live-meter > span {
-  background: #d97706;
-}
-
-.dsh-wb-live.is-done .dsh-wb-live-meter > span {
-  background: #059669;
-}
-
-.dsh-wb-live-meter.is-working > span {
-  background-image: linear-gradient(
-    115deg,
-    transparent 0%,
-    transparent 35%,
-    rgba(255, 255, 255, 0.45) 45%,
-    rgba(255, 255, 255, 0.45) 55%,
-    transparent 65%,
-    transparent 100%
-  );
-  background-size: 26px 100%;
-  animation: dsh-wb-live-stripes 0.9s linear infinite;
+  max-width: 160px;
+  font-size: 11px;
+  color: #b45309;
 }
 
 .dsh-wb-live-panel {
@@ -5184,6 +5439,9 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 
 .dsh-wb-empty p {
   max-width: 430px;
+  overflow-wrap: anywhere;
+  max-height: 9em;
+  overflow: hidden;
   margin: 0 0 10px;
   color: var(--dsw-alias-label-secondary, #64748b);
   font-size: 13px;
@@ -5200,7 +5458,7 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 .dsh-wb-sync-chip {
   position: absolute;
   z-index: 20;
-  left: 18px;
+  left: 92px;
   bottom: 16px;
   display: inline-flex;
   align-items: center;
@@ -5285,6 +5543,34 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   padding: 10px 14px 10px;
   border-top: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
   background: var(--dsw-alias-bg-layer-1, #ffffff);
+}
+
+.dsh-wb-question {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 10px;
+  color: var(--dsw-alias-label-primary, #15233c);
+  line-height: 1.5;
+  font-size: 16px;
+  font-weight: 550;
+}
+
+.dsh-wb-question strong {
+  color: var(--dsw-alias-brand-primary, #2563eb);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.dsh-wb-question span {
+  flex: 1;
+  max-height: 6em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.dsh-wb-question button {
+  color: var(--dsw-alias-brand-primary, #2563eb);
 }
 
 .dsh-wb-interaction {
@@ -5480,11 +5766,6 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 @keyframes dsh-wb-live-pulse {
   0%, 100% { opacity: 0.45; transform: scale(0.86); }
   50% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes dsh-wb-live-stripes {
-  from { background-position: 26px 0; }
-  to { background-position: 0 0; }
 }
 
 @keyframes dsh-wb-live-panel-in {
@@ -6313,27 +6594,6 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 @media (max-width: 760px) {
-  .dsh-wb-card-wrap {
-    max-width: 100%;
-  }
-  .dsh-wb-card {
-    gap: 9px;
-    padding: 8px 9px;
-    border-radius: 13px;
-  }
-  .dsh-wb-card-thumb {
-    flex-basis: 46px;
-    width: 46px;
-    height: 36px;
-    border-radius: 8px;
-  }
-  .dsh-wb-card-badge {
-    display: none;
-  }
-  .dsh-wb-card-cta {
-    padding: 0 4px 0 8px;
-    font-size: 11.5px;
-  }
   .dsh-wb-overlay {
     padding: 0;
     background: rgba(15, 23, 42, 0.56);
@@ -6608,6 +6868,26 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 @media (max-width: 520px) {
+  .dsh-wb-question {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .dsh-wb-question strong {
+    display: none;
+  }
+  .dsh-wb-live-bar {
+    flex-wrap: wrap;
+  }
+  .dsh-wb-live-copy {
+    flex-basis: calc(100% - 40px);
+  }
+  .dsh-wb-live-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .dsh-wb-effort {
+    margin-right: auto;
+  }
   .dsh-wb-live-toggle > span {
     display: none;
   }
@@ -6626,12 +6906,6 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   }
   .dsh-wb-voice-subline {
     max-width: 40vw;
-  }
-  .dsh-wb-card-cta {
-    font-size: 11px;
-  }
-  .dsh-wb-card-subtitle {
-    font-size: 11.5px;
   }
   .dsh-wb-field-row {
     grid-template-columns: 1fr;
@@ -6723,6 +6997,27 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Open history over the board without moving the viewport or the drawing. */
+.dsh-wb-live-panel {
+  position: absolute;
+  right: 12px;
+  top: calc(100% + 5px);
+  width: min(368px, calc(100% - 24px));
+  max-height: min(44vh, 390px);
+  padding: 14px;
+  border: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
+  border-radius: 14px;
+  box-shadow: 0 8px 30px #0f172a16;
+  overscroll-behavior: contain;
+}
+.dsh-wb-live-grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 10px; }
+.dsh-wb-live-bar { min-height: 44px; padding: 4px 14px; }
+@media (max-width: 840px) {
+  .dsh-wb-live-bar { flex-wrap: wrap; gap: 4px; }
+  .dsh-wb-live-actions { flex-wrap: wrap; }
+  .dsh-wb-live-copy { flex-basis: 140px; }
+}
 `;
 
 // client/src/WhiteboardCard.jsx
@@ -6751,7 +7046,8 @@ function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSessi
   const draft = useInput((state) => state.draft);
   const phase = useInput((state) => state.phase);
   const useSessionHook = typeof useSession === "function" ? useSession : (selector) => void 0;
-  const running = Boolean(useSessionHook((state) => state?.running));
+  const sessionRunning = useSessionHook((state) => state?.running);
+  const running = Boolean(sessionRunning || snapshot.live?.running) && !snapshot.live?.paused;
   const triggerRef = (0, import_react9.useRef)(null);
   const submitTranscriptRef = (0, import_react9.useRef)(null);
   const pendingVoiceRef = (0, import_react9.useRef)([]);
@@ -6801,8 +7097,8 @@ ${clean}`);
   const board = snapshot.board;
   const count = board?.elements?.length ?? 0;
   const loading = snapshot.loading && !board;
-  const connectionError = snapshot.error && !board;
   const offline = Boolean(snapshot.error);
+  const connectionError = offline && !board;
   const syncing = snapshot.syncing;
   const agentUpdated = Boolean(snapshot.agentUnread) && !offline && !syncing;
   let subtitle;
@@ -6812,8 +7108,10 @@ ${clean}`);
   else if (syncing) subtitle = t("card.subtitle.syncing");
   else if (agentUpdated) subtitle = t("card.subtitle.agent").replace("{count}", String(count));
   else if (count > 0) subtitle = t("card.subtitle.count").replace("{count}", String(count));
-  else if (board) subtitle = t("card.subtitle.blank");
-  else subtitle = t("card.subtitle.empty");
+  else subtitle = t("card.subtitle.blank");
+  const action = connectionError ? t("board.retry") : t("card.open");
+  const title = board?.title && board.title !== "\u5171\u4EAB\u767D\u677F" ? board.title : t("board.aria");
+  const hint = /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-hint" }, count > 0 && /* @__PURE__ */ (0, import_react9.createElement)(MiniPreview, { board }), /* @__PURE__ */ (0, import_react9.createElement)("strong", null, title), /* @__PURE__ */ (0, import_react9.createElement)("span", null, subtitle), connectionError && /* @__PURE__ */ (0, import_react9.createElement)("span", null, snapshot.error));
   const open = () => {
     if (loading) return;
     if (connectionError) {
@@ -6827,19 +7125,33 @@ ${clean}`);
     triggerRef.current?.focus?.({ preventScroll: true });
   };
   return /* @__PURE__ */ (0, import_react9.createElement)(WhiteboardUiBoundary, { t }, /* @__PURE__ */ (0, import_react9.createElement)("style", null, styles_default), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-card-wrap", "data-dsh-whiteboard-card": "" }, /* @__PURE__ */ (0, import_react9.createElement)(
-    "button",
+    import_client.Tooltip,
     {
-      ref: triggerRef,
-      type: "button",
-      className: `dsh-wb-card ${agentUpdated ? "has-agent-update" : ""} ${offline ? "has-error" : ""}`,
-      onClick: open,
-      "aria-haspopup": "dialog",
-      "aria-expanded": snapshot.open,
-      "aria-label": `${t("card.title")} \u2014 ${subtitle} \u2014 ${connectionError ? t("board.retry") : t("card.open")}`
+      label: hint,
+      side: "top",
+      portal: true,
+      delayMs: 320,
+      focusDelayMs: 320,
+      maxWidth: 264,
+      disabled: snapshot.open
     },
-    /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-thumb", "aria-hidden": "true" }, board && count > 0 ? /* @__PURE__ */ (0, import_react9.createElement)(MiniPreview, { board }) : /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-thumb-empty" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: connectionError ? "close" : "board", size: 23, strokeWidth: 1.8 }))),
-    /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-copy" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-title-row" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-title" }, t("card.title")), !connectionError && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-badge" }, t("card.badge"))), /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-subtitle" }, subtitle)),
-    /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-cta" }, connectionError ? t("board.retry") : t("card.open"), /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "chevron", size: 15 }))
+    /* @__PURE__ */ (0, import_react9.createElement)(
+      "button",
+      {
+        ref: triggerRef,
+        type: "button",
+        className: `dsh-wb-card ${agentUpdated ? "has-agent-update" : ""} ${offline ? "has-error" : ""}`,
+        onClick: open,
+        "aria-disabled": loading,
+        "aria-busy": loading || syncing,
+        "aria-haspopup": connectionError ? void 0 : "dialog",
+        "aria-expanded": connectionError ? void 0 : snapshot.open,
+        "aria-label": `${action} \xB7 ${title} \xB7 ${subtitle}`
+      },
+      /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-mark", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "board", size: 16, strokeWidth: 1.9 })),
+      /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("card.title")),
+      offline ? /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-status" }, connectionError ? action : t("card.offline")) : count > 0 && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-count" }, count)
+    )
   )), snapshot.open && board && /* @__PURE__ */ (0, import_react9.createElement)(
     WhiteboardOverlay,
     {
@@ -6858,7 +7170,7 @@ ${clean}`);
 
 // client/src/session-control.js
 function createSessionPromptSender(sessions, sessionId) {
-  return async (text, mode = "queue") => {
+  return async (text, mode = "queue", image = null, preempt = false) => {
     const clean = String(text ?? "").trim();
     if (!clean) return { ok: false, error: "\u4E0D\u80FD\u53D1\u9001\u7A7A\u767D\u6D88\u606F\u3002" };
     const binding = sessions?.binding?.(sessionId);
@@ -6866,8 +7178,23 @@ function createSessionPromptSender(sessions, sessionId) {
     if (!session) return { ok: false, error: "\u5F53\u524D\u4F1A\u8BDD\u8FD8\u5728\u51C6\u5907\u4E2D\uFF0C\u8BF7\u7A0D\u7B49\u4E00\u79D2\u518D\u8BD5\u3002" };
     let handle;
     try {
-      handle = session.beginSubmission({ mode, text: clean, attachments: [] });
-      const result = await session.prompt([{ type: "text", text: clean }], mode, void 0, handle.requestId);
+      const attachments = image ? [{ type: "image", value: image }] : [];
+      const content = [];
+      if (image) content.push({
+        type: "image",
+        mediaType: "image/png",
+        name: image.name,
+        data: image.previewUrl.slice("data:image/png;base64,".length)
+      });
+      content.push({ type: "text", text: clean });
+      if (preempt && mode === "steer" && session.cancel) {
+        try {
+          await session.cancel();
+        } catch {
+        }
+      }
+      handle = session.beginSubmission({ mode, text: clean, attachments });
+      const result = await session.prompt(content, mode, void 0, handle.requestId);
       if (!result?.ok) {
         try {
           handle.abandon();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, createElement as h } from 'react';
+import { useEffect, useRef, useState, createElement as h } from 'react';
 import { Icon } from './icons.jsx';
 
 const STATUS_KEYS = {
@@ -40,14 +40,55 @@ function phaseIcon(phase) {
   return 'sparkle';
 }
 
-/**
- * Always-visible "live classroom" strip. It tells the student whether the
- * teacher is thinking, drawing, or explaining; what step they are on; and how
- * much of the plan is complete. Expanding it reveals the streaming reasoning
- * and reply tails plus the step checklist. A Pause button gives the student
- * an explicit way to stop the teacher mid-turn.
- */
-export function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt, interrupting, error }) {
+function EffortSelect({ t, client, running }) {
+  const [model, setModel] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const abort = new AbortController();
+    client.call('effort.get', { sessionId: client.sessionId }, abort.signal)
+      .then(value => { if (!abort.signal.aborted) setModel(value); })
+      .catch(() => {}); // Older Hosts do not expose selectable reasoning effort.
+    return () => abort.abort();
+  }, [client]);
+  if (!model?.choices?.includes('low')) return null;
+  const change = async event => {
+    if (event.target.value === 'once') {
+      client.setQuickStart(model);
+      return;
+    }
+    client.setQuickStart(null);
+    setBusy(true);
+    setError('');
+    try {
+      setModel(await client.call('effort.set', {
+        sessionId: client.sessionId, provider: model.provider, model: model.model, effort: event.target.value,
+      }));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <label className="dsh-wb-effort" title={t('live.effortHint')}>
+      <select value={client.state.quickStart || (client.state.fastTurn && running) ? 'once' : model.effort} onChange={change} disabled={busy || (client.state.fastTurn && running)} aria-label={t('live.effortHint')}>
+        {model.choices.includes('off') && <option value="once" disabled={running && !client.canPreempt()}>{t('live.once')}</option>}
+        <option value="">{t('live.default')}</option>
+        {model.choices.map(choice => (
+          <option key={choice} value={choice}>
+            {['low', 'high', 'off', 'max'].includes(choice) ? t(`live.${choice}`) : choice}
+          </option>
+        ))}
+      </select>
+      {error && <span role="alert">{error}</span>}
+    </label>
+  );
+}
+
+export function LiveTeacher({
+  t, client, live, preview, running, expanded, onToggle, onInterrupt, interrupting, error, onAdvance, advancing,
+}) {
   const scrollRef = useRef(null);
   const steps = Array.isArray(live?.steps) ? live.steps : [];
   let phase = live?.phase || 'idle';
@@ -59,27 +100,15 @@ export function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt,
   const activeIndex = steps.findIndex(item => item.status === 'active');
   const doneCount = steps.filter(item => item.status === 'done').length;
   const stepIndex = live?.step?.index ?? (activeIndex >= 0 ? activeIndex + 1 : (steps.length > 0 && doneCount === steps.length ? steps.length : null));
-  const stepTotal = live?.step?.total ?? steps.length;
-  const currentTitle = live?.step?.title || (activeIndex >= 0 ? steps[activeIndex]?.title : '') || '';
-  const stepLabel = stepIndex && stepTotal
-    ? t('live.stepOf').replace('{index}', String(stepIndex)).replace('{total}', String(stepTotal))
-    : '';
-  const progress = steps.length === 0
-    ? (phase === 'done' ? 100 : 0)
-    : Math.round(((doneCount + (activeIndex >= 0 ? 0.5 : 0)) / steps.length) * 100);
-  const meterWidth = steps.length === 0 && working ? 24 : progress;
-
-  const say = String(live?.say ?? '').trim();
-  const thought = String(live?.thought ?? '').trim();
+  const currentTitle = preview?.lesson ? preview.text.split('\n')[0] : live?.step?.title;
+  const say = preview?.lesson ? preview.text.split('\n')[1] || t('live.writing') : String(live?.say ?? '').trim();
   const reply = String(live?.reply ?? '').trim();
-  const toolDetail = live?.tool?.detail ? String(live.tool.detail) : '';
-  const ticker = say
-    || (phase === 'drawing' && toolDetail ? t('live.drawingDetail').replace('{detail}', toolDetail) : '')
-    || (phase === 'thinking' ? compactLine(thought) : '')
-    || compactLine(reply)
+  const ticker = live?.draftSay || (phase === 'paused' && t('live.pausedHint'))
+    || (phase === 'explaining' && compactLine(reply))
+    || say || compactLine(reply)
+    || (phase === 'thinking' && compactLine(live?.lastUserMessage, 85))
     || t(HINT_KEYS[phase] || HINT_KEYS.idle);
-
-  const statusText = t(STATUS_KEYS[phase]);
+  const statusText = live?.draftSay ? t('live.status.explaining') : live?.question ? t('live.yourTurn') : preview ? t('live.preview') : t(STATUS_KEYS[phase]);
   const stepStatusLabel = (status, paused) => {
     if (paused && status === 'active') return t('live.stepPaused');
     if (status === 'done') return t('live.stepDone');
@@ -90,9 +119,7 @@ export function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt,
   useEffect(() => {
     if (!expanded || !scrollRef.current) return;
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [expanded, thought, reply, phase]);
-
-  const thoughtEmpty = working ? t('live.thinkingEmpty') : t('live.thoughtEmpty');
+  }, [expanded, say, reply, phase]);
 
   return (
     <section
@@ -106,13 +133,27 @@ export function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt,
         <div className="dsh-wb-live-copy">
           <div className="dsh-wb-live-meta">
             <strong className="dsh-wb-live-status" role="status" aria-live="polite">{statusText}</strong>
-            {working && <span className="dsh-wb-live-pulse" aria-hidden="true" />}
-            {stepLabel && <span className="dsh-wb-live-count">{stepLabel}</span>}
+            {working && !live?.question && <span className="dsh-wb-live-pulse" aria-hidden="true" />}
+            {stepIndex && !preview && <span className="dsh-wb-live-count">{t('live.step').replace('{index}', String(stepIndex))}</span>}
+            {client.state.firstInkMs != null && <span className="dsh-wb-live-count">{t('live.inkTime')} {(client.state.firstInkMs / 1000).toFixed(2)} s</span>}
             {currentTitle && <span className="dsh-wb-live-step">{currentTitle}</span>}
           </div>
-          <div className="dsh-wb-live-say" title={ticker}>{ticker}</div>
+          <div className="dsh-wb-live-say" aria-live="polite" title={ticker}>{ticker}</div>
         </div>
         <div className="dsh-wb-live-actions">
+          <label className="dsh-wb-effort" title={t('live.imageHint')}>
+            <select value={client.state.imageMode} onChange={e => client.setImageMode(e.target.value)} aria-label={t('live.imageHint')}>
+              <option value="auto">{t('live.autoImage')}</option>
+              <option value="always">{t('live.alwaysImage')}</option>
+              <option value="off">{t('live.noImage')}</option>
+            </select>
+          </label>
+          <EffortSelect t={t} client={client} running={working} />
+          {onAdvance && (
+            <button type="button" className="dsh-wb-live-toggle is-next" disabled={advancing} onClick={onAdvance}>
+              {t('live.next')}
+            </button>
+          )}
           {canPause && (
             <button
               type="button"
@@ -139,10 +180,6 @@ export function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt,
           </button>
         </div>
       </div>
-      <div className={`dsh-wb-live-meter ${working ? 'is-working' : ''}`} aria-hidden="true">
-        <span style={{ width: `${Math.max(0, Math.min(100, meterWidth))}%` }} />
-      </div>
-
       {expanded && (
         <div id="dsh-wb-live-panel" className="dsh-wb-live-panel">
           {error && <div className="dsh-wb-live-alert" role="alert">{error}</div>}
@@ -177,14 +214,14 @@ export function LiveTeacher({ t, live, running, expanded, onToggle, onInterrupt,
 
             <div className="dsh-wb-live-thought-block">
               <div className="dsh-wb-live-label">
-                <span>{t('live.thought')}</span>
-                {working && <span className="dsh-wb-live-live-tag">{t('live.liveTag')}</span>}
+                <span>{t('live.reason')}</span>
+                {working && !live?.question && <span className="dsh-wb-live-live-tag">{t('live.liveTag')}</span>}
               </div>
               <div className="dsh-wb-live-stream" ref={scrollRef}>
-                {thought ? (
-                  <p className="dsh-wb-live-thought">{thought}</p>
+                {say ? (
+                  <p className="dsh-wb-live-thought">{say}</p>
                 ) : (
-                  <p className="dsh-wb-live-empty">{thoughtEmpty}</p>
+                  <p className="dsh-wb-live-empty">{t('live.reasonHint')}</p>
                 )}
                 {reply && (
                   <div className="dsh-wb-live-reply-block">

@@ -14,7 +14,9 @@ test('Host plugin streams live teaching state and interrupts the active Agent', 
     const listeners = new Map();
     const disposers = [];
     let rpcHandler;
+    let model = { provider: 'test', model: 'algebra' };
     const agent = {
+      model: { current: () => model, select: value => { model = value; } },
       id: 'live-host-session',
       session: { id: 'live-host-session' },
       status: 'idle',
@@ -62,7 +64,11 @@ test('Host plugin streams live teaching state and interrupts the active Agent', 
       webServer: {
         registerUpgrade() { return () => {}; },
       },
-      get() { return undefined; },
+      get(service) {
+        if (service === 'llm') return {
+          resolveModelInfo: async () => ({ reasoning: { efforts: [{ id: 'low' }, { id: 'high' }] } }),
+        };
+      },
     };
 
     apply(ctx, {});
@@ -72,6 +78,20 @@ test('Host plugin streams live teaching state and interrupts the active Agent', 
     };
     const owner = { principal: { kind: 'owner' } };
     const signal = new AbortController().signal;
+
+    const request = { sessionId: agent.id, ...model };
+    const info = await rpcHandler('effort.get', request, signal, owner);
+    assert.deepEqual(info.value.choices, ['low', 'high']);
+    assert.equal(model.reasoningEffort, undefined);
+    const set = (effort, extra, peer = owner) => rpcHandler('effort.set', { ...request, effort, ...extra }, signal, peer);
+    assert.equal((await set('off')).ok, false);
+    assert.equal((await set('low', { model: 'stale' })).ok, false);
+    assert.equal((await set('low', {}, { principal: { kind: 'viewer' } })).ok, false);
+    assert.equal(model.reasoningEffort, undefined);
+    assert.equal((await set('low')).ok, true);
+    assert.deepEqual(model, { provider: 'test', model: 'algebra', reasoningEffort: 'low' });
+    assert.equal((await set('')).ok, true);
+    assert.equal(model.reasoningEffort, undefined);
 
     emit('agent/status', { agent, status: 'running' });
     agent.status = 'running';
@@ -113,7 +133,7 @@ test('Host plugin streams live teaching state and interrupts the active Agent', 
     let result = await rpcHandler('live.get', { sessionId: agent.id }, signal, owner);
     assert.equal(result.ok, true);
     assert.equal(result.value.running, true);
-    assert.match(result.value.thought, /先看被积函数/);
+    assert.equal('thought' in result.value, false);
     assert.match(result.value.reply, /先画图/);
     assert.equal(result.value.phase, 'drawing');
     assert.deepEqual(result.value.step, { index: 1, total: 2, title: '画图' });

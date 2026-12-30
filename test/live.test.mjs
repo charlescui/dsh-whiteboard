@@ -4,7 +4,7 @@ import { createLiveController } from '../lib/live.js';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-test('live feed tracks steps, narration, reasoning, reply and finish', async () => {
+test('live feed tracks steps, narration, public reply and finish', async () => {
   const live = createLiveController({ throttleMs: 1, waitMs: 500 });
   try {
     assert.equal(live.get('live-a').phase, 'idle');
@@ -51,7 +51,7 @@ test('live feed tracks steps, narration, reasoning, reply and finish', async () 
     });
     await sleep(12);
     state = live.get('live-a');
-    assert.match(state.thought, /先认出这是圆/);
+    assert.equal('thought' in state, false);
     assert.match(state.reply, /它是四分之一圆/);
     assert.equal(state.phase, 'explaining');
 
@@ -122,9 +122,8 @@ test('live feed bounds streaming tails and interprets message text', async () =>
     });
     await sleep(12);
     const state = live.get('live-c');
-    assert.ok(state.thought.length <= 2200);
+    assert.equal('thought' in state, false);
     assert.ok(state.reply.length <= 1400);
-    assert.ok(state.thought.endsWith('思'));
     assert.ok(state.reply.endsWith('回'));
     assert.equal(
       live._messageText({ content: [{ type: 'text', text: '第一行' }, { type: 'image' }, { type: 'text', text: '第二行' }] }),

@@ -1,3 +1,5 @@
+import { boardImagePlan, renderBoardImage } from './board-image.js';
+
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error ?? 'Error');
 }
@@ -25,6 +27,7 @@ export class WhiteboardClient {
     this.fallbackError = fallbackError;
     this.state = {
       board: null,
+      imageMode: 'auto',
       live: null,
       liveError: null,
       loading: true,
@@ -42,6 +45,7 @@ export class WhiteboardClient {
     this.livePromise = null;
     this.loopToken = null;
     this.pendingMutations = 0;
+    this.pendingWrites = new Set();
     this.getSnapshot = this.getSnapshot.bind(this);
     this.subscribe = this.subscribe.bind(this);
   }
@@ -127,11 +131,12 @@ export class WhiteboardClient {
         const advanced = since === null || board.revision > since;
         const current = this.state.board;
         if (!current || board.revision >= current.revision) {
-          const freshAgentChange = board.lastActor === 'agent'
-            && (!current || board.revision > current.revision);
+          // The first fetch restores history. Only flag changes that arrived
+          // while this session's board was closed and had a known revision.
+          const changed = current && board.revision > current.revision;
           this._set({
             board, loading: false, error: null,
-            ...(freshAgentChange ? { agentUnread: true } : {}),
+            ...(changed ? { agentUnread: !this.state.open && board.lastActor === 'agent' } : {}),
           });
         }
         since = Math.max(board.revision, since ?? -1);
@@ -145,7 +150,15 @@ export class WhiteboardClient {
     }
   }
 
-  async mutate(ops, { lenient = false } = {}) {
+  mutate(ops, options) {
+    const write = this._mutate(ops, options);
+    this.pendingWrites.add(write);
+    const remove = () => this.pendingWrites.delete(write);
+    write.then(remove, remove);
+    return write;
+  }
+
+  async _mutate(ops, { lenient = false } = {}) {
     this.pendingMutations += 1;
     this._set({ syncing: true, lastError: null });
     try {
@@ -166,23 +179,30 @@ export class WhiteboardClient {
     }
   }
 
-  /** Poll the ephemeral live-classroom feed: current step, narration, thought and reply tails. */
+  /** Poll the ephemeral live-classroom feed: current step, narration, draft and public replies. */
   async _liveLoop(signal, token) {
     let since = null;
     while (!signal.aborted && this.loopToken === token) {
       try {
         const endpoint = since === null ? 'live.get' : 'live.wait';
         const payload = since === null ? { sessionId: this.sessionId } : { sessionId: this.sessionId, since };
+        payload.open = this.state.open;
+        const requestedAt = Date.now();
         const live = await this._call(endpoint, payload, signal);
         if (signal.aborted || this.loopToken !== token) break;
         if (!live || !Number.isInteger(live.revision)) throw new Error(this.fallbackError);
         // This feed is ephemeral and its revision restarts at 0 after a Host or
         // plugin reload. Requests here are strictly serial, so always adopt the
         // response; otherwise a fresh Host could never clear the cached lesson.
-        this._set({ live, liveError: null });
         const advanced = since === null || live.revision !== since;
+        if (this.state.live?.running && !live.running) {
+          this.boardPrompt = null;
+          if (this.state.fastTurn) this._set({ fastTurn: false });
+        }
+        if (advanced || this.state.liveError) this._set({ live, liveError: null });
         since = live.revision;
-        if (!advanced) await delay(160, signal);
+        // Re-arm a normal long poll immediately. Back off only on fast empty responses.
+        if (!advanced && Date.now() - requestedAt < 150) await delay(160, signal);
       } catch (error) {
         if (signal.aborted || this.loopToken !== token) break;
         this._set({ liveError: errorMessage(error) });
@@ -192,6 +212,19 @@ export class WhiteboardClient {
     }
   }
 
+  canPreempt() {
+    const { live } = this.state;
+    return Boolean(live?.running && live.streaming && this.boardPrompt && this.boardPrompt === live.lastUserMessage);
+  }
+
+  setQuickStart(model) {
+    this._set({ quickStart: model });
+  }
+
+  setImageMode(imageMode) {
+    this._set({ imageMode });
+  }
+
   /**
    * Send text through the same Session input path as the main composer.
    * `steer` interrupts the running turn at its next step boundary; `queue`
@@ -199,7 +232,53 @@ export class WhiteboardClient {
    */
   async sendMessage(text, mode = 'queue') {
     if (typeof this.sendPrompt !== 'function') throw new Error('当前会话尚未准备好，请稍后重试');
-    return await this.sendPrompt(text, mode);
+    const timing = {
+      start: performance.now(), revision: this.state.board?.revision,
+      preview: this.state.live?.preview?.callId, previous: new Map(this.state.board?.elements.map(e => [e.id, e.updatedAt])),
+    };
+    this.timing = timing;
+    this._set({ firstInkMs: null });
+    let armed = false;
+    try {
+      // A question can follow pointer-up before the last pen stroke is acknowledged.
+      if (this.pendingWrites.size) await Promise.all(this.pendingWrites);
+      const { board, imageMode } = this.state;
+      const plan = boardImagePlan(board, this.boardView, imageMode, this.sentInk);
+      const image = plan ? renderBoardImage(plan, board.revision) : null;
+      // Only interrupt generation we started in this board. Leave other session
+      // work and active tools on Harness's ordinary next-step steering path.
+      const preempt = mode === 'steer' && this.canPreempt();
+      const quick = this.state.quickStart;
+      if (quick && (mode === 'queue' || preempt)) {
+        await this._call('effort.once', { sessionId: this.sessionId, provider: quick.provider, model: quick.model, text, preempt });
+        armed = true;
+      }
+      const result = await this.sendPrompt(text, mode, image, preempt);
+      if (result?.ok && quick) {
+        armed = false;
+        this._set({ quickStart: null, fastTurn: true });
+      }
+      if (result?.ok) this.boardPrompt = text.trim().slice(0, 280);
+      if (result?.ok && imageMode !== 'off') this.sentInk = plan?.signature ?? this.sentInk;
+      if (!result?.ok && this.timing === timing) this.timing = null;
+      return result;
+    } catch (error) {
+      if (this.timing === timing) this.timing = null;
+      throw error;
+    } finally {
+      if (armed) await this._call('effort.disarm', { sessionId: this.sessionId }).catch(() => {});
+    }
+  }
+
+  /** Measure on the rendering clock, excluding status changes and existing ink. */
+  painted(element, draft) {
+    const timing = this.timing;
+    if (!timing || element.createdBy !== 'agent') return;
+    if (draft ? this.state.live?.preview?.callId === timing.preview : this.state.board?.lastActor !== 'agent'
+      || this.state.board.revision === timing.revision || timing.previous.get(element.id) === element.updatedAt) return;
+    const firstInkMs = Math.round(performance.now() - timing.start);
+    this.timing = null;
+    this._set({ firstInkMs });
   }
 
   /** Ask the Host to cancel the running turn while keeping pending inbox input. */
@@ -227,6 +306,8 @@ export class WhiteboardClient {
   }
 
   setOpen(open) {
+    if (!open) this.timing = null;
+    void this._call('live.watch', { sessionId: this.sessionId, open }).catch(() => {});
     this._set(open === true ? { open: true, agentUnread: false } : { open: false });
   }
 

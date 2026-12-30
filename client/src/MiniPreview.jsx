@@ -46,9 +46,9 @@ function PreviewText({ element, color, fill, size = 30, anchor = 'start', x, y }
   ));
 }
 
-/** Small, dependency-free SVG snapshot of a whiteboard for the chat dock card. */
+/** Render a bounded snapshot only when the dock preview is visible. */
 export function MiniPreview({ board }) {
-  const elements = Array.isArray(board?.elements) ? board.elements.slice(0, 80) : [];
+  const elements = Array.isArray(board?.elements) ? board.elements.slice(-80) : [];
   const bounds = contentBounds(elements) ?? fallbackBounds();
   const pad = 80;
   const viewX = Math.floor(bounds.x - pad);

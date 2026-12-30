@@ -64,3 +64,26 @@ test('session sender retires the echo on rejection or exception and never sends 
   assert.equal(blank.ok, false);
   assert.match(blank.error, /空白/);
 });
+
+test('steering a board generation cancels before admission, sends one native image, and preserves text', async () => {
+  const { calls, sessions } = fakeRuntime();
+  const session = sessions.binding('session-1').session;
+  let cancels = 0;
+  session.cancel = async () => {
+    cancels++;
+    assert.equal(calls.prompt.length, 0);
+    return { ok: true };
+  };
+  const image = { previewUrl: 'data:image/png;base64,dGVzdA==', name: 'whiteboard-r3.png', width: 120, height: 90 };
+  const send = createSessionPromptSender(sessions, 'session-1');
+  await send('看我的圈', 'steer', image, true);
+  assert.equal(cancels, 1);
+  assert.deepEqual(calls.begin[0].attachments, [{ type: 'image', value: image }]);
+  assert.deepEqual(calls.prompt[0].content, [
+    { type: 'image', mediaType: 'image/png', name: image.name, data: 'dGVzdA==' },
+    { type: 'text', text: '看我的圈' },
+  ]);
+  await send('继续', 'steer');
+  assert.equal(cancels, 1);
+  assert.equal(calls.prompt.length, 2);
+});

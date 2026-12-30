@@ -69,6 +69,8 @@ test('voice controller stores non-secret settings and reports key state', async 
 
 test('voice defaults to DSH built-in DeepSeek speech recognition without a third-party key', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-whiteboard-voice-deepseek-'));
+  const previousKey = process.env.DASHSCOPE_API_KEY;
+  delete process.env.DASHSCOPE_API_KEY;
   try {
     const stt = {
       snapshot: () => ({
@@ -90,6 +92,7 @@ test('voice defaults to DSH built-in DeepSeek speech recognition without a third
     assert.equal(switched.transcription, 'bailian');
     controller.dispose();
   } finally {
+    if (previousKey !== undefined) process.env.DASHSCOPE_API_KEY = previousKey;
     await rm(directory, { recursive: true, force: true });
   }
 });

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Shared whiteboard",
-    "description": "Adds a shared whiteboard card beneath the chat composer. Open it to write, place sticky notes, draw shapes, connectors, and diagrams together with the Agent in real time. Optional voice input uses a Qwen Omni realtime model on Alibaba Cloud Model Studio and reads Agent replies aloud. Speech audio is sent to the configured Model Studio service, and the API key is kept in the DSH credential store."
+    "description": "Open Whiteboard below the message box to draw, annotate, or work through problems with the Agent. Each conversation has its own canvas. Voice input uses DeepSeek by default. Choosing Qwen Omni sends audio to your configured Alibaba Cloud Model Studio service."
   }
 }

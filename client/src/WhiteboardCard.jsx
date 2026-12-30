@@ -1,6 +1,7 @@
 import {
-  Component, useEffect, useRef, useSyncExternalStore, createElement as h, Fragment,
+  Component, useEffect, useRef, useSyncExternalStore, createElement as h,
 } from 'react';
+import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client';
 import { Icon } from './icons.jsx';
 import { MiniPreview } from './MiniPreview.jsx';
 import { WhiteboardOverlay } from './WhiteboardOverlay.jsx';
@@ -47,7 +48,8 @@ export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, u
   const draft = useInput(state => state.draft);
   const phase = useInput(state => state.phase);
   const useSessionHook = typeof useSession === 'function' ? useSession : selector => undefined;
-  const running = Boolean(useSessionHook(state => state?.running));
+  const sessionRunning = useSessionHook(state => state?.running);
+  const running = Boolean(sessionRunning || snapshot.live?.running) && !snapshot.live?.paused;
   const triggerRef = useRef(null);
   const submitTranscriptRef = useRef(null);
   const pendingVoiceRef = useRef([]);
@@ -99,8 +101,8 @@ export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, u
   const board = snapshot.board;
   const count = board?.elements?.length ?? 0;
   const loading = snapshot.loading && !board;
-  const connectionError = snapshot.error && !board;
   const offline = Boolean(snapshot.error);
+  const connectionError = offline && !board;
   const syncing = snapshot.syncing;
   const agentUpdated = Boolean(snapshot.agentUnread) && !offline && !syncing;
   let subtitle;
@@ -110,8 +112,18 @@ export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, u
   else if (syncing) subtitle = t('card.subtitle.syncing');
   else if (agentUpdated) subtitle = t('card.subtitle.agent').replace('{count}', String(count));
   else if (count > 0) subtitle = t('card.subtitle.count').replace('{count}', String(count));
-  else if (board) subtitle = t('card.subtitle.blank');
-  else subtitle = t('card.subtitle.empty');
+  else subtitle = t('card.subtitle.blank');
+
+  const action = connectionError ? t('board.retry') : t('card.open');
+  const title = board?.title && board.title !== '共享白板' ? board.title : t('board.aria');
+  const hint = (
+    <span className="dsh-wb-card-hint">
+      {count > 0 && <MiniPreview board={board} />}
+      <strong>{title}</strong>
+      <span>{subtitle}</span>
+      {connectionError && <span>{snapshot.error}</span>}
+    </span>
+  );
 
   const open = () => {
     if (loading) return;
@@ -131,36 +143,30 @@ export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, u
     <WhiteboardUiBoundary t={t}>
       <style>{styles}</style>
       <div className="dsh-wb-card-wrap" data-dsh-whiteboard-card="">
-        <button
-          ref={triggerRef}
-          type="button"
-          className={`dsh-wb-card ${agentUpdated ? 'has-agent-update' : ''} ${offline ? 'has-error' : ''}`}
-          onClick={open}
-          aria-haspopup="dialog"
-          aria-expanded={snapshot.open}
-          aria-label={`${t('card.title')} — ${subtitle} — ${connectionError ? t('board.retry') : t('card.open')}`}
+        <Tooltip
+          label={hint} side="top" portal delayMs={320} focusDelayMs={320}
+          maxWidth={264} disabled={snapshot.open}
         >
-          <span className="dsh-wb-card-thumb" aria-hidden="true">
-            {board && count > 0 ? (
-              <MiniPreview board={board} />
-            ) : (
-              <span className="dsh-wb-card-thumb-empty">
-                <Icon name={connectionError ? 'close' : 'board'} size={23} strokeWidth={1.8} />
-              </span>
-            )}
-          </span>
-          <span className="dsh-wb-card-copy">
-            <span className="dsh-wb-card-title-row">
-              <span className="dsh-wb-card-title">{t('card.title')}</span>
-              {!connectionError && <span className="dsh-wb-card-badge">{t('card.badge')}</span>}
+          <button
+            ref={triggerRef}
+            type="button"
+            className={`dsh-wb-card ${agentUpdated ? 'has-agent-update' : ''} ${offline ? 'has-error' : ''}`}
+            onClick={open}
+            aria-disabled={loading}
+            aria-busy={loading || syncing}
+            aria-haspopup={connectionError ? undefined : 'dialog'}
+            aria-expanded={connectionError ? undefined : snapshot.open}
+            aria-label={`${action} · ${title} · ${subtitle}`}
+          >
+            <span className="dsh-wb-card-mark" aria-hidden="true">
+              <Icon name="board" size={16} strokeWidth={1.9} />
             </span>
-            <span className="dsh-wb-card-subtitle">{subtitle}</span>
-          </span>
-          <span className="dsh-wb-card-cta">
-            {connectionError ? t('board.retry') : t('card.open')}
-            <Icon name="chevron" size={15} />
-          </span>
-        </button>
+            <span>{t('card.title')}</span>
+            {offline ? (
+              <span className="dsh-wb-card-status">{connectionError ? action : t('card.offline')}</span>
+            ) : count > 0 && <span className="dsh-wb-card-count">{count}</span>}
+          </button>
+        </Tooltip>
       </div>
       {snapshot.open && board && (
         <WhiteboardOverlay

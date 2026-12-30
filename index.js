@@ -1,5 +1,7 @@
+import { createQuickStart } from './lib/quick-start.js';
 import { createBoardService } from './lib/board.js';
 import { createWhiteboardTools } from './lib/tool.js';
+import { lessonPreview } from './lib/lesson.js';
 import { createLiveController } from './lib/live.js';
 import { createVoiceController } from './lib/voice.js';
 
@@ -18,7 +20,12 @@ export function apply(ctx, config = {}) {
   const board = createBoardService({ logger });
   // Short long-poll ceiling so a Host/plugin reload (which resets the
   // ephemeral feed revision to 0) is noticed without waiting the default 20s.
-  const live = createLiveController({ logger, waitMs: 1500 });
+  const live = createLiveController({
+    waitMs: 1500,
+    preview: (id, prefix) => lessonPreview(prefix, board.cached(id), board.getView(id)),
+  });
+  const quick = createQuickStart();
+  ctx.effect(() => () => quick.dispose(), 'whiteboard: one-turn effort');
   const voice = createVoiceController({ ctx, config, logger });
   ctx.effect(() => () => board.dispose(), 'whiteboard: board service');
   ctx.effect(() => () => live.dispose(), 'whiteboard: live process feed');
@@ -61,7 +68,9 @@ export function apply(ctx, config = {}) {
     const dispose = ctx.on(name, listener);
     if (typeof dispose === 'function') ctx.effect(() => dispose, `whiteboard: ${name}`);
   };
+  listen('agent/inbox/claimed', ({ agent, message, turn }) => quick.claim(agent, message, live._messageText, turn));
   listen('agent/status', ({ agent, status }) => {
+    if (status === 'idle') quick.restore(agent);
     const sessionId = agentSessionId(agent);
     if (typeof sessionId === 'string') live.onAgentStatus(sessionId, status === 'running');
   });
@@ -89,7 +98,49 @@ export function apply(ctx, config = {}) {
           return ok(live.get(input.sessionId));
         case 'live.wait':
           if (typeof input.sessionId !== 'string' || input.sessionId.length === 0) return fail('whiteboard/invalid-session', '缺少会话 ID');
+          if (input.open === true) live.watch(input.sessionId, true);
           return ok(await live.wait(input.sessionId, input.since, signal));
+        case 'live.watch':
+        case 'live.advance':
+          if (typeof input.sessionId !== 'string' || !input.sessionId) return fail('whiteboard/invalid-session', '缺少会话 ID');
+          if (endpoint === 'live.advance') return ok(live.advance(input.sessionId));
+          live.watch(input.sessionId, input.open === true);
+          if (!input.open) board.clearView(input.sessionId);
+          return ok(null);
+        case 'effort.disarm':
+          quick.release(ctx.agents?.get?.(input.sessionId));
+          return ok(null);
+        case 'effort.once':
+        case 'effort.get':
+        case 'effort.set': {
+          // Selection is session-persistent. Never change it just for opening the board.
+          const agent = ctx.agents?.get?.(input.sessionId);
+          const current = agent?.model?.current?.();
+          const llm = ctx.get?.('llm');
+          if (!current || !llm?.resolveModelInfo) return fail('whiteboard/no-model', '模型信息暂不可用');
+          const { provider, model } = current;
+          const info = await llm.resolveModelInfo(provider, model, signal);
+          const choices = info?.reasoning?.efforts?.map(item => item.id) ?? [];
+          if (endpoint === 'effort.once') {
+            if (!choices.includes('off') || input.model !== model || input.provider !== provider
+              || typeof input.text !== 'string' || !quick.arm(agent, input)) {
+              return fail('whiteboard/not-idle', '当前会话或模型不支持本轮快画，请检查推理档位。');
+            }
+            return ok(null);
+          }
+          if (endpoint === 'effort.set') {
+            const next = input.effort;
+            const latest = agent.model.current();
+            if (input.provider !== provider || input.model !== model || latest?.provider !== provider
+              || latest?.model !== model || latest.reasoningEffort !== current.reasoningEffort
+              || (next !== '' && !choices.includes(next))) {
+              return fail('whiteboard/invalid-effort', '模型或推理档位已变化，请重新打开白板');
+            }
+            quick.release(agent);
+            agent.model.select({ provider, model, ...(next ? { reasoningEffort: next } : {}) });
+          }
+          return ok({ provider, model, choices, effort: (quick.previous(agent) ?? agent.model.current())?.reasoningEffort ?? '' });
+        }
         case 'interrupt': {
           if (typeof input.sessionId !== 'string' || input.sessionId.length === 0) return fail('whiteboard/invalid-session', '缺少会话 ID');
           const agent = ctx.agents?.get?.(input.sessionId);
@@ -114,6 +165,10 @@ export function apply(ctx, config = {}) {
           }
           return ok(await board.memory(input.sessionId, turn));
         }
+        case 'selection.set':
+          if (typeof input.sessionId !== 'string' || !input.sessionId) return fail('whiteboard/invalid-session', '缺少会话 ID');
+          board.setSelection(input.sessionId, input.ids);
+          return ok(null);
         case 'view.set': {
           return ok(board.setView(input.sessionId, input));
         }
