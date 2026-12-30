@@ -34,7 +34,7 @@ export function apply(ctx) {
     id: 'dsh-whiteboard-card',
     order: 20,
     locale: NS,
-    inject: sessionId => ({ client: clientFor(sessionId) }),
+    inject: sessionId => ({ client: clientFor(sessionId), fileActions: ctx.get?.('fileActions') }),
   }, WhiteboardCard));
 
   ctx.effect(() => () => {

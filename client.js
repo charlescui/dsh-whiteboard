@@ -28,7 +28,7 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react10 = require("react");
+var import_react11 = require("react");
 
 // client/src/locales.js
 var NS = "dsh-whiteboard";
@@ -48,6 +48,30 @@ var zh = {
   "ui.error.retry": "\u91CD\u8BD5",
   "ui.error.details": "\u9519\u8BEF\u8BE6\u60C5",
   "board.aria": "\u5171\u4EAB\u767D\u677F",
+  "export.open": "\u5BFC\u51FA",
+  "export.title": "\u5BFC\u51FA\u767D\u677F",
+  "export.scope": "\u5BFC\u51FA\u8303\u56F4",
+  "export.all": "\u5168\u90E8\u5185\u5BB9",
+  "export.selected": "\u5DF2\u9009\u5BF9\u8C61",
+  "export.crop": "\u6846\u9009\u533A\u57DF",
+  "export.redraw": "\u91CD\u65B0\u6846\u9009",
+  "export.view": "\u5207\u56DE\u5F53\u524D\u89C6\u91CE",
+  "export.overview": "\u67E5\u770B\u5168\u90E8\u5185\u5BB9",
+  "export.back": "\u8FD4\u56DE\u9884\u89C8",
+  "export.drag": "\u5728\u753B\u5E03\u4E0A\u62D6\u51FA\u77E9\u5F62\uFF0C\u677E\u5F00\u540E\u9884\u89C8\u6253\u5370\u6548\u679C\u3002",
+  "export.preview": "A4 \u6253\u5370\u9884\u89C8",
+  "export.direction": "\u7EB8\u5F20\u65B9\u5411",
+  "export.auto": "\u81EA\u52A8",
+  "export.landscape": "\u6A2A\u5411",
+  "export.portrait": "\u7EB5\u5411",
+  "export.margin": "PDF \u7B49\u6BD4\u5C45\u4E2D\uFF0C\u56DB\u8FB9\u81F3\u5C11\u7559 10 mm\u3002PNG \u4EC5\u4FDD\u7559\u6240\u9009\u8303\u56F4\u3002",
+  "export.pdf": "\u4FDD\u5B58 A4 PDF",
+  "export.png": "\u4FDD\u5B58 PNG",
+  "export.empty": "\u6CA1\u6709\u53EF\u6253\u5370\u7684\u5185\u5BB9\uFF0C\u8BF7\u91CD\u65B0\u6846\u9009\u3002",
+  "export.busy": "\u6B63\u5728\u751F\u6210\u6587\u4EF6\u2026",
+  "export.saved": "\u5DF2\u4FDD\u5B58\u5230 {path}",
+  "export.requested": "\u5DF2\u8BF7\u6C42\u4E0B\u8F7D\uFF0C\u8BF7\u67E5\u770B\u4E0B\u8F7D\u5217\u8868\u3002",
+  "export.failed": "\u5BFC\u51FA\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002",
   "board.close": "\u5173\u95ED\u767D\u677F",
   "board.title.aria": "\u767D\u677F\u6807\u9898\uFF0C\u70B9\u51FB\u91CD\u547D\u540D",
   "board.title.placeholder": "\u767D\u677F\u6807\u9898",
@@ -279,6 +303,30 @@ var en = {
   "ui.error.retry": "Retry",
   "ui.error.details": "Error details",
   "board.aria": "Shared whiteboard",
+  "export.open": "Export",
+  "export.title": "Export whiteboard",
+  "export.scope": "Export area",
+  "export.all": "All content",
+  "export.selected": "Selected objects",
+  "export.crop": "Select region",
+  "export.redraw": "Reselect region",
+  "export.view": "Current view",
+  "export.overview": "Show all",
+  "export.back": "Back to preview",
+  "export.drag": "Drag a rectangle on the canvas. Release to preview the print.",
+  "export.preview": "A4 print preview",
+  "export.direction": "Page orientation",
+  "export.auto": "Auto",
+  "export.landscape": "Landscape",
+  "export.portrait": "Portrait",
+  "export.margin": "The PDF centers the drawing with at least 10 mm margins. The PNG contains just the export area.",
+  "export.pdf": "Save A4 PDF",
+  "export.png": "Save PNG",
+  "export.empty": "Nothing to print. Select a different region.",
+  "export.busy": "Preparing file\u2026",
+  "export.saved": "Saved to {path}",
+  "export.requested": "Download requested. Check your downloads.",
+  "export.failed": "Export failed. Please try again.",
   "board.close": "Close whiteboard",
   "board.title.aria": "Whiteboard title \u2014 click to rename",
   "board.title.placeholder": "Whiteboard title",
@@ -563,20 +611,20 @@ function strokeColor(theme, color) {
   if (color === "ink") return theme.ink;
   return PALETTE[color]?.hex ?? PALETTE.blue.hex;
 }
-function roundedRect(ctx, x, y, w, h11, r) {
-  const radius = Math.min(Math.max(0, r), w / 2, h11 / 2);
+function roundedRect(ctx, x, y, w, h12, r) {
+  const radius = Math.min(Math.max(0, r), w / 2, h12 / 2);
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
-    ctx.roundRect(x, y, w, h11, radius);
+    ctx.roundRect(x, y, w, h12, radius);
     return;
   }
   ctx.moveTo(x + radius, y);
   ctx.lineTo(x + w - radius, y);
   ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h11 - radius);
-  ctx.quadraticCurveTo(x + w, y + h11, x + w - radius, y + h11);
-  ctx.lineTo(x + radius, y + h11);
-  ctx.quadraticCurveTo(x, y + h11, x, y + h11 - radius);
+  ctx.lineTo(x + w, y + h12 - radius);
+  ctx.quadraticCurveTo(x + w, y + h12, x + w - radius, y + h12);
+  ctx.lineTo(x + radius, y + h12);
+  ctx.quadraticCurveTo(x, y + h12, x, y + h12 - radius);
   ctx.lineTo(x, y + radius);
   ctx.quadraticCurveTo(x, y, x + radius, y);
   ctx.closePath();
@@ -615,22 +663,38 @@ function estimateTextHeight(element, text) {
   const lines = wrapText(ctx, text, innerW);
   return clamp(Math.ceil(lines.length * fontSize * 1.34 + padding * 2 + 8), 24, BOARD_HEIGHT);
 }
-function drawTextBlock(ctx, text, x, y, w, h11, fontSize, color, align, theme, { padding = 10, valign = "center", placeholder = "", placeholderOpacity = 0.45, opacity = 1 } = {}) {
+function layoutTextBlock(ctx, content, innerW, fontSize, align) {
+  ctx.font = `${align === "center" ? 600 : 500} ${fontSize}px ${FONT_FAMILY}`;
+  ctx.textAlign = align === "center" ? "center" : "left";
+  return { lines: wrapText(ctx, content, innerW), lineHeight: fontSize * 1.34 };
+}
+function printedTextBounds(ctx, element) {
+  const { x, y, w, h: h12, text, align } = element;
+  const { lines, lineHeight } = layoutTextBlock(ctx, text, Math.max(1, w - 8), element.fontSize || 24, align);
+  const origin = x + (align === "center" ? w / 2 : 4);
+  let left = x + w;
+  let right = x;
+  for (const line of lines) {
+    const metrics = ctx.measureText(line);
+    left = Math.min(left, origin - metrics.actualBoundingBoxLeft);
+    right = Math.max(right, origin + metrics.actualBoundingBoxRight);
+  }
+  if (!(right > left)) return element;
+  return { x: left, y, w: right - left, h: Math.min(h12, lines.length * lineHeight + 8) };
+}
+function drawTextBlock(ctx, text, x, y, w, h12, fontSize, color, align, theme, { padding = 10, valign = "center", placeholder = "", placeholderOpacity = 0.45, opacity = 1 } = {}) {
   const innerX = x + padding;
   const innerY = y + padding;
   const innerW = Math.max(1, w - padding * 2);
-  const innerH = Math.max(1, h11 - padding * 2);
+  const innerH = Math.max(1, h12 - padding * 2);
   const content = text && text.length > 0 ? text : placeholder;
   if (!content) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(innerX - 2, innerY - 2, innerW + 4, innerH + 4);
   ctx.clip();
-  ctx.font = `${align === "center" ? 600 : 500} ${fontSize}px ${FONT_FAMILY}`;
+  const { lines, lineHeight } = layoutTextBlock(ctx, content, innerW, fontSize, align);
   ctx.textBaseline = "alphabetic";
-  ctx.textAlign = align === "center" ? "center" : "left";
-  const lineHeight = fontSize * 1.34;
-  const lines = wrapText(ctx, content, innerW);
   const totalHeight = lines.length * lineHeight;
   const startY = valign === "top" ? innerY + fontSize : innerY + Math.max(fontSize, (innerH - totalHeight) / 2 + fontSize * 0.86);
   ctx.fillStyle = color;
@@ -660,10 +724,10 @@ function lessonLayout(ctx, element) {
   return layout;
 }
 function drawLesson(ctx, element, theme, color, reveal) {
-  const { x, y, w, h: h11, fontSize } = element;
+  const { x, y, w, h: h12, fontSize } = element;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, y, w, h11);
+  ctx.rect(x, y, w, h12);
   ctx.clip();
   const { main, why, mainFont, noteFont, noteSize } = lessonLayout(ctx, element);
   const number = String(element.lesson.number).padStart(2, "0");
@@ -672,7 +736,7 @@ function drawLesson(ctx, element, theme, color, reveal) {
   ctx.fillStyle = theme.brand;
   ctx.fillText(number, x + 4, y + 13, 34);
   ctx.fillStyle = theme.border;
-  ctx.fillRect(x + 15, y + 42, 2, Math.max(0, h11 - 53));
+  ctx.fillRect(x + 15, y + 42, 2, Math.max(0, h12 - 53));
   let top = y + 6;
   const paint = (lines, font, size, ink, fraction) => {
     ctx.font = font;
@@ -691,10 +755,10 @@ function drawLesson(ctx, element, theme, color, reveal) {
   ctx.restore();
 }
 function absolutePoints(element) {
-  const points = element.points?.length ? element.points : [0, 1, 1, 0];
+  const points2 = element.points?.length ? element.points : [0, 1, 1, 0];
   const out = [];
-  for (let index = 0; index + 1 < points.length; index += 2) {
-    out.push([element.x + element.w * points[index], element.y + element.h * points[index + 1]]);
+  for (let index = 0; index + 1 < points2.length; index += 2) {
+    out.push([element.x + element.w * points2[index], element.y + element.h * points2[index + 1]]);
   }
   return out;
 }
@@ -714,40 +778,41 @@ function drawStroke(ctx, pts) {
   }
   ctx.stroke();
 }
-function partialStrokePoints(points, progress) {
-  if (progress >= 1 || points.length < 3) return points;
+function partialStrokePoints(points2, progress) {
+  if (progress >= 1 || points2.length < 3) return points2;
   const lengths = [];
   let total = 0;
-  for (let index = 1; index < points.length; index += 1) {
-    const length = Math.hypot(points[index][0] - points[index - 1][0], points[index][1] - points[index - 1][1]);
+  for (let index = 1; index < points2.length; index += 1) {
+    const length = Math.hypot(points2[index][0] - points2[index - 1][0], points2[index][1] - points2[index - 1][1]);
     lengths.push(length);
     total += length;
   }
-  if (total <= 0) return points.slice(0, 2);
+  if (total <= 0) return points2.slice(0, 2);
   let remaining = total * Math.max(0, progress);
-  const out = [points[0]];
-  for (let index = 1; index < points.length; index += 1) {
+  const out = [points2[0]];
+  for (let index = 1; index < points2.length; index += 1) {
     const length = lengths[index - 1];
     if (remaining >= length) {
-      out.push(points[index]);
+      out.push(points2[index]);
       remaining -= length;
       continue;
     }
     const fraction = length > 0 ? remaining / length : 0;
     out.push([
-      points[index - 1][0] + (points[index][0] - points[index - 1][0]) * fraction,
-      points[index - 1][1] + (points[index][1] - points[index - 1][1]) * fraction
+      points2[index - 1][0] + (points2[index][0] - points2[index - 1][0]) * fraction,
+      points2[index - 1][1] + (points2[index][1] - points2[index - 1][1]) * fraction
     ]);
     break;
   }
   return out;
 }
-function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity = 0.45, skipText = false, reveal = 1 } = {}) {
+function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity = 0.45, skipText = false, reveal = 1, printing = false } = {}) {
   const opacity = clamp(Number.isFinite(reveal) ? reveal : 1, 0, 1);
   if (opacity <= 0) return;
   const color = strokeColor(theme, element.color);
   const textColor = element.color === "ink" ? theme.ink : PALETTE[element.color]?.text ?? color;
   const fontSize = element.fontSize || 24;
+  if (printing && !element.text) skipText = true;
   const textOpts = {
     placeholder: element.type === "text" ? placeholder || "Text" : element.type === "sticky" ? placeholder || "Note" : "",
     placeholderOpacity,
@@ -766,7 +831,7 @@ function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity
       ctx.save();
       ctx.globalAlpha = opacity;
       ctx.save();
-      ctx.shadowColor = "rgba(15, 23, 42, 0.16)";
+      ctx.shadowColor = printing ? "transparent" : "rgba(15, 23, 42, 0.16)";
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 7;
       roundedRect(ctx, element.x, element.y, element.w, element.h, 12);
@@ -883,14 +948,14 @@ function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity
     }
     case "draw": {
       if (opacity <= 0) break;
-      const points = partialStrokePoints(absolutePoints(element), opacity);
-      if (points.length < 2) break;
+      const points2 = partialStrokePoints(absolutePoints(element), opacity);
+      if (points2.length < 2) break;
       ctx.save();
       ctx.strokeStyle = color;
       ctx.lineWidth = 4;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      drawStroke(ctx, points);
+      drawStroke(ctx, points2);
       ctx.restore();
       break;
     }
@@ -917,8 +982,8 @@ function drawSelection(ctx, elements, selectedIds, theme, scale) {
     const handles = handlePoints(box, pad);
     const size = 9 / Math.max(scale, 0.25);
     ctx.save();
-    for (const point of Object.values(handles)) {
-      roundedRect(ctx, point.x - size / 2, point.y - size / 2, size, size, size * 0.28);
+    for (const point2 of Object.values(handles)) {
+      roundedRect(ctx, point2.x - size / 2, point2.y - size / 2, size, size, size * 0.28);
       ctx.fillStyle = theme.paper;
       ctx.fill();
       ctx.strokeStyle = stroke;
@@ -949,8 +1014,8 @@ function handlePoints(element, pad = 10) {
 function hitHandle(element, x, y, scale) {
   const radius = 11 / Math.max(scale, 0.25);
   const handles = handlePoints(element, 8 / Math.max(scale, 0.25));
-  for (const [name, point] of Object.entries(handles)) {
-    if (Math.hypot(point.x - x, point.y - y) <= radius) return name;
+  for (const [name, point2] of Object.entries(handles)) {
+    if (Math.hypot(point2.x - x, point2.y - y) <= radius) return name;
   }
   return null;
 }
@@ -964,10 +1029,10 @@ function distanceToSegment(px, py, ax, ay, bx, by) {
 }
 function containsPoint(element, x, y, tolerance = 10) {
   if (element.type === "line" || element.type === "arrow" || element.type === "draw") {
-    const points = absolutePoints(element);
+    const points2 = absolutePoints(element);
     const limit = Math.max(10, tolerance);
-    for (let index = 0; index + 1 < points.length; index += 1) {
-      if (distanceToSegment(x, y, points[index][0], points[index][1], points[index + 1][0], points[index + 1][1]) <= limit) return true;
+    for (let index = 0; index + 1 < points2.length; index += 1) {
+      if (distanceToSegment(x, y, points2[index][0], points2[index][1], points2[index + 1][0], points2[index + 1][1]) <= limit) return true;
     }
     return false;
   }
@@ -987,17 +1052,17 @@ function elementsIntersecting(elements, rect) {
   const bottom = Math.max(rect.y1, rect.y2);
   return elements.filter((element) => element.x <= right && element.x + element.w >= left && element.y <= bottom && element.y + element.h >= top).map((element) => element.id);
 }
-function resizeBox(original, handle, point) {
+function resizeBox(original, handle, point2) {
   let left = original.x;
   let top = original.y;
   let right = original.x + original.w;
   let bottom = original.y + original.h;
   const minW = 8;
   const minH = 8;
-  if (handle.includes("w")) left = clamp(point.x, WORLD_MIN, right - minW);
-  if (handle.includes("e")) right = clamp(point.x, left + minW, WORLD_MAX);
-  if (handle.includes("n")) top = clamp(point.y, WORLD_MIN, bottom - minH);
-  if (handle.includes("s")) bottom = clamp(point.y, top + minH, WORLD_MAX);
+  if (handle.includes("w")) left = clamp(point2.x, WORLD_MIN, right - minW);
+  if (handle.includes("e")) right = clamp(point2.x, left + minW, WORLD_MAX);
+  if (handle.includes("n")) top = clamp(point2.y, WORLD_MIN, bottom - minH);
+  if (handle.includes("s")) bottom = clamp(point2.y, top + minH, WORLD_MAX);
   return { x: left, y: top, w: right - left, h: bottom - top };
 }
 function moveBox(original, dx, dy) {
@@ -1014,28 +1079,28 @@ function draftConnector(type, from, to) {
   const x = rawW < 2 ? minX - 1 : minX;
   const y = rawH < 2 ? minY - 1 : minY;
   const w = Math.max(2, rawW);
-  const h11 = Math.max(2, rawH);
+  const h12 = Math.max(2, rawH);
   return {
     id: "draft",
     type,
     x,
     y,
     w,
-    h: h11,
+    h: h12,
     text: "",
     color: "ink",
     fontSize: 22,
     align: "center",
     style: "solid",
-    points: [(from.x - x) / w, (from.y - y) / h11, (to.x - x) / w, (to.y - y) / h11]
+    points: [(from.x - x) / w, (from.y - y) / h12, (to.x - x) / w, (to.y - y) / h12]
   };
 }
 function draftDraw(flatPoints, color) {
   const abs = [];
   for (let index = 0; index + 1 < flatPoints.length; index += 2) abs.push([flatPoints[index], flatPoints[index + 1]]);
   if (abs.length === 0) return null;
-  const xs = abs.map((point) => point[0]);
-  const ys = abs.map((point) => point[1]);
+  const xs = abs.map((point2) => point2[0]);
+  const ys = abs.map((point2) => point2[1]);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
   const minY = Math.min(...ys);
@@ -1045,10 +1110,10 @@ function draftDraw(flatPoints, color) {
   const x = rawW < 2 ? minX - 1 : minX;
   const y = rawH < 2 ? minY - 1 : minY;
   const w = Math.max(2, rawW);
-  const h11 = Math.max(2, rawH);
-  const points = [];
-  for (const [px, py] of abs) points.push((px - x) / w, (py - y) / h11);
-  return { id: "draft", type: "draw", x, y, w, h: h11, text: "", color, fontSize: 22, align: "left", style: "solid", points };
+  const h12 = Math.max(2, rawH);
+  const points2 = [];
+  for (const [px, py] of abs) points2.push((px - x) / w, (py - y) / h12);
+  return { id: "draft", type: "draw", x, y, w, h: h12, text: "", color, fontSize: 22, align: "left", style: "solid", points: points2 };
 }
 
 // client/src/space.js
@@ -1084,9 +1149,9 @@ function boardImagePlan(board, view, mode, sent) {
   const x = Math.max(left, bounds.x - 36);
   const y = Math.max(top, bounds.y - 36);
   const w = Math.min(left + view.width, bounds.x + bounds.w + 36) - x;
-  const h11 = Math.min(top + view.height, bounds.y + bounds.h + 36) - y;
-  const scale = Math.min(3, 1536 / Math.max(w, h11));
-  return { elements, signature, x, y, scale, width: Math.min(1536, Math.ceil(w * scale)), height: Math.min(1536, Math.ceil(h11 * scale)) };
+  const h12 = Math.min(top + view.height, bounds.y + bounds.h + 36) - y;
+  const scale = Math.min(3, 1536 / Math.max(w, h12));
+  return { elements, signature, x, y, scale, width: Math.min(1536, Math.ceil(w * scale)), height: Math.min(1536, Math.ceil(h12 * scale)) };
 }
 function renderBoardImage(plan, revision) {
   const { width, height, x, y, scale } = plan;
@@ -1397,7 +1462,7 @@ var WhiteboardClient = class {
 };
 
 // client/src/WhiteboardCard.jsx
-var import_react9 = require("react");
+var import_react10 = require("react");
 var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // client/src/icons.jsx
@@ -1426,6 +1491,7 @@ var P = {
   trash: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 7h16M9 7V4h6v3M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5" })),
   send: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m21 3-7.2 18-4-7.8L3 9.2 21 3Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M9.8 13.2 21 3" })),
   check: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m5 12.5 4.3 4.3L19 6.8" }),
+  download: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12 3.5v11m-4.5-4.4 4.5 4.5 4.5-4.5M4 15v3.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V15" }),
   chevron: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m9 5 7 7-7 7" }),
   sparkle: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M12 3.5 13.7 8.3 18.5 10 13.7 11.7 12 16.5 10.3 11.7 5.5 10 10.3 8.3 12 3.5Z" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m18.5 16 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" })),
   wave: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" })),
@@ -1555,11 +1621,316 @@ function MiniPreview({ board }) {
 }
 
 // client/src/WhiteboardOverlay.jsx
-var import_react8 = require("react");
+var import_react9 = require("react");
 var import_react_dom = require("react-dom");
 
-// client/src/WhiteboardCanvas.jsx
+// client/src/BoardExport.jsx
 var import_react3 = require("react");
+
+// client/src/board-export.js
+var DPI = 300;
+var MARGIN_MM = 10;
+var points = (mm) => Number((mm * 72 / 25.4).toFixed(4));
+function exportBounds(elements, measure) {
+  const visible = elements.filter((e) => e.type !== "text" || e.text?.trim());
+  const boxes = visible.map((e) => measure && e.type === "text" && !e.lesson ? printedTextBounds(measure, e) : e);
+  const box = contentBounds(boxes.length ? boxes : elements);
+  if (!box) return null;
+  const pad = elements.some((e) => e.type === "arrow") ? 16 : 5;
+  return { x: box.x - pad, y: box.y - pad, w: box.w + pad * 2, h: box.h + pad * 2 };
+}
+function cropBounds(source, a, b) {
+  const edge = (value) => Math.max(0, Math.min(1, value));
+  const x = Math.min(edge(a.x), edge(b.x));
+  const y = Math.min(edge(a.y), edge(b.y));
+  const w = Math.max(edge(a.x), edge(b.x)) - x;
+  const h12 = Math.max(edge(a.y), edge(b.y)) - y;
+  if (!(w > 0 && h12 > 0)) return null;
+  return { x: source.x + x * source.w, y: source.y + y * source.h, w: w * source.w, h: h12 * source.h };
+}
+function exportPlan(box, direction = "auto") {
+  const landscape = direction === "auto" ? box.w > box.h : direction === "landscape";
+  const pageW = landscape ? 297 : 210;
+  const pageH = landscape ? 210 : 297;
+  const mmPerUnit = Math.min((pageW - 2 * MARGIN_MM) / box.w, (pageH - 2 * MARGIN_MM) / box.h);
+  const w = box.w * mmPerUnit;
+  const h12 = box.h * mmPerUnit;
+  return {
+    landscape,
+    pageW,
+    pageH,
+    w,
+    h: h12,
+    width: Math.max(1, Math.round(w * DPI / 25.4)),
+    height: Math.max(1, Math.round(h12 * DPI / 25.4))
+  };
+}
+function paintExport(canvas, elements, box, { width, height }) {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+  const theme = readTheme(null);
+  ctx.fillStyle = theme.paper;
+  ctx.fillRect(0, 0, width, height);
+  const sx = width / box.w;
+  const sy = height / box.h;
+  ctx.setTransform(sx, 0, 0, sy, -box.x * sx, -box.y * sy);
+  for (const e of elements) {
+    if (e.x + e.w + 16 < box.x || e.y + e.h + 16 < box.y || e.x - 16 > box.x + box.w || e.y - 16 > box.y + box.h) continue;
+    drawElement(ctx, e, theme, { printing: true });
+  }
+}
+function* pixelStrips(canvas) {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext("2d");
+  for (let y = 0; y < height; y += 128) {
+    yield ctx.getImageData(0, y, width, Math.min(128, height - y)).data;
+  }
+}
+function hasInk(canvas) {
+  for (const data of pixelStrips(canvas)) {
+    if (new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4).some((pixel) => pixel !== 4294967295)) return true;
+  }
+  return false;
+}
+async function compressedPixels(canvas) {
+  const compressor = new CompressionStream("deflate");
+  const writer = compressor.writable.getWriter();
+  const result = new Response(compressor.readable).blob();
+  for (const data of pixelStrips(canvas)) {
+    let offset = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      data[offset++] = data[i];
+      data[offset++] = data[i + 1];
+      data[offset++] = data[i + 2];
+    }
+    await writer.write(data.subarray(0, offset));
+  }
+  await writer.close();
+  return result;
+}
+async function a4Pdf(canvas, plan) {
+  const image = await compressedPixels(canvas);
+  const { pageW, pageH, w, h: h12 } = plan;
+  const stream = `q
+${points(w)} 0 0 ${points(h12)} ${points((pageW - w) / 2)} ${points((pageH - h12) / 2)} cm
+/Board Do
+Q
+`;
+  const parts = ["%PDF-1.4\n", new Uint8Array([37, 226, 227, 207, 211, 10])];
+  let length = parts[0].length + parts[1].length;
+  const offsets = [];
+  function object(...body) {
+    offsets.push(length);
+    for (const part of [`${offsets.length} 0 obj
+`, ...body, "\nendobj\n"]) {
+      parts.push(part);
+      length += typeof part === "string" ? part.length : part.size;
+    }
+  }
+  object("<< /Type /Catalog /Pages 2 0 R >>");
+  object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  object(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${points(pageW)} ${points(pageH)}] /Resources << /XObject << /Board 4 0 R >> >> /Contents 5 0 R >>`);
+  object(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${image.size} >>
+stream
+`, image, "\nendstream");
+  object(`<< /Length ${stream.length} >>
+stream
+${stream}endstream`);
+  const size = offsets.length + 1;
+  parts.push(`xref
+0 ${size}
+0000000000 65535 f\r
+`);
+  for (const offset of offsets) parts.push(`${String(offset).padStart(10, "0")} 00000 n\r
+`);
+  parts.push(`trailer
+<< /Size ${size} /Root 1 0 R >>
+startxref
+${length}
+%%EOF
+`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+async function downloadExport(canvas, plan, format, name, fileActions) {
+  const blob = format === "pdf" ? await a4Pdf(canvas, plan) : await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("Image encoding failed");
+  const url = URL.createObjectURL(blob);
+  if (fileActions?.save) {
+    try {
+      return await fileActions.save({ url, name, mediaType: blob.type, read: async () => blob }, "download");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  return { status: "requested" };
+}
+
+// client/src/BoardExport.jsx
+function fitContent(elements) {
+  return exportBounds(elements, document.createElement("canvas").getContext("2d"));
+}
+function point(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return {
+    x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+    y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+  };
+}
+function CropView({ board, view, t, onCrop, onCancel }) {
+  const canvas = (0, import_react3.useRef)(null);
+  const [whole, setWhole] = (0, import_react3.useState)(!view?.width);
+  const [drag, setDrag] = (0, import_react3.useState)(null);
+  const source = (0, import_react3.useMemo)(() => whole ? fitContent(board.elements) : {
+    x: view.cx - view.width / 2,
+    y: view.cy - view.height / 2,
+    w: view.width,
+    h: view.height
+  }, [whole, board, view]);
+  (0, import_react3.useLayoutEffect)(() => {
+    const scale = 2400 / Math.max(source.w, source.h);
+    paintExport(canvas.current, board.elements, source, {
+      width: Math.max(1, Math.round(source.w * scale)),
+      height: Math.max(1, Math.round(source.h * scale))
+    });
+  }, [source, board]);
+  const rect = drag && cropBounds({ x: 0, y: 0, w: 100, h: 100 }, drag.start, drag.end);
+  const finish = (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const end = point(event);
+    setDrag(null);
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (Math.abs(end.x - drag.start.x) * bounds.width < 4 || Math.abs(end.y - drag.start.y) * bounds.height < 4) return;
+    onCrop(cropBounds(source, drag.start, end));
+  };
+  return /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-crop-view" }, /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-stage" }, /* @__PURE__ */ (0, import_react3.createElement)(
+    "div",
+    {
+      className: "dsh-wb-crop-surface",
+      style: { "--ratio": source.w / source.h },
+      onPointerDown: (event) => {
+        if (drag || event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        const start = point(event);
+        setDrag({ id: event.pointerId, start, end: start });
+      },
+      onPointerMove: (event) => {
+        if (drag?.id === event.pointerId) setDrag({ ...drag, end: point(event) });
+      },
+      onPointerUp: finish,
+      onLostPointerCapture: () => setDrag(null)
+    },
+    /* @__PURE__ */ (0, import_react3.createElement)("canvas", { ref: canvas, "aria-label": t("export.drag") }),
+    rect && /* @__PURE__ */ (0, import_react3.createElement)("span", { style: { left: rect.x + "%", top: rect.y + "%", width: rect.w + "%", height: rect.h + "%" } })
+  )), /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-crop-tools" }, /* @__PURE__ */ (0, import_react3.createElement)("span", null, t("export.drag")), view?.width > 0 && /* @__PURE__ */ (0, import_react3.createElement)("button", { type: "button", onClick: () => setWhole(!whole) }, t(whole ? "export.view" : "export.overview")), /* @__PURE__ */ (0, import_react3.createElement)("button", { type: "button", onClick: onCancel }, t("export.back"))));
+}
+function BoardExport({ board, selection, view, fileActions, t, onClose }) {
+  const dialog = (0, import_react3.useRef)(null);
+  const canvas = (0, import_react3.useRef)(null);
+  const selected = (0, import_react3.useMemo)(() => board.elements.filter((e) => selection.includes(e.id)), [board, selection]);
+  const [scope, setScope] = (0, import_react3.useState)(selected.length ? "selected" : "all");
+  const [direction, setDirection] = (0, import_react3.useState)("auto");
+  const [cropping, setCropping] = (0, import_react3.useState)(false);
+  const [crop, setCrop] = (0, import_react3.useState)(null);
+  const [empty, setEmpty] = (0, import_react3.useState)(false);
+  const [busy, setBusy] = (0, import_react3.useState)(false);
+  const [message, setMessage] = (0, import_react3.useState)("");
+  const elements = scope === "selected" ? selected : board.elements;
+  const box = (0, import_react3.useMemo)(() => scope === "crop" ? crop : fitContent(elements), [scope, crop, elements]);
+  const plan = (0, import_react3.useMemo)(() => exportPlan(box, direction), [box, direction]);
+  (0, import_react3.useLayoutEffect)(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  (0, import_react3.useLayoutEffect)(() => {
+    if (cropping) return;
+    const page = canvas.current;
+    paintExport(page, elements, box, plan);
+    setEmpty(!hasInk(page));
+    setMessage("");
+  }, [cropping, elements, box, plan]);
+  async function save(format) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const name = (board.title || "Whiteboard").replace(/[\\/:*?"><|\u0000-\u001f]/g, "-").slice(0, 60);
+      const filename = name + "-r" + board.revision + (format === "pdf" ? "-A4.pdf" : ".png");
+      const result = await downloadExport(canvas.current, plan, format, filename, fileActions);
+      if (result.status === "saved") setMessage(t("export.saved").replace("{path}", result.path));
+      if (result.status === "requested") setMessage(t("export.requested"));
+    } catch {
+      setMessage(t("export.failed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return /* @__PURE__ */ (0, import_react3.createElement)(
+    "dialog",
+    {
+      ref: dialog,
+      className: "dsh-wb-export",
+      "aria-label": t("export.title"),
+      onCancel: (event) => {
+        event.preventDefault();
+        if (cropping) setCropping(false);
+        else onClose();
+      }
+    },
+    /* @__PURE__ */ (0, import_react3.createElement)("header", null, /* @__PURE__ */ (0, import_react3.createElement)("strong", null, t(cropping ? "export.crop" : "export.title")), /* @__PURE__ */ (0, import_react3.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", "aria-label": t("board.dismiss"), onClick: onClose }, /* @__PURE__ */ (0, import_react3.createElement)(Icon, { name: "close", size: 18 }))),
+    cropping ? /* @__PURE__ */ (0, import_react3.createElement)(
+      CropView,
+      {
+        board,
+        view,
+        t,
+        onCancel: () => setCropping(false),
+        onCrop: (area) => {
+          setCrop(area);
+          setScope("crop");
+          setCropping(false);
+        }
+      }
+    ) : /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-layout" }, /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-preview" }, /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-stage" }, /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-paper", style: { "--ratio": plan.pageW / plan.pageH } }, /* @__PURE__ */ (0, import_react3.createElement)(
+      "canvas",
+      {
+        ref: canvas,
+        "aria-label": t("export.preview"),
+        style: { width: 100 * plan.w / plan.pageW + "%", height: 100 * plan.h / plan.pageH + "%" }
+      }
+    ))), /* @__PURE__ */ (0, import_react3.createElement)("span", null, t("export.preview"), " \xB7 ", plan.pageW, " \xD7 ", plan.pageH, " mm")), /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-options" }, /* @__PURE__ */ (0, import_react3.createElement)("fieldset", { disabled: busy }, /* @__PURE__ */ (0, import_react3.createElement)("legend", null, t("export.scope")), /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-scopes" }, ["all", "crop", ...selected.length ? ["selected"] : []].map((key) => /* @__PURE__ */ (0, import_react3.createElement)(
+      "button",
+      {
+        type: "button",
+        key,
+        "aria-pressed": scope === key,
+        onClick: () => key === "crop" ? setCropping(true) : setScope(key)
+      },
+      t(key === "crop" && scope === "crop" ? "export.redraw" : "export." + key),
+      key === "selected" ? " (" + selected.length + ")" : "",
+      scope === key ? /* @__PURE__ */ (0, import_react3.createElement)(Icon, { name: "check", size: 16 }) : key === "crop" ? /* @__PURE__ */ (0, import_react3.createElement)(Icon, { name: "chevron", size: 15 }) : null
+    )))), /* @__PURE__ */ (0, import_react3.createElement)("fieldset", { disabled: busy }, /* @__PURE__ */ (0, import_react3.createElement)("legend", null, t("export.direction")), /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-directions" }, ["auto", "landscape", "portrait"].map((key) => /* @__PURE__ */ (0, import_react3.createElement)(
+      "button",
+      {
+        key,
+        type: "button",
+        "aria-pressed": direction === key,
+        onClick: () => setDirection(key)
+      },
+      t("export." + key)
+    ))), /* @__PURE__ */ (0, import_react3.createElement)("p", null, t("export.margin"))), /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-export-results" }, /* @__PURE__ */ (0, import_react3.createElement)("div", { role: "status" }, empty ? t("export.empty") : busy ? t("export.busy") : message), /* @__PURE__ */ (0, import_react3.createElement)("button", { type: "button", className: "dsh-wb-export-pdf", disabled: empty || busy, onClick: () => save("pdf") }, t("export.pdf")), /* @__PURE__ */ (0, import_react3.createElement)("button", { type: "button", disabled: empty || busy, onClick: () => save("png") }, t("export.png"), " ", /* @__PURE__ */ (0, import_react3.createElement)("small", null, plan.width, " \xD7 ", plan.height, " px")))))
+  );
+}
+
+// client/src/WhiteboardCanvas.jsx
+var import_react4 = require("react");
 function isSpaceTarget(target) {
   if (!(target instanceof Element)) return false;
   return Boolean(target.closest('input, textarea, select, button, a, [contenteditable="true"]'));
@@ -1573,20 +1944,20 @@ function createShapeDraft(inter, color, t) {
   let x;
   let y;
   let w;
-  let h11;
+  let h12;
   if (moved) {
     x = Math.min(start.x, current.x);
     y = Math.min(start.y, current.y);
     w = Math.max(8, Math.abs(current.x - start.x));
-    h11 = Math.max(8, Math.abs(current.y - start.y));
+    h12 = Math.max(8, Math.abs(current.y - start.y));
     x = clamp(x, WORLD_MIN, WORLD_MAX - w);
-    y = clamp(y, WORLD_MIN, WORLD_MAX - h11);
+    y = clamp(y, WORLD_MIN, WORLD_MAX - h12);
   } else {
     const [dw, dh] = DEFAULT_SIZES[tool] ?? [200, 124];
     w = dw;
-    h11 = dh;
+    h12 = dh;
     x = clamp(start.x - w / 2, WORLD_MIN, WORLD_MAX - w);
-    y = clamp(start.y - h11 / 2, WORLD_MIN, WORLD_MAX - h11);
+    y = clamp(start.y - h12 / 2, WORLD_MIN, WORLD_MAX - h12);
   }
   const isText = tool === "text";
   const isSticky = tool === "sticky";
@@ -1596,7 +1967,7 @@ function createShapeDraft(inter, color, t) {
     x,
     y,
     w,
-    h: h11,
+    h: h12,
     text: "",
     color,
     fontSize: isText ? 28 : isSticky ? 24 : 22,
@@ -1605,7 +1976,7 @@ function createShapeDraft(inter, color, t) {
     points: []
   };
 }
-var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2({
+var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2({
   board,
   preview,
   onInk,
@@ -1621,38 +1992,38 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
   onZoomChange,
   onViewChange
 }, ref) {
-  const stageRef = (0, import_react3.useRef)(null);
-  const canvasRef = (0, import_react3.useRef)(null);
-  const textareaRef = (0, import_react3.useRef)(null);
-  const viewRef = (0, import_react3.useRef)({ scale: 0.5, tx: 0, ty: 0 });
-  const boardRef = (0, import_react3.useRef)(board);
+  const stageRef = (0, import_react4.useRef)(null);
+  const canvasRef = (0, import_react4.useRef)(null);
+  const textareaRef = (0, import_react4.useRef)(null);
+  const viewRef = (0, import_react4.useRef)({ scale: 0.5, tx: 0, ty: 0 });
+  const boardRef = (0, import_react4.useRef)(board);
   boardRef.current = board;
-  const previewRef = (0, import_react3.useRef)(null);
+  const previewRef = (0, import_react4.useRef)(null);
   previewRef.current = preview;
-  const previousDraft = (0, import_react3.useRef)(null);
-  const selectionRef = (0, import_react3.useRef)(selection);
+  const previousDraft = (0, import_react4.useRef)(null);
+  const selectionRef = (0, import_react4.useRef)(selection);
   selectionRef.current = selection;
-  const editingRef = (0, import_react3.useRef)(editingId);
+  const editingRef = (0, import_react4.useRef)(editingId);
   editingRef.current = editingId;
-  const toolRef = (0, import_react3.useRef)(tool);
+  const toolRef = (0, import_react4.useRef)(tool);
   toolRef.current = tool;
-  const colorRef = (0, import_react3.useRef)(color);
+  const colorRef = (0, import_react4.useRef)(color);
   colorRef.current = color;
-  const tRef = (0, import_react3.useRef)(t);
+  const tRef = (0, import_react4.useRef)(t);
   tRef.current = t;
-  const callbacksRef = (0, import_react3.useRef)({});
+  const callbacksRef = (0, import_react4.useRef)({});
   callbacksRef.current = { onInk, setSelection, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange };
-  const interactionRef = (0, import_react3.useRef)(null);
-  const spaceRef = (0, import_react3.useRef)(false);
-  const userMovedRef = (0, import_react3.useRef)(false);
-  const renderStateRef = (0, import_react3.useRef)({ previewMap: /* @__PURE__ */ new Map(), erased: /* @__PURE__ */ new Set(), draft: null, marquee: null });
-  const revealRef = (0, import_react3.useRef)({ items: /* @__PURE__ */ new Map(), raf: 0 });
-  const drawRef = (0, import_react3.useRef)(null);
-  const prevBoardRef = (0, import_react3.useRef)(null);
-  const [editText, setEditText] = (0, import_react3.useState)("");
-  const editTextRef = (0, import_react3.useRef)("");
-  const [, setViewVersion] = (0, import_react3.useState)(0);
-  const displayElements = (0, import_react3.useCallback)(() => {
+  const interactionRef = (0, import_react4.useRef)(null);
+  const spaceRef = (0, import_react4.useRef)(false);
+  const userMovedRef = (0, import_react4.useRef)(false);
+  const renderStateRef = (0, import_react4.useRef)({ previewMap: /* @__PURE__ */ new Map(), erased: /* @__PURE__ */ new Set(), draft: null, marquee: null });
+  const revealRef = (0, import_react4.useRef)({ items: /* @__PURE__ */ new Map(), raf: 0 });
+  const drawRef = (0, import_react4.useRef)(null);
+  const prevBoardRef = (0, import_react4.useRef)(null);
+  const [editText, setEditText] = (0, import_react4.useState)("");
+  const editTextRef = (0, import_react4.useRef)("");
+  const [, setViewVersion] = (0, import_react4.useState)(0);
+  const displayElements = (0, import_react4.useCallback)(() => {
     const elements = boardRef.current?.elements ?? [];
     const renderState = renderStateRef.current;
     const out = [];
@@ -1662,7 +2033,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     }
     return out;
   }, []);
-  const draw = (0, import_react3.useCallback)(() => {
+  const draw = (0, import_react4.useCallback)(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (!canvas || !stage) return;
@@ -1774,7 +2145,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     ctx.restore();
   }, [displayElements]);
   drawRef.current = draw;
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (preview) previousDraft.current = preview;
     const current = board;
     const previous = prevBoardRef.current;
@@ -1827,12 +2198,12 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     };
     registry.raf = requestAnimationFrame(tick);
   }, [board?.revision, preview?.id]);
-  (0, import_react3.useEffect)(() => () => {
+  (0, import_react4.useEffect)(() => () => {
     if (revealRef.current.raf) cancelAnimationFrame(revealRef.current.raf);
     revealRef.current.raf = 0;
     revealRef.current.items.clear();
   }, []);
-  const reportView = (0, import_react3.useCallback)(() => {
+  const reportView = (0, import_react4.useCallback)(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -1848,7 +2219,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       scale
     });
   }, []);
-  const applyFit = (0, import_react3.useCallback)((bounds, { userMoved = false } = {}) => {
+  const applyFit = (0, import_react4.useCallback)((bounds, { userMoved = false } = {}) => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -1870,7 +2241,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     setViewVersion((value) => value + 1);
     reportView();
   }, [draw, reportView]);
-  const fitAll = (0, import_react3.useCallback)(() => {
+  const fitAll = (0, import_react4.useCallback)(() => {
     const elements = boardRef.current?.elements ?? [];
     const bounds = contentBounds(elements) ?? fallbackBounds();
     const pad = elements.length === 0 ? 0 : 60;
@@ -1881,7 +2252,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       h: bounds.h + pad * 2
     }, { userMoved: false });
   }, [applyFit]);
-  const followLesson = (0, import_react3.useCallback)(() => {
+  const followLesson = (0, import_react4.useCallback)(() => {
     const state = boardRef.current;
     const current = previewRef.current ?? state.elements.at(-1);
     if (userMovedRef.current || interactionRef.current || editingRef.current) return false;
@@ -1904,14 +2275,14 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     });
     return true;
   }, [applyFit]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (!preview?.diagram && (preview || board.lastActor === "agent")) {
       const followed = followLesson();
       if (!followed && !preview && !userMovedRef.current && !interactionRef.current && !editingRef.current && board.elements.length && !board.elements.some((e) => e.lesson)) fitAll();
     }
     draw();
   }, [board, preview, followLesson, draw, fitAll]);
-  const focusBlank = (0, import_react3.useCallback)(() => {
+  const focusBlank = (0, import_react4.useCallback)(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -1934,7 +2305,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       h: BLANK_AREA_HEIGHT
     }, { userMoved: true });
   }, [applyFit]);
-  const zoomAt = (0, import_react3.useCallback)((factor, screenX, screenY) => {
+  const zoomAt = (0, import_react4.useCallback)((factor, screenX, screenY) => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -1954,7 +2325,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     setViewVersion((value) => value + 1);
     reportView();
   }, [draw, reportView]);
-  (0, import_react3.useImperativeHandle)(ref, () => ({
+  (0, import_react4.useImperativeHandle)(ref, () => ({
     zoomIn: () => zoomAt(1.18),
     zoomOut: () => zoomAt(1 / 1.18),
     fit: () => {
@@ -1964,7 +2335,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       focusBlank();
     }
   }), [fitAll, focusBlank, zoomAt]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const stage = stageRef.current;
     if (!stage) return void 0;
     const observer = new ResizeObserver(() => {
@@ -1980,7 +2351,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       observer.disconnect();
     };
   }, [draw, fitAll, followLesson]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const observer = new MutationObserver(() => draw());
     const observe = (element) => observer.observe(element, {
       attributes: true,
@@ -1990,10 +2361,10 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     if (document.body) observe(document.body);
     return () => observer.disconnect();
   }, [draw]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     draw();
   }, [selection, editingId, draw]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const canvas = canvasRef.current;
     if (!canvas) return void 0;
     const onWheel = (event) => {
@@ -2013,7 +2384,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => canvas.removeEventListener("wheel", onWheel);
   }, [draw, zoomAt, reportView]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const down = (event) => {
       if (event.code !== "Space" || isSpaceTarget(event.target) || isSpaceTarget(document.activeElement)) return;
       event.preventDefault();
@@ -2034,7 +2405,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       window.removeEventListener("blur", up);
     };
   }, []);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     if (!editingId) {
       setEditText("");
       editTextRef.current = "";
@@ -2050,7 +2421,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     });
     return () => cancelAnimationFrame(frame);
   }, [editingId]);
-  (0, import_react3.useEffect)(() => {
+  (0, import_react4.useEffect)(() => {
     const textarea = textareaRef.current;
     if (!textarea || !editingId) return;
     const element = boardRef.current?.elements?.find((item) => item.id === editingId);
@@ -2083,7 +2454,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       return;
     }
     const view2 = viewRef.current;
-    const point = pointFromEvent(event);
+    const point2 = pointFromEvent(event);
     const activeTool = toolRef.current;
     const elements = displayElements();
     const additive = event.shiftKey;
@@ -2091,8 +2462,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     if (event.button === 1 || spaceRef.current || activeTool === "hand") {
       startCapture(event, {
         mode: "pan",
-        sx: point.sx,
-        sy: point.sy,
+        sx: point2.sx,
+        sy: point2.sy,
         tx: view2.tx,
         ty: view2.ty,
         scale: view2.scale
@@ -2103,13 +2474,13 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     if (activeTool === "select") {
       if (currentSelection.length === 1) {
         const single = elements.find((element) => element.id === currentSelection[0]);
-        const handle = single ? hitHandle(single, point.x, point.y, view2.scale) : null;
+        const handle = single ? hitHandle(single, point2.x, point2.y, view2.scale) : null;
         if (single && handle) {
-          startCapture(event, { mode: "resize", handle, original: { ...single }, start: point, changed: false });
+          startCapture(event, { mode: "resize", handle, original: { ...single }, start: point2, changed: false });
           return;
         }
       }
-      const hit = hitElement(elements, point.x, point.y, 10 / view2.scale);
+      const hit = hitElement(elements, point2.x, point2.y, 10 / view2.scale);
       if (hit) {
         let nextSelection;
         if (additive) {
@@ -2120,15 +2491,15 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
         callbacksRef.current.setSelection(nextSelection);
         if (!nextSelection.includes(hit.id)) return;
         const originals = elements.filter((element) => nextSelection.includes(element.id)).map((element) => ({ ...element }));
-        startCapture(event, { mode: "move", start: point, originals, moved: false });
+        startCapture(event, { mode: "move", start: point2, originals, moved: false });
         return;
       }
       if (currentSelection.length > 0 && !additive) callbacksRef.current.setSelection([]);
-      startCapture(event, { mode: "marquee", start: point, current: point, additive, before: currentSelection });
+      startCapture(event, { mode: "marquee", start: point2, current: point2, additive, before: currentSelection });
       return;
     }
     if (activeTool === "eraser") {
-      const hit = hitElement(elements, point.x, point.y, 12 / view2.scale);
+      const hit = hitElement(elements, point2.x, point2.y, 12 / view2.scale);
       const ids = new Set(hit ? [hit.id] : []);
       if (hit) renderStateRef.current.erased = new Set(ids);
       startCapture(event, { mode: "erase", ids });
@@ -2136,13 +2507,13 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       return;
     }
     const clamped = {
-      x: clamp(point.x, WORLD_MIN, WORLD_MAX),
-      y: clamp(point.y, WORLD_MIN, WORLD_MAX)
+      x: clamp(point2.x, WORLD_MIN, WORLD_MAX),
+      y: clamp(point2.y, WORLD_MIN, WORLD_MAX)
     };
     if (activeTool === "pen") {
-      const points = [clamped.x, clamped.y];
-      renderStateRef.current.draft = draftDraw(points, colorRef.current);
-      startCapture(event, { mode: "pen", points });
+      const points2 = [clamped.x, clamped.y];
+      renderStateRef.current.draft = draftDraw(points2, colorRef.current);
+      startCapture(event, { mode: "pen", points: points2 });
       draw();
       return;
     }
@@ -2157,13 +2528,13 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     const interaction = interactionRef.current;
     if (!interaction) return;
     const view2 = viewRef.current;
-    const point = pointFromEvent(event);
+    const point2 = pointFromEvent(event);
     const renderState = renderStateRef.current;
     if (interaction.mode === "pan") {
       viewRef.current = {
         scale: interaction.scale,
-        tx: interaction.tx + (point.sx - interaction.sx),
-        ty: interaction.ty + (point.sy - interaction.sy)
+        tx: interaction.tx + (point2.sx - interaction.sx),
+        ty: interaction.ty + (point2.sy - interaction.sy)
       };
       userMovedRef.current = true;
       draw();
@@ -2171,8 +2542,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       return;
     }
     if (interaction.mode === "move") {
-      const dx = point.x - interaction.start.x;
-      const dy = point.y - interaction.start.y;
+      const dx = point2.x - interaction.start.x;
+      const dy = point2.y - interaction.start.y;
       if (Math.abs(dx) + Math.abs(dy) > 1) interaction.moved = true;
       const preview2 = /* @__PURE__ */ new Map();
       for (const original of interaction.originals) {
@@ -2184,8 +2555,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     }
     if (interaction.mode === "resize") {
       const box = resizeBox(interaction.original, interaction.handle, {
-        x: clamp(point.x, WORLD_MIN, WORLD_MAX),
-        y: clamp(point.y, WORLD_MIN, WORLD_MAX)
+        x: clamp(point2.x, WORLD_MIN, WORLD_MAX),
+        y: clamp(point2.y, WORLD_MIN, WORLD_MAX)
       });
       renderState.previewMap = /* @__PURE__ */ new Map([[interaction.original.id, { ...interaction.original, ...box }]]);
       interaction.changed = true;
@@ -2193,8 +2564,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       return;
     }
     if (interaction.mode === "marquee") {
-      interaction.current = point;
-      renderState.marquee = { x1: interaction.start.x, y1: interaction.start.y, x2: point.x, y2: point.y };
+      interaction.current = point2;
+      renderState.marquee = { x1: interaction.start.x, y1: interaction.start.y, x2: point2.x, y2: point2.y };
       const hits = elementsIntersecting(boardRef.current?.elements ?? [], renderState.marquee);
       const next = interaction.additive ? [.../* @__PURE__ */ new Set([...interaction.before, ...hits])] : hits;
       callbacksRef.current.setSelection(next);
@@ -2202,7 +2573,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       return;
     }
     if (interaction.mode === "erase") {
-      const hit = hitElement(displayElements(), point.x, point.y, 12 / view2.scale);
+      const hit = hitElement(displayElements(), point2.x, point2.y, 12 / view2.scale);
       if (hit && !interaction.ids.has(hit.id)) {
         interaction.ids.add(hit.id);
         renderState.erased = new Set(interaction.ids);
@@ -2211,8 +2582,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       return;
     }
     if (interaction.mode === "pen") {
-      const x = clamp(point.x, WORLD_MIN, WORLD_MAX);
-      const y = clamp(point.y, WORLD_MIN, WORLD_MAX);
+      const x = clamp(point2.x, WORLD_MIN, WORLD_MAX);
+      const y = clamp(point2.y, WORLD_MIN, WORLD_MAX);
       const lastX = interaction.points[interaction.points.length - 2];
       const lastY = interaction.points[interaction.points.length - 1];
       if (Math.hypot(x - lastX, y - lastY) >= 2) {
@@ -2224,8 +2595,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     }
     if (interaction.mode === "create") {
       interaction.current = {
-        x: clamp(point.x, WORLD_MIN, WORLD_MAX),
-        y: clamp(point.y, WORLD_MIN, WORLD_MAX)
+        x: clamp(point2.x, WORLD_MIN, WORLD_MAX),
+        y: clamp(point2.y, WORLD_MIN, WORLD_MAX)
       };
       if (Math.hypot(interaction.current.x - interaction.start.x, interaction.current.y - interaction.start.y) > 6) interaction.moved = true;
       renderState.draft = createShapeDraft(interaction, colorRef.current, tRef.current);
@@ -2246,7 +2617,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     const commit = callbacksRef.current.onCommit;
     const callbacks = callbacksRef.current;
     const view2 = viewRef.current;
-    const point = pointFromEvent(event);
+    const point2 = pointFromEvent(event);
     const finish = () => {
       renderStateRef.current = { previewMap: /* @__PURE__ */ new Map(), erased: /* @__PURE__ */ new Set(), draft: null, marquee: null };
       draw();
@@ -2334,20 +2705,20 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
         let x;
         let y;
         let w;
-        let h11;
+        let h12;
         if (moved) {
           x = Math.min(start.x, current.x);
           y = Math.min(start.y, current.y);
           w = Math.max(8, Math.abs(current.x - start.x));
-          h11 = Math.max(8, Math.abs(current.y - start.y));
+          h12 = Math.max(8, Math.abs(current.y - start.y));
           x = clamp(x, WORLD_MIN, WORLD_MAX - w);
-          y = clamp(y, WORLD_MIN, WORLD_MAX - h11);
+          y = clamp(y, WORLD_MIN, WORLD_MAX - h12);
         } else {
           const [dw, dh] = DEFAULT_SIZES[activeTool] ?? [200, 124];
           w = dw;
-          h11 = dh;
+          h12 = dh;
           x = clamp(start.x - w / 2, WORLD_MIN, WORLD_MAX - w);
-          y = clamp(start.y - h11 / 2, WORLD_MIN, WORLD_MAX - h11);
+          y = clamp(start.y - h12 / 2, WORLD_MIN, WORLD_MAX - h12);
         }
         const isText = activeTool === "text";
         const isSticky = activeTool === "sticky";
@@ -2357,7 +2728,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
           x,
           y,
           w,
-          h: h11,
+          h: h12,
           text: "",
           color: colorRef.current,
           fontSize: isText ? 28 : isSticky ? 24 : 22,
@@ -2383,8 +2754,8 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
   };
   const handleDoubleClick = (event) => {
     if (editingRef.current) return;
-    const point = pointFromEvent(event);
-    const hit = hitElement(boardRef.current?.elements ?? [], point.x, point.y, 10 / viewRef.current.scale);
+    const point2 = pointFromEvent(event);
+    const hit = hitElement(boardRef.current?.elements ?? [], point2.x, point2.y, 10 / viewRef.current.scale);
     if (!hit || hit.type === "line" || hit.type === "arrow" || hit.type === "draw") return;
     callbacksRef.current.setSelection([hit.id]);
     callbacksRef.current.setEditingId?.(hit.id);
@@ -2437,7 +2808,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
     setEditText(text);
     callbacksRef.current.setEditingId?.(null);
   };
-  return /* @__PURE__ */ (0, import_react3.createElement)("div", { className: "dsh-wb-canvas-wrap", ref: stageRef }, /* @__PURE__ */ (0, import_react3.createElement)(
+  return /* @__PURE__ */ (0, import_react4.createElement)("div", { className: "dsh-wb-canvas-wrap", ref: stageRef }, /* @__PURE__ */ (0, import_react4.createElement)(
     "canvas",
     {
       ref: canvasRef,
@@ -2453,7 +2824,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
       onDoubleClick: handleDoubleClick,
       onContextMenu: (event) => event.preventDefault()
     }
-  ), editing && /* @__PURE__ */ (0, import_react3.createElement)(
+  ), editing && /* @__PURE__ */ (0, import_react4.createElement)(
     "textarea",
     {
       ref: textareaRef,
@@ -2485,7 +2856,7 @@ var WhiteboardCanvas = (0, import_react3.forwardRef)(function WhiteboardCanvas2(
 });
 
 // client/src/VoiceConsole.jsx
-var import_react5 = require("react");
+var import_react6 = require("react");
 
 // client/src/audio-gate.js
 function createSilenceGate({
@@ -2531,7 +2902,7 @@ function createSilenceGate({
 }
 
 // client/src/BoardComposer.jsx
-var import_react4 = require("react");
+var import_react5 = require("react");
 
 // client/src/composer.js
 function planBoardSend(draft, text, phase = "plain") {
@@ -2550,11 +2921,11 @@ ${clean}` };
 var MAX_INPUT = 12e3;
 var EMPTY_INPUT = Object.freeze({ draft: "", phase: "plain", queue: [] });
 function BoardComposer({ t, client, running = false, inputActions, useInput }) {
-  const [value, setValue] = (0, import_react4.useState)("");
-  const [notice, setNotice] = (0, import_react4.useState)("");
-  const [submission, setSubmission] = (0, import_react4.useState)(null);
-  const textareaRef = (0, import_react4.useRef)(null);
-  const noticeTimerRef = (0, import_react4.useRef)(null);
+  const [value, setValue] = (0, import_react5.useState)("");
+  const [notice, setNotice] = (0, import_react5.useState)("");
+  const [submission, setSubmission] = (0, import_react5.useState)(null);
+  const textareaRef = (0, import_react5.useRef)(null);
+  const noticeTimerRef = (0, import_react5.useRef)(null);
   const useInputState = typeof useInput === "function" ? useInput : (selector) => selector(EMPTY_INPUT);
   const draft = useInputState((state) => state.draft) ?? "";
   const phase = useInputState((state) => state.phase) ?? "plain";
@@ -2562,10 +2933,10 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
   const sending = phase !== "plain";
   const busy = sending || Boolean(submission);
   const queued = Array.isArray(queue) ? queue.length : 0;
-  (0, import_react4.useEffect)(() => () => {
+  (0, import_react5.useEffect)(() => () => {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
   }, []);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
     textarea.style.height = "auto";
@@ -2618,7 +2989,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
     }
   };
   const statusText = notice || (sending ? t("composer.sending") : submission ? submission === "steer" ? t("composer.sendingSteer") : t("composer.sending") : running ? t("composer.interjectHint") : queued > 0 ? t("composer.queued").replace("{count}", String(queued)) : t("composer.hint"));
-  return /* @__PURE__ */ (0, import_react4.createElement)(
+  return /* @__PURE__ */ (0, import_react5.createElement)(
     "form",
     {
       className: "dsh-wb-composer",
@@ -2627,7 +2998,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
         void submit();
       }
     },
-    /* @__PURE__ */ (0, import_react4.createElement)("div", { className: "dsh-wb-composer-field" }, /* @__PURE__ */ (0, import_react4.createElement)(
+    /* @__PURE__ */ (0, import_react5.createElement)("div", { className: "dsh-wb-composer-field" }, /* @__PURE__ */ (0, import_react5.createElement)(
       "textarea",
       {
         ref: textareaRef,
@@ -2645,8 +3016,8 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
           }
         }
       }
-    ), /* @__PURE__ */ (0, import_react4.createElement)("div", { className: `dsh-wb-composer-status ${notice ? "is-notice" : ""}`, "aria-live": "polite" }, /* @__PURE__ */ (0, import_react4.createElement)("span", null, statusText), value.length > 1e3 && /* @__PURE__ */ (0, import_react4.createElement)("span", { className: "dsh-wb-composer-count" }, value.length, "/", MAX_INPUT))),
-    /* @__PURE__ */ (0, import_react4.createElement)(
+    ), /* @__PURE__ */ (0, import_react5.createElement)("div", { className: `dsh-wb-composer-status ${notice ? "is-notice" : ""}`, "aria-live": "polite" }, /* @__PURE__ */ (0, import_react5.createElement)("span", null, statusText), value.length > 1e3 && /* @__PURE__ */ (0, import_react5.createElement)("span", { className: "dsh-wb-composer-count" }, value.length, "/", MAX_INPUT))),
+    /* @__PURE__ */ (0, import_react5.createElement)(
       "button",
       {
         type: "submit",
@@ -2655,8 +3026,8 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
         title: running ? t("composer.interject") : t("composer.send"),
         "aria-label": running ? t("composer.interject") : t("composer.send")
       },
-      /* @__PURE__ */ (0, import_react4.createElement)(Icon, { name: "send", size: 16, strokeWidth: 1.9 }),
-      /* @__PURE__ */ (0, import_react4.createElement)("span", null, running ? t("composer.interject") : t("composer.send"))
+      /* @__PURE__ */ (0, import_react5.createElement)(Icon, { name: "send", size: 16, strokeWidth: 1.9 }),
+      /* @__PURE__ */ (0, import_react5.createElement)("span", null, running ? t("composer.interject") : t("composer.send"))
     )
   );
 }
@@ -2724,28 +3095,28 @@ function VoiceConsole({
   useInput,
   running
 }) {
-  const [status, setStatus] = (0, import_react5.useState)("idle");
-  const [partial, setPartial] = (0, import_react5.useState)("");
-  const [transcript, setTranscript] = (0, import_react5.useState)("");
-  const [replyText, setReplyText] = (0, import_react5.useState)("");
-  const [info, setInfo] = (0, import_react5.useState)("");
-  const [errorMsg, setErrorMsg] = (0, import_react5.useState)("");
-  const [seconds, setSeconds] = (0, import_react5.useState)(0);
-  const statusRef = (0, import_react5.useRef)("idle");
-  const tRef = (0, import_react5.useRef)(t);
+  const [status, setStatus] = (0, import_react6.useState)("idle");
+  const [partial, setPartial] = (0, import_react6.useState)("");
+  const [transcript, setTranscript] = (0, import_react6.useState)("");
+  const [replyText, setReplyText] = (0, import_react6.useState)("");
+  const [info, setInfo] = (0, import_react6.useState)("");
+  const [errorMsg, setErrorMsg] = (0, import_react6.useState)("");
+  const [seconds, setSeconds] = (0, import_react6.useState)(0);
+  const statusRef = (0, import_react6.useRef)("idle");
+  const tRef = (0, import_react6.useRef)(t);
   tRef.current = t;
-  const configRef = (0, import_react5.useRef)(config);
+  const configRef = (0, import_react6.useRef)(config);
   configRef.current = config;
-  const autoSpeakRef = (0, import_react5.useRef)(autoSpeak);
+  const autoSpeakRef = (0, import_react6.useRef)(autoSpeak);
   autoSpeakRef.current = autoSpeak;
-  const mountedRef = (0, import_react5.useRef)(true);
-  const socketRef = (0, import_react5.useRef)(null);
-  const socketPromiseRef = (0, import_react5.useRef)(null);
-  const pendingRef = (0, import_react5.useRef)(null);
-  const recordingRef = (0, import_react5.useRef)(null);
-  const suppressSpeechRef = (0, import_react5.useRef)(false);
-  const infoTimerRef = (0, import_react5.useRef)(null);
-  const playbackRef = (0, import_react5.useRef)({ context: null, sampleRate: 24e3, sources: /* @__PURE__ */ new Set(), timers: /* @__PURE__ */ new Set(), endAt: 0 });
+  const mountedRef = (0, import_react6.useRef)(true);
+  const socketRef = (0, import_react6.useRef)(null);
+  const socketPromiseRef = (0, import_react6.useRef)(null);
+  const pendingRef = (0, import_react6.useRef)(null);
+  const recordingRef = (0, import_react6.useRef)(null);
+  const suppressSpeechRef = (0, import_react6.useRef)(false);
+  const infoTimerRef = (0, import_react6.useRef)(null);
+  const playbackRef = (0, import_react6.useRef)({ context: null, sampleRate: 24e3, sources: /* @__PURE__ */ new Set(), timers: /* @__PURE__ */ new Set(), endAt: 0 });
   const updateStatus = (next) => {
     statusRef.current = next;
     if (mountedRef.current) setStatus(next);
@@ -3267,7 +3638,7 @@ function VoiceConsole({
       showInfo(t("voice.config.error").replace("{message}", error instanceof Error ? error.message : String(error)));
     }
   };
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     mountedRef.current = true;
     ensureSocket().catch(() => {
     });
@@ -3290,7 +3661,7 @@ function VoiceConsole({
       playbackRef.current.context = null;
     };
   }, []);
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     if (socketRef.current?.readyState === 1) {
       try {
         socketRef.current.send(JSON.stringify({ type: "preference", autoSpeak }));
@@ -3315,7 +3686,7 @@ function VoiceConsole({
   const liveDetail = partial || (status === "processing" || status === "error" ? transcript : "");
   const showLive = Boolean(liveText);
   const autoSpeakLabel = `${t("voice.autoSpeak")} \xB7 ${autoSpeak ? t("voice.on") : t("voice.off")}`;
-  return /* @__PURE__ */ (0, import_react5.createElement)("section", { className: `dsh-wb-interaction is-${status}`, "aria-label": t("voice.console.aria") }, /* @__PURE__ */ (0, import_react5.createElement)("div", { className: "dsh-wb-interaction-row" }, /* @__PURE__ */ (0, import_react5.createElement)(
+  return /* @__PURE__ */ (0, import_react6.createElement)("section", { className: `dsh-wb-interaction is-${status}`, "aria-label": t("voice.console.aria") }, /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-interaction-row" }, /* @__PURE__ */ (0, import_react6.createElement)(
     "button",
     {
       type: "button",
@@ -3327,9 +3698,9 @@ function VoiceConsole({
       "aria-label": listening ? t("voice.stop") : t("voice.start"),
       title: `${listening ? t("voice.stop") : t("voice.start")} \xB7 ${providerName}`
     },
-    listening ? /* @__PURE__ */ (0, import_react5.createElement)(Icon, { name: "stop", size: 19, strokeWidth: 2 }) : /* @__PURE__ */ (0, import_react5.createElement)(Icon, { name: "mic", size: 20, strokeWidth: 1.9 }),
-    listening && /* @__PURE__ */ (0, import_react5.createElement)("span", { className: "dsh-wb-mic-ring", "aria-hidden": "true" })
-  ), /* @__PURE__ */ (0, import_react5.createElement)(BoardComposer, { t, client, running, inputActions, useInput }), /* @__PURE__ */ (0, import_react5.createElement)("div", { className: "dsh-wb-dock-actions" }, /* @__PURE__ */ (0, import_react5.createElement)(
+    listening ? /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "stop", size: 19, strokeWidth: 2 }) : /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "mic", size: 20, strokeWidth: 1.9 }),
+    listening && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-mic-ring", "aria-hidden": "true" })
+  ), /* @__PURE__ */ (0, import_react6.createElement)(BoardComposer, { t, client, running, inputActions, useInput }), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-dock-actions" }, /* @__PURE__ */ (0, import_react6.createElement)(
     "button",
     {
       type: "button",
@@ -3341,8 +3712,8 @@ function VoiceConsole({
       "aria-label": autoSpeakLabel,
       title: autoSpeakLabel
     },
-    /* @__PURE__ */ (0, import_react5.createElement)(Icon, { name: "volume", size: 17 })
-  ), /* @__PURE__ */ (0, import_react5.createElement)(
+    /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "volume", size: 17 })
+  ), /* @__PURE__ */ (0, import_react6.createElement)(
     "button",
     {
       type: "button",
@@ -3351,29 +3722,29 @@ function VoiceConsole({
       "aria-label": t("voice.settings"),
       title: t("voice.settings")
     },
-    /* @__PURE__ */ (0, import_react5.createElement)(Icon, { name: "settings", size: 17 })
-  ))), showLive && /* @__PURE__ */ (0, import_react5.createElement)("div", { className: `dsh-wb-voice-live is-${status}`, role: "status", "aria-live": "polite" }, listening && /* @__PURE__ */ (0, import_react5.createElement)("span", { className: "dsh-wb-bars", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react5.createElement)("i", null), /* @__PURE__ */ (0, import_react5.createElement)("i", null), /* @__PURE__ */ (0, import_react5.createElement)("i", null), /* @__PURE__ */ (0, import_react5.createElement)("i", null), /* @__PURE__ */ (0, import_react5.createElement)("i", null)), /* @__PURE__ */ (0, import_react5.createElement)("span", { className: "dsh-wb-voice-live-text" }, liveText), liveDetail && /* @__PURE__ */ (0, import_react5.createElement)("span", { className: "dsh-wb-voice-live-detail" }, liveDetail)));
+    /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "settings", size: 17 })
+  ))), showLive && /* @__PURE__ */ (0, import_react6.createElement)("div", { className: `dsh-wb-voice-live is-${status}`, role: "status", "aria-live": "polite" }, listening && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-bars", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null)), /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-voice-live-text" }, liveText), liveDetail && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-voice-live-detail" }, liveDetail)));
 }
 
 // client/src/VoiceSettings.jsx
-var import_react6 = require("react");
+var import_react7 = require("react");
 function keyStatusKey(config) {
   if (config?.apiKeySource === "stored") return "voice.keySource.stored";
   if (config?.apiKeySource === "env") return "voice.keySource.env";
   return "voice.keySource.none";
 }
 function VoiceSettings({ t, client, config, onConfig, onClose }) {
-  const panelRef = (0, import_react6.useRef)(null);
-  const [transcription, setTranscription] = (0, import_react6.useState)("deepseek");
-  const [model, setModel] = (0, import_react6.useState)("qwen3.8-omni-flash-realtime");
-  const [region, setRegion] = (0, import_react6.useState)("cn-beijing");
-  const [workspaceId, setWorkspaceId] = (0, import_react6.useState)("");
-  const [endpoint, setEndpoint] = (0, import_react6.useState)("");
-  const [apiKey, setApiKey] = (0, import_react6.useState)("");
-  const [saving, setSaving] = (0, import_react6.useState)(false);
-  const [notice, setNotice] = (0, import_react6.useState)(null);
-  const [advancedOpen, setAdvancedOpen] = (0, import_react6.useState)(Boolean(config?.endpoint));
-  (0, import_react6.useEffect)(() => {
+  const panelRef = (0, import_react7.useRef)(null);
+  const [transcription, setTranscription] = (0, import_react7.useState)("deepseek");
+  const [model, setModel] = (0, import_react7.useState)("qwen3.8-omni-flash-realtime");
+  const [region, setRegion] = (0, import_react7.useState)("cn-beijing");
+  const [workspaceId, setWorkspaceId] = (0, import_react7.useState)("");
+  const [endpoint, setEndpoint] = (0, import_react7.useState)("");
+  const [apiKey, setApiKey] = (0, import_react7.useState)("");
+  const [saving, setSaving] = (0, import_react7.useState)(false);
+  const [notice, setNotice] = (0, import_react7.useState)(null);
+  const [advancedOpen, setAdvancedOpen] = (0, import_react7.useState)(Boolean(config?.endpoint));
+  (0, import_react7.useEffect)(() => {
     if (!config) return;
     setTranscription(config.transcription === "bailian" ? "bailian" : "deepseek");
     setModel(config.model || "qwen3.8-omni-flash-realtime");
@@ -3382,7 +3753,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
     setEndpoint(config.endpoint || "");
     setAdvancedOpen(Boolean(config.endpoint));
   }, [config?.model, config?.region, config?.workspaceId, config?.endpoint, config?.apiKeySource, config?.transcription]);
-  (0, import_react6.useEffect)(() => {
+  (0, import_react7.useEffect)(() => {
     panelRef.current?.focus({ preventScroll: true });
   }, []);
   const save = async (event) => {
@@ -3433,7 +3804,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
     }
   };
   const placeholder = config?.apiKeySource === "stored" ? t("voice.apiKey.placeholderStored") : config?.apiKeySource === "env" ? t("voice.apiKey.placeholderEnv") : t("voice.apiKey.placeholderEmpty");
-  return /* @__PURE__ */ (0, import_react6.createElement)("aside", { ref: panelRef, className: "dsh-wb-settings", "aria-label": t("voice.settings"), tabIndex: -1 }, /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react6.createElement)("div", null, /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("voice.title")), /* @__PURE__ */ (0, import_react6.createElement)("h2", null, t("voice.settings"))), /* @__PURE__ */ (0, import_react6.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: onClose, "aria-label": t("voice.closeSettings"), title: t("voice.closeSettings") }, /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react6.createElement)("form", { className: "dsh-wb-form", onSubmit: save }, /* @__PURE__ */ (0, import_react6.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.provider")), /* @__PURE__ */ (0, import_react6.createElement)("select", { value: transcription, onChange: (event) => setTranscription(event.target.value) }, /* @__PURE__ */ (0, import_react6.createElement)("option", { value: "deepseek" }, t("voice.provider.deepseek")), /* @__PURE__ */ (0, import_react6.createElement)("option", { value: "bailian" }, t("voice.provider.bailian"))), /* @__PURE__ */ (0, import_react6.createElement)("small", null, t("voice.provider.help"))), transcription !== "bailian" ? /* @__PURE__ */ (0, import_react6.createElement)(import_react6.Fragment, null, /* @__PURE__ */ (0, import_react6.createElement)("div", { className: `dsh-wb-audio-status ${config?.deepseekSttReady ? "" : "is-warn"}` }, /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "wave", size: 15 }), /* @__PURE__ */ (0, import_react6.createElement)("span", null, config?.deepseekSttReady ? t("voice.deepseek.ready") : config?.deepseekSttMessage || t("voice.deepseek.unavailable"))), /* @__PURE__ */ (0, import_react6.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.deepseek.help"))) : /* @__PURE__ */ (0, import_react6.createElement)(import_react6.Fragment, null, /* @__PURE__ */ (0, import_react6.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.model")), /* @__PURE__ */ (0, import_react6.createElement)(
+  return /* @__PURE__ */ (0, import_react7.createElement)("aside", { ref: panelRef, className: "dsh-wb-settings", "aria-label": t("voice.settings"), tabIndex: -1 }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react7.createElement)("div", null, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("voice.title")), /* @__PURE__ */ (0, import_react7.createElement)("h2", null, t("voice.settings"))), /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: onClose, "aria-label": t("voice.closeSettings"), title: t("voice.closeSettings") }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react7.createElement)("form", { className: "dsh-wb-form", onSubmit: save }, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.provider")), /* @__PURE__ */ (0, import_react7.createElement)("select", { value: transcription, onChange: (event) => setTranscription(event.target.value) }, /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "deepseek" }, t("voice.provider.deepseek")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "bailian" }, t("voice.provider.bailian"))), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.provider.help"))), transcription !== "bailian" ? /* @__PURE__ */ (0, import_react7.createElement)(import_react7.Fragment, null, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: `dsh-wb-audio-status ${config?.deepseekSttReady ? "" : "is-warn"}` }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "wave", size: 15 }), /* @__PURE__ */ (0, import_react7.createElement)("span", null, config?.deepseekSttReady ? t("voice.deepseek.ready") : config?.deepseekSttMessage || t("voice.deepseek.unavailable"))), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.deepseek.help"))) : /* @__PURE__ */ (0, import_react7.createElement)(import_react7.Fragment, null, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.model")), /* @__PURE__ */ (0, import_react7.createElement)(
     "input",
     {
       type: "text",
@@ -3443,7 +3814,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoCapitalize: "off",
       autoComplete: "off"
     }
-  ), /* @__PURE__ */ (0, import_react6.createElement)("small", null, t("voice.model.help"))), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-field-row" }, /* @__PURE__ */ (0, import_react6.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.region")), /* @__PURE__ */ (0, import_react6.createElement)("select", { value: region, onChange: (event) => setRegion(event.target.value) }, /* @__PURE__ */ (0, import_react6.createElement)("option", { value: "cn-beijing" }, t("voice.region.cn")), /* @__PURE__ */ (0, import_react6.createElement)("option", { value: "ap-southeast-1" }, t("voice.region.sg")))), /* @__PURE__ */ (0, import_react6.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.workspace")), /* @__PURE__ */ (0, import_react6.createElement)(
+  ), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.model.help"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-field-row" }, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.region")), /* @__PURE__ */ (0, import_react7.createElement)("select", { value: region, onChange: (event) => setRegion(event.target.value) }, /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "cn-beijing" }, t("voice.region.cn")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "ap-southeast-1" }, t("voice.region.sg")))), /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.workspace")), /* @__PURE__ */ (0, import_react7.createElement)(
     "input",
     {
       type: "text",
@@ -3454,7 +3825,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoCapitalize: "off",
       autoComplete: "off"
     }
-  ))), /* @__PURE__ */ (0, import_react6.createElement)("small", { className: "dsh-wb-field-help" }, t("voice.workspace.help")), /* @__PURE__ */ (0, import_react6.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.apiKey")), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-secret" }, /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "lock", size: 15 }), /* @__PURE__ */ (0, import_react6.createElement)(
+  ))), /* @__PURE__ */ (0, import_react7.createElement)("small", { className: "dsh-wb-field-help" }, t("voice.workspace.help")), /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.apiKey")), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-secret" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "lock", size: 15 }), /* @__PURE__ */ (0, import_react7.createElement)(
     "input",
     {
       type: "password",
@@ -3464,7 +3835,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoComplete: "new-password",
       spellCheck: false
     }
-  )), /* @__PURE__ */ (0, import_react6.createElement)("small", null, t("voice.apiKey.help"))), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-key-row" }, /* @__PURE__ */ (0, import_react6.createElement)("span", { className: `dsh-wb-key-status ${config?.apiKeySource === "none" ? "is-missing" : "is-ready"}` }, /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-dot" }), t(keyStatusKey(config))), config?.hasStoredKey && /* @__PURE__ */ (0, import_react6.createElement)("button", { type: "button", className: "dsh-wb-link-btn", onClick: clearKey, disabled: saving }, t("voice.clearKey"))), /* @__PURE__ */ (0, import_react6.createElement)(
+  )), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.apiKey.help"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-key-row" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: `dsh-wb-key-status ${config?.apiKeySource === "none" ? "is-missing" : "is-ready"}` }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-dot" }), t(keyStatusKey(config))), config?.hasStoredKey && /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "button", className: "dsh-wb-link-btn", onClick: clearKey, disabled: saving }, t("voice.clearKey"))), /* @__PURE__ */ (0, import_react7.createElement)(
     "button",
     {
       type: "button",
@@ -3472,9 +3843,9 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       "aria-expanded": advancedOpen,
       onClick: () => setAdvancedOpen((open) => !open)
     },
-    /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "chevron", size: 14 }),
-    /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.advanced"))
-  ), advancedOpen && /* @__PURE__ */ (0, import_react6.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react6.createElement)(
+    /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "chevron", size: 14 }),
+    /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.advanced"))
+  ), advancedOpen && /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react7.createElement)(
     "input",
     {
       type: "text",
@@ -3485,11 +3856,11 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoCapitalize: "off",
       autoComplete: "off"
     }
-  ), /* @__PURE__ */ (0, import_react6.createElement)("small", null, t("voice.endpoint.help"))), config?.endpointPreview && /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-endpoint" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react6.createElement)("code", null, config.endpointPreview))), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-audio-status" }, /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "volume", size: 15 }), /* @__PURE__ */ (0, import_react6.createElement)("span", null, config?.ttsReady ? t("voice.tts.ready") : t("voice.tts.fallback"))), notice && /* @__PURE__ */ (0, import_react6.createElement)("div", { className: `dsh-wb-notice ${notice.level === "error" ? "is-error" : "is-ok"}`, role: "status", "aria-live": "polite" }, notice.key ? t(notice.key) : notice.text), /* @__PURE__ */ (0, import_react6.createElement)("button", { type: "submit", className: "dsh-wb-primary-btn", disabled: saving }, saving ? t("voice.saving") : t("voice.save")), /* @__PURE__ */ (0, import_react6.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.modelNote")), /* @__PURE__ */ (0, import_react6.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.privacy"))));
+  ), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.endpoint.help"))), config?.endpointPreview && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-endpoint" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react7.createElement)("code", null, config.endpointPreview))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-audio-status" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "volume", size: 15 }), /* @__PURE__ */ (0, import_react7.createElement)("span", null, config?.ttsReady ? t("voice.tts.ready") : t("voice.tts.fallback"))), notice && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: `dsh-wb-notice ${notice.level === "error" ? "is-error" : "is-ok"}`, role: "status", "aria-live": "polite" }, notice.key ? t(notice.key) : notice.text), /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "submit", className: "dsh-wb-primary-btn", disabled: saving }, saving ? t("voice.saving") : t("voice.save")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.modelNote")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.privacy"))));
 }
 
 // client/src/LiveTeacher.jsx
-var import_react7 = require("react");
+var import_react8 = require("react");
 var STATUS_KEYS = {
   idle: "live.status.idle",
   thinking: "live.status.thinking",
@@ -3521,10 +3892,10 @@ function phaseIcon(phase) {
   return "sparkle";
 }
 function EffortSelect({ t, client, running }) {
-  const [model, setModel] = (0, import_react7.useState)(null);
-  const [busy, setBusy] = (0, import_react7.useState)(false);
-  const [error, setError] = (0, import_react7.useState)("");
-  (0, import_react7.useEffect)(() => {
+  const [model, setModel] = (0, import_react8.useState)(null);
+  const [busy, setBusy] = (0, import_react8.useState)(false);
+  const [error, setError] = (0, import_react8.useState)("");
+  (0, import_react8.useEffect)(() => {
     const abort = new AbortController();
     client.call("effort.get", { sessionId: client.sessionId }, abort.signal).then((value) => {
       if (!abort.signal.aborted) setModel(value);
@@ -3554,7 +3925,7 @@ function EffortSelect({ t, client, running }) {
       setBusy(false);
     }
   };
-  return /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-effort", title: t("live.effortHint") }, /* @__PURE__ */ (0, import_react7.createElement)("select", { value: client.state.quickStart || client.state.fastTurn && running ? "once" : model.effort, onChange: change, disabled: busy || client.state.fastTurn && running, "aria-label": t("live.effortHint") }, model.choices.includes("off") && /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "once", disabled: running && !client.canPreempt() }, t("live.once")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "" }, t("live.default")), model.choices.map((choice) => /* @__PURE__ */ (0, import_react7.createElement)("option", { key: choice, value: choice }, ["low", "high", "off", "max"].includes(choice) ? t(`live.${choice}`) : choice))), error && /* @__PURE__ */ (0, import_react7.createElement)("span", { role: "alert" }, error));
+  return /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-effort", title: t("live.effortHint") }, /* @__PURE__ */ (0, import_react8.createElement)("select", { value: client.state.quickStart || client.state.fastTurn && running ? "once" : model.effort, onChange: change, disabled: busy || client.state.fastTurn && running, "aria-label": t("live.effortHint") }, model.choices.includes("off") && /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "once", disabled: running && !client.canPreempt() }, t("live.once")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "" }, t("live.default")), model.choices.map((choice) => /* @__PURE__ */ (0, import_react8.createElement)("option", { key: choice, value: choice }, ["low", "high", "off", "max"].includes(choice) ? t(`live.${choice}`) : choice))), error && /* @__PURE__ */ (0, import_react8.createElement)("span", { role: "alert" }, error));
 }
 function LiveTeacher({
   t,
@@ -3570,7 +3941,7 @@ function LiveTeacher({
   onAdvance,
   advancing
 }) {
-  const scrollRef = (0, import_react7.useRef)(null);
+  const scrollRef = (0, import_react8.useRef)(null);
   const steps = Array.isArray(live?.steps) ? live.steps : [];
   let phase = live?.phase || "idle";
   if (running && (phase === "idle" || phase === "done")) phase = "thinking";
@@ -3591,17 +3962,17 @@ function LiveTeacher({
     if (status === "active") return t("live.stepActive");
     return t("live.stepPending");
   };
-  (0, import_react7.useEffect)(() => {
+  (0, import_react8.useEffect)(() => {
     if (!expanded || !scrollRef.current) return;
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [expanded, say, reply, phase]);
-  return /* @__PURE__ */ (0, import_react7.createElement)(
+  return /* @__PURE__ */ (0, import_react8.createElement)(
     "section",
     {
       className: `dsh-wb-live is-${phase} ${working ? "is-working" : ""} ${expanded ? "is-expanded" : ""}`,
       "aria-label": t("live.aria")
     },
-    /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-bar" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-orb", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: phaseIcon(phase), size: 15 })), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-copy" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-meta" }, /* @__PURE__ */ (0, import_react7.createElement)("strong", { className: "dsh-wb-live-status", role: "status", "aria-live": "polite" }, statusText), working && !live?.question && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-pulse", "aria-hidden": "true" }), stepIndex && !preview && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-count" }, t("live.step").replace("{index}", String(stepIndex))), client.state.firstInkMs != null && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-count" }, t("live.inkTime"), " ", (client.state.firstInkMs / 1e3).toFixed(2), " s"), currentTitle && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-step" }, currentTitle)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-say", "aria-live": "polite", title: ticker }, ticker)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-actions" }, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-effort", title: t("live.imageHint") }, /* @__PURE__ */ (0, import_react7.createElement)("select", { value: client.state.imageMode, onChange: (e) => client.setImageMode(e.target.value), "aria-label": t("live.imageHint") }, /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "auto" }, t("live.autoImage")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "always" }, t("live.alwaysImage")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "off" }, t("live.noImage")))), /* @__PURE__ */ (0, import_react7.createElement)(EffortSelect, { t, client, running: working }), onAdvance && /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "button", className: "dsh-wb-live-toggle is-next", disabled: advancing, onClick: onAdvance }, t("live.next")), canPause && /* @__PURE__ */ (0, import_react7.createElement)(
+    /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-bar" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-orb", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: phaseIcon(phase), size: 15 })), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-copy" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-meta" }, /* @__PURE__ */ (0, import_react8.createElement)("strong", { className: "dsh-wb-live-status", role: "status", "aria-live": "polite" }, statusText), working && !live?.question && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-pulse", "aria-hidden": "true" }), stepIndex && !preview && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-count" }, t("live.step").replace("{index}", String(stepIndex))), client.state.firstInkMs != null && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-count" }, t("live.inkTime"), " ", (client.state.firstInkMs / 1e3).toFixed(2), " s"), currentTitle && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-step" }, currentTitle)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-say", "aria-live": "polite", title: ticker }, ticker)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-actions" }, /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-effort", title: t("live.imageHint") }, /* @__PURE__ */ (0, import_react8.createElement)("select", { value: client.state.imageMode, onChange: (e) => client.setImageMode(e.target.value), "aria-label": t("live.imageHint") }, /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "auto" }, t("live.autoImage")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "always" }, t("live.alwaysImage")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "off" }, t("live.noImage")))), /* @__PURE__ */ (0, import_react8.createElement)(EffortSelect, { t, client, running: working }), onAdvance && /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-live-toggle is-next", disabled: advancing, onClick: onAdvance }, t("live.next")), canPause && /* @__PURE__ */ (0, import_react8.createElement)(
       "button",
       {
         type: "button",
@@ -3611,9 +3982,9 @@ function LiveTeacher({
         "aria-label": interrupting ? t("live.pausing") : t("live.pause"),
         title: t("live.pauseHint")
       },
-      /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "stop", size: 13 }),
-      /* @__PURE__ */ (0, import_react7.createElement)("span", null, interrupting ? t("live.pausing") : t("live.pause"))
-    ), /* @__PURE__ */ (0, import_react7.createElement)(
+      /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "stop", size: 13 }),
+      /* @__PURE__ */ (0, import_react8.createElement)("span", null, interrupting ? t("live.pausing") : t("live.pause"))
+    ), /* @__PURE__ */ (0, import_react8.createElement)(
       "button",
       {
         type: "button",
@@ -3623,13 +3994,13 @@ function LiveTeacher({
         "aria-controls": "dsh-wb-live-panel",
         "aria-label": expanded ? t("live.collapse") : t("live.expand")
       },
-      /* @__PURE__ */ (0, import_react7.createElement)("span", null, expanded ? t("live.collapse") : t("live.expand")),
-      /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "chevron", size: 13 })
+      /* @__PURE__ */ (0, import_react8.createElement)("span", null, expanded ? t("live.collapse") : t("live.expand")),
+      /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "chevron", size: 13 })
     ))),
-    expanded && /* @__PURE__ */ (0, import_react7.createElement)("div", { id: "dsh-wb-live-panel", className: "dsh-wb-live-panel" }, error && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-alert", role: "alert" }, error), live?.lastUserMessage && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-user" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-user-label" }, t("live.youSaid")), /* @__PURE__ */ (0, import_react7.createElement)("p", null, live.lastUserMessage)), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-grid" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-steps-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-label" }, t("live.steps")), steps.length > 0 ? /* @__PURE__ */ (0, import_react7.createElement)("ol", { className: "dsh-wb-live-steps" }, steps.map((item, index) => {
+    expanded && /* @__PURE__ */ (0, import_react8.createElement)("div", { id: "dsh-wb-live-panel", className: "dsh-wb-live-panel" }, error && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-alert", role: "alert" }, error), live?.lastUserMessage && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-user" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-user-label" }, t("live.youSaid")), /* @__PURE__ */ (0, import_react8.createElement)("p", null, live.lastUserMessage)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-grid" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-steps-block" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-label" }, t("live.steps")), steps.length > 0 ? /* @__PURE__ */ (0, import_react8.createElement)("ol", { className: "dsh-wb-live-steps" }, steps.map((item, index) => {
       const status = item.status === "active" && phase === "paused" ? "paused" : item.status;
-      return /* @__PURE__ */ (0, import_react7.createElement)("li", { key: `${item.title}-${index}`, className: `is-${status}` }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-step-marker", "aria-hidden": "true" }, item.status === "done" ? /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "check", size: 11 }) : null), /* @__PURE__ */ (0, import_react7.createElement)("span", null, item.title), /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-sr" }, stepStatusLabel(item.status, phase === "paused")));
-    })) : /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-empty" }, working ? t("live.planning") : t("live.noSteps"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-thought-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-label" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("live.reason")), working && !live?.question && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-live-live-tag" }, t("live.liveTag"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-stream", ref: scrollRef }, say ? /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-thought" }, say) : /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-empty" }, t("live.reasonHint")), reply && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-reply-block" }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-live-reply-label" }, t("live.reply")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-reply" }, reply))))), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-live-note" }, t("live.processNote")))
+      return /* @__PURE__ */ (0, import_react8.createElement)("li", { key: `${item.title}-${index}`, className: `is-${status}` }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-step-marker", "aria-hidden": "true" }, item.status === "done" ? /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "check", size: 11 }) : null), /* @__PURE__ */ (0, import_react8.createElement)("span", null, item.title), /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-sr" }, stepStatusLabel(item.status, phase === "paused")));
+    })) : /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-empty" }, working ? t("live.planning") : t("live.noSteps"))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-thought-block" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-label" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("live.reason")), working && !live?.question && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-live-tag" }, t("live.liveTag"))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-stream", ref: scrollRef }, say ? /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-thought" }, say) : /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-empty" }, t("live.reasonHint")), reply && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-reply-block" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-reply-label" }, t("live.reply")), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-reply" }, reply))))), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-note" }, t("live.processNote")))
   );
 }
 
@@ -3658,38 +4029,40 @@ function WhiteboardOverlay({
   onClose,
   transcriptSubmitRef,
   inputActions,
-  useInput
+  useInput,
+  fileActions
 }) {
-  const [tool, setTool] = (0, import_react8.useState)("select");
-  const [color, setColor] = (0, import_react8.useState)("blue");
-  const [selection, setSelection] = (0, import_react8.useState)([]);
-  const [editingId, setEditingId] = (0, import_react8.useState)(null);
-  const [, setHistoryTick] = (0, import_react8.useState)(0);
-  const [confirmClear, setConfirmClear] = (0, import_react8.useState)(false);
-  const [editingTitle, setEditingTitle] = (0, import_react8.useState)(false);
-  const [titleDraft, setTitleDraft] = (0, import_react8.useState)(board?.title ?? "");
-  const [zoomScale, setZoomScale] = (0, import_react8.useState)(0.5);
-  const [showSettings, setShowSettings] = (0, import_react8.useState)(false);
-  const [showMemory, setShowMemory] = (0, import_react8.useState)(false);
-  const [liveExpanded, setLiveExpanded] = (0, import_react8.useState)(false);
-  const [interrupting, setInterrupting] = (0, import_react8.useState)(false);
-  const [liveActionError, setLiveActionError] = (0, import_react8.useState)("");
-  const interruptingRef = (0, import_react8.useRef)(false);
-  const [advancing, setAdvancing] = (0, import_react8.useState)(false);
-  const [memory, setMemory] = (0, import_react8.useState)(null);
-  const [memoryError, setMemoryError] = (0, import_react8.useState)(null);
-  const [memoryCopied, setMemoryCopied] = (0, import_react8.useState)(false);
-  const [voiceConfig, setVoiceConfig] = (0, import_react8.useState)(null);
-  const canvasRef = (0, import_react8.useRef)(null);
-  const dialogRef = (0, import_react8.useRef)(null);
-  const titleInputRef = (0, import_react8.useRef)(null);
-  const historyRef = (0, import_react8.useRef)({ undo: [], redo: [] });
-  const previousFocusRef = (0, import_react8.useRef)(null);
-  const clearTimerRef = (0, import_react8.useRef)(null);
-  const memoryCopyTimerRef = (0, import_react8.useRef)(null);
-  const viewReportTimerRef = (0, import_react8.useRef)(null);
-  const lastReportedViewRef = (0, import_react8.useRef)({ region: -1, scale: 0 });
-  const commit = (0, import_react8.useCallback)(async (ops, undoOps, redoOps) => {
+  const [tool, setTool] = (0, import_react9.useState)("select");
+  const [color, setColor] = (0, import_react9.useState)("blue");
+  const [selection, setSelection] = (0, import_react9.useState)([]);
+  const [editingId, setEditingId] = (0, import_react9.useState)(null);
+  const [, setHistoryTick] = (0, import_react9.useState)(0);
+  const [confirmClear, setConfirmClear] = (0, import_react9.useState)(false);
+  const [editingTitle, setEditingTitle] = (0, import_react9.useState)(false);
+  const [titleDraft, setTitleDraft] = (0, import_react9.useState)(board?.title ?? "");
+  const [zoomScale, setZoomScale] = (0, import_react9.useState)(0.5);
+  const [showSettings, setShowSettings] = (0, import_react9.useState)(false);
+  const [showMemory, setShowMemory] = (0, import_react9.useState)(false);
+  const [exportSnapshot, setExportSnapshot] = (0, import_react9.useState)(null);
+  const [liveExpanded, setLiveExpanded] = (0, import_react9.useState)(false);
+  const [interrupting, setInterrupting] = (0, import_react9.useState)(false);
+  const [liveActionError, setLiveActionError] = (0, import_react9.useState)("");
+  const interruptingRef = (0, import_react9.useRef)(false);
+  const [advancing, setAdvancing] = (0, import_react9.useState)(false);
+  const [memory, setMemory] = (0, import_react9.useState)(null);
+  const [memoryError, setMemoryError] = (0, import_react9.useState)(null);
+  const [memoryCopied, setMemoryCopied] = (0, import_react9.useState)(false);
+  const [voiceConfig, setVoiceConfig] = (0, import_react9.useState)(null);
+  const canvasRef = (0, import_react9.useRef)(null);
+  const dialogRef = (0, import_react9.useRef)(null);
+  const titleInputRef = (0, import_react9.useRef)(null);
+  const historyRef = (0, import_react9.useRef)({ undo: [], redo: [] });
+  const previousFocusRef = (0, import_react9.useRef)(null);
+  const clearTimerRef = (0, import_react9.useRef)(null);
+  const memoryCopyTimerRef = (0, import_react9.useRef)(null);
+  const viewReportTimerRef = (0, import_react9.useRef)(null);
+  const lastReportedViewRef = (0, import_react9.useRef)({ region: -1, scale: 0 });
+  const commit = (0, import_react9.useCallback)(async (ops, undoOps, redoOps) => {
     try {
       await client.mutate(ops);
       if (Array.isArray(undoOps) && undoOps.length > 0) {
@@ -3702,7 +4075,7 @@ function WhiteboardOverlay({
       return false;
     }
   }, [client]);
-  const undo = (0, import_react8.useCallback)(async () => {
+  const undo = (0, import_react9.useCallback)(async () => {
     const entry = historyRef.current.undo.pop();
     if (!entry) return;
     try {
@@ -3715,7 +4088,7 @@ function WhiteboardOverlay({
       historyRef.current.undo.push(entry);
     }
   }, [client]);
-  const redo = (0, import_react8.useCallback)(async () => {
+  const redo = (0, import_react9.useCallback)(async () => {
     const entry = historyRef.current.redo.pop();
     if (!entry) return;
     try {
@@ -3728,7 +4101,7 @@ function WhiteboardOverlay({
       historyRef.current.redo.push(entry);
     }
   }, [client]);
-  const deleteSelection = (0, import_react8.useCallback)(async () => {
+  const deleteSelection = (0, import_react9.useCallback)(async () => {
     if (selection.length === 0) return;
     const ids = [...selection];
     const wanted = new Set(ids);
@@ -3742,7 +4115,7 @@ function WhiteboardOverlay({
       [{ type: "delete", ids }]
     );
   }, [board, commit, editingId, selection]);
-  const refreshVoiceConfig = (0, import_react8.useCallback)(async () => {
+  const refreshVoiceConfig = (0, import_react9.useCallback)(async () => {
     try {
       const config = await client.call("voice.config.get", {});
       setVoiceConfig(config);
@@ -3751,7 +4124,7 @@ function WhiteboardOverlay({
       return null;
     }
   }, [client]);
-  const refreshMemory = (0, import_react8.useCallback)(async () => {
+  const refreshMemory = (0, import_react9.useCallback)(async () => {
     try {
       const value = await client.call("memory.get", { sessionId: client.sessionId });
       setMemory(value);
@@ -3762,7 +4135,7 @@ function WhiteboardOverlay({
       return null;
     }
   }, [client]);
-  const handleViewChange = (0, import_react8.useCallback)((view) => {
+  const handleViewChange = (0, import_react9.useCallback)((view) => {
     if (!view || !Number.isFinite(view.cx) || !Number.isFinite(view.cy)) return;
     client.boardView = view;
     const last = lastReportedViewRef.current;
@@ -3782,14 +4155,14 @@ function WhiteboardOverlay({
       });
     }, last.region === -1 ? 0 : 160);
   }, [client]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     const frame = requestAnimationFrame(() => {
       void client.call("selection.set", { sessionId: client.sessionId, ids: selection.slice(0, 12) }).catch(() => {
       });
     });
     return () => cancelAnimationFrame(frame);
   }, [client, selection]);
-  const focusBlank = (0, import_react8.useCallback)(() => {
+  const focusBlank = (0, import_react9.useCallback)(() => {
     canvasRef.current?.focusBlank?.();
   }, []);
   const advance = async (hint = false) => {
@@ -3810,7 +4183,7 @@ function WhiteboardOverlay({
       setAdvancing(false);
     }
   };
-  const handleInterrupt = (0, import_react8.useCallback)(async () => {
+  const handleInterrupt = (0, import_react9.useCallback)(async () => {
     if (interruptingRef.current) return;
     interruptingRef.current = true;
     setInterrupting(true);
@@ -3827,7 +4200,7 @@ function WhiteboardOverlay({
       setInterrupting(false);
     }
   }, [client, t]);
-  (0, import_react8.useEffect)(() => () => {
+  (0, import_react9.useEffect)(() => () => {
     if (viewReportTimerRef.current) clearTimeout(viewReportTimerRef.current);
   }, []);
   const closeVoiceSettings = () => {
@@ -3858,13 +4231,13 @@ function WhiteboardOverlay({
     } catch {
     }
   };
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     previousFocusRef.current = document.activeElement;
     const dialog = dialogRef.current;
     dialog?.focus({ preventScroll: true });
     void refreshVoiceConfig();
     const onKeyDown = (event) => {
-      if (event.key !== "Tab" || !dialog) return;
+      if (event.key !== "Tab" || !dialog || dialog.querySelector("dialog[open]")) return;
       const focusable = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((element) => element.getClientRects().length > 0);
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -3888,7 +4261,7 @@ function WhiteboardOverlay({
       }
     };
   }, [refreshVoiceConfig]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     const ids = new Set((board?.elements ?? []).map((element) => element.id));
     setSelection((previous) => {
       const next = previous.filter((id) => ids.has(id));
@@ -3896,7 +4269,7 @@ function WhiteboardOverlay({
     });
     if (editingId && !ids.has(editingId)) setEditingId(null);
   }, [board?.revision]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     if (editingTitle) {
       const frame = requestAnimationFrame(() => {
         titleInputRef.current?.focus({ preventScroll: true });
@@ -3906,12 +4279,12 @@ function WhiteboardOverlay({
     }
     return void 0;
   }, [editingTitle]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     if (!confirmClear) return void 0;
     clearTimerRef.current = setTimeout(() => setConfirmClear(false), 3200);
     return () => clearTimeout(clearTimerRef.current);
   }, [confirmClear]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     if (!showMemory) return void 0;
     void refreshMemory();
     const timer = setInterval(() => {
@@ -3978,8 +4351,9 @@ function WhiteboardOverlay({
       [{ type: "set_title", title: next }]
     );
   };
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     const onKeyDown = (event) => {
+      if (exportSnapshot) return;
       const target = event.target;
       if (showSettings && event.key === "Escape") {
         event.preventDefault();
@@ -4074,7 +4448,7 @@ function WhiteboardOverlay({
     }
   }
   return (0, import_react_dom.createPortal)(
-    /* @__PURE__ */ (0, import_react8.createElement)(
+    /* @__PURE__ */ (0, import_react9.createElement)(
       "div",
       {
         className: "dsh-wb-overlay",
@@ -4082,7 +4456,7 @@ function WhiteboardOverlay({
           if (event.target === event.currentTarget) onClose();
         }
       },
-      /* @__PURE__ */ (0, import_react8.createElement)(
+      /* @__PURE__ */ (0, import_react9.createElement)(
         "section",
         {
           ref: dialogRef,
@@ -4092,7 +4466,7 @@ function WhiteboardOverlay({
           "aria-label": t("board.aria"),
           tabIndex: -1
         },
-        /* @__PURE__ */ (0, import_react8.createElement)("header", { className: "dsh-wb-header" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-heading" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-brand-mark" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "board", size: 18, strokeWidth: 1.9 })), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-heading-copy" }, editingTitle ? /* @__PURE__ */ (0, import_react8.createElement)(
+        /* @__PURE__ */ (0, import_react9.createElement)("header", { className: "dsh-wb-header" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-heading" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-brand-mark" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "board", size: 18, strokeWidth: 1.9 })), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-heading-copy" }, editingTitle ? /* @__PURE__ */ (0, import_react9.createElement)(
           "input",
           {
             ref: titleInputRef,
@@ -4117,7 +4491,7 @@ function WhiteboardOverlay({
               }
             }
           }
-        ) : /* @__PURE__ */ (0, import_react8.createElement)(
+        ) : /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4126,22 +4500,35 @@ function WhiteboardOverlay({
             "aria-label": t("board.title.aria"),
             title: t("board.title.aria")
           },
-          /* @__PURE__ */ (0, import_react8.createElement)("span", null, board.title || t("board.aria")),
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "pen", size: 13 })
-        ), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-heading-meta" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: `dsh-wb-live-badge ${headerBadgeKind}` }, headerBadgeKind === "is-agent" ? /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "sparkle", size: 12 }) : headerBadgeKind === "is-error" ? /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "close", size: 12 }) : /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-dot" }), headerBadge), /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-rev" }, t("board.sync.rev").replace("{rev}", String(board.revision)))))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-header-actions" }, /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null, board.title || t("board.aria")),
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "pen", size: 13 })
+        ), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-heading-meta" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: `dsh-wb-live-badge ${headerBadgeKind}` }, headerBadgeKind === "is-agent" ? /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "sparkle", size: 12 }) : headerBadgeKind === "is-error" ? /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "close", size: 12 }) : /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-dot" }), headerBadge), /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-rev" }, t("board.sync.rev").replace("{rev}", String(board.revision)))))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-header-actions" }, /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
-            className: `dsh-wb-memory-btn ${showMemory ? "is-active" : ""}`,
+            className: "dsh-wb-header-btn dsh-wb-export-trigger",
+            disabled: isEmpty || syncing,
+            title: t("export.title"),
+            "aria-label": t("export.title"),
+            "aria-haspopup": "dialog",
+            onClick: () => setExportSnapshot({ board, selection, view: client.boardView })
+          },
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "download", size: 16 }),
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("export.open"))
+        ), /* @__PURE__ */ (0, import_react9.createElement)(
+          "button",
+          {
+            type: "button",
+            className: `dsh-wb-header-btn dsh-wb-memory-btn ${showMemory ? "is-active" : ""}`,
             onClick: showMemory ? closeMemory : openMemory,
             "aria-label": t("memory.open"),
             "aria-expanded": showMemory,
             "aria-controls": "dsh-wb-memory-panel",
             title: t("memory.open")
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "memory", size: 15 }),
-          /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("memory.title"))
-        ), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-history", role: "group", "aria-label": t("board.history") }, /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "memory", size: 15 }),
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("memory.title"))
+        ), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-history", role: "group", "aria-label": t("board.history") }, /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4153,8 +4540,8 @@ function WhiteboardOverlay({
             "aria-label": t("board.undo"),
             title: `${t("board.undo")} \xB7 \u2318Z`
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "undo", size: 18 })
-        ), /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "undo", size: 18 })
+        ), /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4166,9 +4553,9 @@ function WhiteboardOverlay({
             "aria-label": t("board.redo"),
             title: `${t("board.redo")} \xB7 \u21E7\u2318Z`
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "redo", size: 18 })
-        )), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-icon-btn dsh-wb-close-btn", onClick: onClose, "aria-label": t("board.close"), title: t("board.close") }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "close", size: 19 })))),
-        /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "redo", size: 18 })
+        )), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-icon-btn dsh-wb-close-btn", onClick: onClose, "aria-label": t("board.close"), title: t("board.close") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "close", size: 19 })))),
+        /* @__PURE__ */ (0, import_react9.createElement)(
           LiveTeacher,
           {
             t,
@@ -4187,7 +4574,7 @@ function WhiteboardOverlay({
             error: liveActionError
           }
         ),
-        /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-body", onPointerDown: () => setLiveExpanded(false) }, /* @__PURE__ */ (0, import_react8.createElement)("aside", { className: "dsh-wb-toolbar", role: "toolbar", "aria-label": t("board.toolbar.aria"), "aria-orientation": "vertical" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-tool-list" }, TOOLS.map((item) => /* @__PURE__ */ (0, import_react8.createElement)(
+        /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-body", onPointerDown: () => setLiveExpanded(false) }, /* @__PURE__ */ (0, import_react9.createElement)("aside", { className: "dsh-wb-toolbar", role: "toolbar", "aria-label": t("board.toolbar.aria"), "aria-orientation": "vertical" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-tool-list" }, TOOLS.map((item) => /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             key: item.id,
@@ -4198,8 +4585,8 @@ function WhiteboardOverlay({
             title: `${t(item.labelKey)} \xB7 ${item.key.toUpperCase()}`,
             onClick: () => handleToolChange(item.id)
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: item.icon, size: 18 })
-        ))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-colors", role: "group", "aria-label": t("board.colors.aria") }, COLOR_KEYS.map((key) => /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: item.icon, size: 18 })
+        ))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-colors", role: "group", "aria-label": t("board.colors.aria") }, COLOR_KEYS.map((key) => /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             key,
@@ -4213,8 +4600,8 @@ function WhiteboardOverlay({
               void handleColorChange(key);
             }
           },
-          /* @__PURE__ */ (0, import_react8.createElement)("span", null)
-        ))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-toolbar-actions" }, /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null)
+        ))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-toolbar-actions" }, /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4226,8 +4613,8 @@ function WhiteboardOverlay({
             "aria-label": t("board.delete"),
             title: t("board.delete")
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "trash", size: 18 })
-        ), /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "trash", size: 18 })
+        ), /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4239,9 +4626,9 @@ function WhiteboardOverlay({
             "aria-label": confirmClear ? t("board.confirmClear") : t("board.clear"),
             title: t("board.clear")
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "eraser", size: 15 }),
-          /* @__PURE__ */ (0, import_react8.createElement)("span", null, confirmClear ? t("board.confirmClear") : t("board.clear"))
-        ))), /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "eraser", size: 15 }),
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null, confirmClear ? t("board.confirmClear") : t("board.clear"))
+        ))), /* @__PURE__ */ (0, import_react9.createElement)(
           WhiteboardCanvas,
           {
             ref: canvasRef,
@@ -4260,7 +4647,7 @@ function WhiteboardOverlay({
             onZoomChange: setZoomScale,
             onViewChange: handleViewChange
           }
-        ), isEmpty && !preview && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-empty", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-empty-orb" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "sparkle", size: 24 })), /* @__PURE__ */ (0, import_react8.createElement)("h2", null, running ? t("live.prompt") : t("board.empty.title")), /* @__PURE__ */ (0, import_react8.createElement)("p", null, running ? live?.lastUserMessage || t("live.thinkingHint") : t("board.empty.hint")), !running && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-empty-kbd" }, t("board.empty.kbd"))), errorText && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-errorbar", role: "alert" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, errorText), /* @__PURE__ */ (0, import_react8.createElement)(
+        ), isEmpty && !preview && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-empty", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-empty-orb" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "sparkle", size: 24 })), /* @__PURE__ */ (0, import_react9.createElement)("h2", null, running ? t("live.prompt") : t("board.empty.title")), /* @__PURE__ */ (0, import_react9.createElement)("p", null, running ? live?.lastUserMessage || t("live.thinkingHint") : t("board.empty.hint")), !running && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-empty-kbd" }, t("board.empty.kbd"))), errorText && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-errorbar", role: "alert" }, /* @__PURE__ */ (0, import_react9.createElement)("span", null, errorText), /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4270,7 +4657,7 @@ function WhiteboardOverlay({
             }
           },
           client.state.error ? t("board.retry") : t("board.dismiss")
-        )), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: `dsh-wb-sync-chip is-${syncing ? "syncing" : syncError ? "error" : "synced"}`, title: errorText || "" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react8.createElement)("span", null, syncLabel)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-blank-nav", role: "group", "aria-label": t("canvas.nav") }, /* @__PURE__ */ (0, import_react8.createElement)(
+        )), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: `dsh-wb-sync-chip is-${syncing ? "syncing" : syncError ? "error" : "synced"}`, title: errorText || "" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react9.createElement)("span", null, syncLabel)), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-blank-nav", role: "group", "aria-label": t("canvas.nav") }, /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4278,9 +4665,9 @@ function WhiteboardOverlay({
             onClick: focusBlank,
             title: t("canvas.blankHint")
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "plus", size: 14 }),
-          /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("canvas.blank"))
-        )), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-zoomer", role: "group", "aria-label": t("board.fit") }, /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomOut(), "aria-label": t("board.zoomOut"), title: t("board.zoomOut") }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "minus", size: 15 })), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-zoom-value", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, Math.round(zoomScale * 100), "%"), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomIn(), "aria-label": t("board.zoomIn"), title: t("board.zoomIn") }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "plus", size: 15 })), /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-zoomer-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "fit", size: 15 }))), showMemory && /* @__PURE__ */ (0, import_react8.createElement)("aside", { id: "dsh-wb-memory-panel", className: "dsh-wb-memory-panel", "aria-label": t("memory.title") }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react8.createElement)("div", null, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("memory.title")), /* @__PURE__ */ (0, import_react8.createElement)("h2", null, t("memory.snapshotTitle"))), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: closeMemory, "aria-label": t("memory.close"), title: t("memory.close") }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-memory-body" }, memory ? /* @__PURE__ */ (0, import_react8.createElement)(import_react8.Fragment, null, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: `dsh-wb-memory-save ${memory.persisted ? "is-saved" : "is-fresh"}` }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react8.createElement)("span", null, memory.persisted ? t("memory.persisted") : t("memory.notPersisted"))), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-memory-intro" }, t("memory.subtitle")), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-memory-meta" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("memory.meta").replace("{rev}", String(memory.revision)).replace("{count}", String(memory.elementCount)).replace("{time}", savedAtLabel)), /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("memory.turn").replace("{turn}", String(memory.turn)))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-memory-path" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-memory-label" }, t("memory.path")), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-memory-path-row" }, /* @__PURE__ */ (0, import_react8.createElement)("code", null, memory.storagePath), /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "plus", size: 14 }),
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("canvas.blank"))
+        )), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-zoomer", role: "group", "aria-label": t("board.fit") }, /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomOut(), "aria-label": t("board.zoomOut"), title: t("board.zoomOut") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "minus", size: 15 })), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-zoom-value", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, Math.round(zoomScale * 100), "%"), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomIn(), "aria-label": t("board.zoomIn"), title: t("board.zoomIn") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "plus", size: 15 })), /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-zoomer-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "fit", size: 15 }))), showMemory && /* @__PURE__ */ (0, import_react9.createElement)("aside", { id: "dsh-wb-memory-panel", className: "dsh-wb-memory-panel", "aria-label": t("memory.title") }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react9.createElement)("div", null, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("memory.title")), /* @__PURE__ */ (0, import_react9.createElement)("h2", null, t("memory.snapshotTitle"))), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: closeMemory, "aria-label": t("memory.close"), title: t("memory.close") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-body" }, memory ? /* @__PURE__ */ (0, import_react9.createElement)(import_react9.Fragment, null, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: `dsh-wb-memory-save ${memory.persisted ? "is-saved" : "is-fresh"}` }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react9.createElement)("span", null, memory.persisted ? t("memory.persisted") : t("memory.notPersisted"))), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-memory-intro" }, t("memory.subtitle")), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-meta" }, /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("memory.meta").replace("{rev}", String(memory.revision)).replace("{count}", String(memory.elementCount)).replace("{time}", savedAtLabel)), /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("memory.turn").replace("{turn}", String(memory.turn)))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-path" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-label" }, t("memory.path")), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-path-row" }, /* @__PURE__ */ (0, import_react9.createElement)("code", null, memory.storagePath), /* @__PURE__ */ (0, import_react9.createElement)(
           "button",
           {
             type: "button",
@@ -4290,9 +4677,9 @@ function WhiteboardOverlay({
             "aria-label": memoryCopied ? t("memory.copied") : t("memory.copyPath"),
             title: memoryCopied ? t("memory.copied") : t("memory.copyPath")
           },
-          /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: memoryCopied ? "check" : "copy", size: 13 }),
-          /* @__PURE__ */ (0, import_react8.createElement)("span", null, memoryCopied ? t("memory.copied") : t("memory.copyPath"))
-        ))), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-memory-help" }, t("memory.snapshotHelp")), /* @__PURE__ */ (0, import_react8.createElement)("pre", { className: "dsh-wb-memory-snapshot" }, memory.snapshot || t("memory.emptySnapshot")), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-fineprint" }, t("memory.sessionPersistenceNote"))) : memoryError ? /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-notice is-error" }, t("memory.error"), "\uFF1A", memoryError) : /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-memory-loading" }, t("memory.loading")))), showSettings && /* @__PURE__ */ (0, import_react8.createElement)(
+          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: memoryCopied ? "check" : "copy", size: 13 }),
+          /* @__PURE__ */ (0, import_react9.createElement)("span", null, memoryCopied ? t("memory.copied") : t("memory.copyPath"))
+        ))), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-memory-help" }, t("memory.snapshotHelp")), /* @__PURE__ */ (0, import_react9.createElement)("pre", { className: "dsh-wb-memory-snapshot" }, memory.snapshot || t("memory.emptySnapshot")), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-fineprint" }, t("memory.sessionPersistenceNote"))) : memoryError ? /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-notice is-error" }, t("memory.error"), "\uFF1A", memoryError) : /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-loading" }, t("memory.loading")))), showSettings && /* @__PURE__ */ (0, import_react9.createElement)(
           VoiceSettings,
           {
             t,
@@ -4302,7 +4689,7 @@ function WhiteboardOverlay({
             onClose: closeVoiceSettings
           }
         )),
-        /* @__PURE__ */ (0, import_react8.createElement)("footer", { onFocus: () => setLiveExpanded(false), className: "dsh-wb-dock", "aria-label": t("composer.dock") }, live?.question && !live.paused && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-question" }, /* @__PURE__ */ (0, import_react8.createElement)("strong", null, t("live.try")), /* @__PURE__ */ (0, import_react8.createElement)("span", { role: "status" }, live.question), client.sendPrompt && /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-live-toggle", disabled: advancing, onClick: () => advance(true) }, t("live.hint"))), /* @__PURE__ */ (0, import_react8.createElement)(
+        /* @__PURE__ */ (0, import_react9.createElement)("footer", { onFocus: () => setLiveExpanded(false), className: "dsh-wb-dock", "aria-label": t("composer.dock") }, live?.question && !live.paused && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-question" }, /* @__PURE__ */ (0, import_react9.createElement)("strong", null, t("live.try")), /* @__PURE__ */ (0, import_react9.createElement)("span", { role: "status" }, live.question), client.sendPrompt && /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-live-toggle", disabled: advancing, onClick: () => advance(true) }, t("live.hint"))), /* @__PURE__ */ (0, import_react9.createElement)(
           VoiceConsole,
           {
             t,
@@ -4321,7 +4708,8 @@ function WhiteboardOverlay({
               if (!voiceConfig) void refreshVoiceConfig();
             }
           }
-        ))
+        )),
+        exportSnapshot && /* @__PURE__ */ (0, import_react9.createElement)(BoardExport, { ...exportSnapshot, t, fileActions, onClose: () => setExportSnapshot(null) })
       )
     ),
     document.body
@@ -4608,7 +4996,7 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   gap: 8px;
 }
 
-.dsh-wb-memory-btn {
+.dsh-wb-header-btn {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -4628,18 +5016,18 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
-.dsh-wb-memory-btn:hover {
+.dsh-wb-header-btn:hover:not(:disabled) {
   background: var(--dsw-alias-bg-layer-2, #f1f5f9);
   color: var(--dsw-alias-label-primary, #111827);
 }
 
-.dsh-wb-memory-btn.is-active {
+.dsh-wb-header-btn.is-active {
   border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 24%, var(--dsw-alias-border-l1, #e5e7eb));
   background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3b82f6) 8%, transparent);
   color: var(--dsw-alias-brand-primary, #3b82f6);
 }
 
-.dsh-wb-memory-btn:focus-visible {
+.dsh-wb-header-btn:focus-visible {
   outline: 2px solid var(--dsw-alias-brand-primary, #3b82f6);
   outline-offset: 1px;
 }
@@ -6671,13 +7059,13 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   .dsh-wb-header-actions {
     gap: 5px;
   }
-  .dsh-wb-memory-btn {
+  .dsh-wb-header-btn {
     width: 30px;
     height: 30px;
     padding: 0;
     justify-content: center;
   }
-  .dsh-wb-memory-btn > span {
+  .dsh-wb-header-btn > span {
     display: none;
   }
   .dsh-wb-history {
@@ -7018,10 +7406,162 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   .dsh-wb-live-actions { flex-wrap: wrap; }
   .dsh-wb-live-copy { flex-basis: 140px; }
 }
+
+/* A4 export is isolated from the editable canvas and the chat composer. */
+.dsh-wb-export-trigger:disabled { opacity: .48; cursor: default; }
+.dsh-wb-export {
+  --export-accent: var(--dsw-alias-state-business-primary, #4176e6);
+  --export-stroke: var(--dsw-alias-border-l2, #dfe3eb);
+  --export-muted: var(--dsw-alias-label-secondary, #596479);
+  --export-bg: var(--dsw-alias-bg-layer-1, white);
+  --export-tray: color-mix(in srgb, var(--export-muted) 9%, var(--export-bg));
+  color: var(--dsw-alias-label-primary, #152035);
+  background: var(--export-bg);
+  border: 1px solid var(--export-stroke);
+  border-radius: 16px;
+  padding: 0;
+  margin: auto;
+  width: min(980px, 94vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  box-shadow: 0 20px 90px #0f172a40;
+  font: inherit;
+  overscroll-behavior: contain;
+}
+.dsh-wb-export::backdrop { background: rgba(13, 21, 38, .44); }
+.dsh-wb-export > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 10px 22px;
+  font-size: 15px;
+  border-bottom: 1px solid var(--export-stroke);
+}
+.dsh-wb-export-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+}
+.dsh-wb-export-preview, .dsh-wb-crop-view {
+  display: flex;
+  flex-direction: column;
+  background: var(--export-tray);
+  gap: 14px;
+  padding: 24px 24px 16px;
+  text-align: center;
+  color: var(--export-muted);
+  font-size: 12px;
+  min-height: clamp(430px, 64dvh, 620px);
+}
+.dsh-wb-crop-view { height: min(78dvh, 750px); min-height: 280px; padding: 14px; }
+.dsh-wb-export-stage {
+  container-type: size;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.dsh-wb-export-paper, .dsh-wb-crop-surface {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  background: #fff;
+  box-shadow: 0 1px 4px #0f172a18, 0 8px 25px #0f172a0a;
+}
+.dsh-wb-crop-surface {
+  position: relative;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.dsh-wb-crop-surface canvas { width: 100%; height: 100%; pointer-events: none; }
+.dsh-wb-crop-surface > span {
+  position: absolute;
+  border: 2px solid #326be4;
+  box-shadow: 0 0 0 200vmax rgba(15, 23, 42, .38);
+  pointer-events: none;
+}
+.dsh-wb-crop-tools { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.dsh-wb-crop-tools > span { margin-right: auto; text-align: left; }
+.dsh-wb-export-options {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 20px;
+  border-inline-start: 1px solid var(--export-stroke);
+}
+.dsh-wb-export-options fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+.dsh-wb-export-options legend { margin: 0 0 10px; padding: 0; font-weight: 600; }
+.dsh-wb-export-options p, .dsh-wb-export-results [role="status"] {
+  color: var(--export-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.dsh-wb-export-options button, .dsh-wb-crop-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  background: var(--export-bg);
+  border: 1px solid var(--export-stroke);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dsh-wb-export-options button:disabled { opacity: .5; cursor: default; }
+.dsh-wb-export button:hover:not(:disabled) { border-color: var(--export-accent); }
+.dsh-wb-export button:focus-visible { outline: 2px solid var(--export-accent); outline-offset: 2px; }
+.dsh-wb-export-scopes { display: grid; gap: 6px; }
+.dsh-wb-export-scopes button { justify-content: space-between; min-height: 38px; }
+.dsh-wb-export-scopes button[aria-pressed="true"] {
+  border-color: var(--export-accent);
+  background: color-mix(in srgb, var(--export-accent) 8%, var(--export-bg));
+}
+.dsh-wb-export-scopes svg { color: var(--export-accent); }
+.dsh-wb-export-directions { display: flex; padding: 3px; background: var(--export-tray); border-radius: 9px; }
+.dsh-wb-export-directions button {
+  flex: 1;
+  border: 0;
+  font-size: 12px;
+  padding: 6px 4px;
+  color: var(--export-muted);
+  background: transparent;
+}
+.dsh-wb-export-directions button[aria-pressed="true"] {
+  background: var(--export-bg);
+  color: inherit;
+  box-shadow: 0 1px 4px #0f172a24;
+  border-radius: 6px;
+}
+.dsh-wb-export-results { display: grid; gap: 8px; margin-top: auto; }
+.dsh-wb-export-results button { min-height: 40px; }
+.dsh-wb-export-results small { color: var(--export-muted); font-size: 11px; }
+.dsh-wb-export-results .dsh-wb-export-pdf { color: white; background: #3065d6; border-color: transparent; }
+.dsh-wb-export-results .dsh-wb-export-pdf:hover:not(:disabled) { background: #2658c2; }
+@media (max-width: 700px) {
+  .dsh-wb-export-layout { grid-template-columns: minmax(0, 1fr); }
+  .dsh-wb-export-preview { min-height: 0; height: clamp(155px, 34dvh, 320px); padding: 14px; gap: 8px; }
+  .dsh-wb-export-options { padding: 14px; border: 0; gap: 14px; }
+  .dsh-wb-export-options legend { margin-bottom: 6px; }
+  .dsh-wb-export-scopes { display: flex; flex-wrap: wrap; }
+  .dsh-wb-export-scopes button { flex: auto; font-size: 12px; justify-content: center; }
+  .dsh-wb-crop-tools { flex-wrap: wrap; }
+  .dsh-wb-crop-tools span { flex-basis: 100%; }
+  .dsh-wb-heading-copy .dsh-wb-title-btn { max-width: 100%; }
+}
 `;
 
 // client/src/WhiteboardCard.jsx
-var WhiteboardUiBoundary = class extends import_react9.Component {
+var WhiteboardUiBoundary = class extends import_react10.Component {
   constructor(props) {
     super(props);
     this.state = { error: null };
@@ -7036,30 +7576,30 @@ var WhiteboardUiBoundary = class extends import_react9.Component {
     if (this.state.error) {
       const detail = String(this.state.error?.stack || this.state.error);
       const t = this.props.t ?? ((key) => key);
-      return /* @__PURE__ */ (0, import_react9.createElement)("div", { "data-dsh-wb-error-report": "", className: "dsh-wb-error-report", role: "alert" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-error-report-head" }, /* @__PURE__ */ (0, import_react9.createElement)("strong", null, t("ui.error.title")), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => this.setState({ error: null }) }, t("ui.error.retry"))), /* @__PURE__ */ (0, import_react9.createElement)("p", null, t("ui.error.body")), /* @__PURE__ */ (0, import_react9.createElement)("details", null, /* @__PURE__ */ (0, import_react9.createElement)("summary", null, t("ui.error.details")), /* @__PURE__ */ (0, import_react9.createElement)("pre", null, detail)));
+      return /* @__PURE__ */ (0, import_react10.createElement)("div", { "data-dsh-wb-error-report": "", className: "dsh-wb-error-report", role: "alert" }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-error-report-head" }, /* @__PURE__ */ (0, import_react10.createElement)("strong", null, t("ui.error.title")), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", onClick: () => this.setState({ error: null }) }, t("ui.error.retry"))), /* @__PURE__ */ (0, import_react10.createElement)("p", null, t("ui.error.body")), /* @__PURE__ */ (0, import_react10.createElement)("details", null, /* @__PURE__ */ (0, import_react10.createElement)("summary", null, t("ui.error.details")), /* @__PURE__ */ (0, import_react10.createElement)("pre", null, detail)));
     }
     return this.props.children;
   }
 };
-function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSession }) {
-  const snapshot = (0, import_react9.useSyncExternalStore)(client.subscribe, client.getSnapshot, client.getSnapshot);
+function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSession, fileActions }) {
+  const snapshot = (0, import_react10.useSyncExternalStore)(client.subscribe, client.getSnapshot, client.getSnapshot);
   const draft = useInput((state) => state.draft);
   const phase = useInput((state) => state.phase);
   const useSessionHook = typeof useSession === "function" ? useSession : (selector) => void 0;
   const sessionRunning = useSessionHook((state) => state?.running);
   const running = Boolean(sessionRunning || snapshot.live?.running) && !snapshot.live?.paused;
-  const triggerRef = (0, import_react9.useRef)(null);
-  const submitTranscriptRef = (0, import_react9.useRef)(null);
-  const pendingVoiceRef = (0, import_react9.useRef)([]);
-  const draftRef = (0, import_react9.useRef)(draft ?? "");
+  const triggerRef = (0, import_react10.useRef)(null);
+  const submitTranscriptRef = (0, import_react10.useRef)(null);
+  const pendingVoiceRef = (0, import_react10.useRef)([]);
+  const draftRef = (0, import_react10.useRef)(draft ?? "");
   draftRef.current = draft ?? "";
-  const runningRef = (0, import_react9.useRef)(running);
+  const runningRef = (0, import_react10.useRef)(running);
   runningRef.current = running;
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     client.retain();
     return () => client.release();
   }, [client]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (phase !== "plain" || pendingVoiceRef.current.length === 0 || !inputActions) return;
     const combined = pendingVoiceRef.current.splice(0).join("\n");
     const current = draftRef.current;
@@ -7111,7 +7651,7 @@ ${clean}`);
   else subtitle = t("card.subtitle.blank");
   const action = connectionError ? t("board.retry") : t("card.open");
   const title = board?.title && board.title !== "\u5171\u4EAB\u767D\u677F" ? board.title : t("board.aria");
-  const hint = /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-hint" }, count > 0 && /* @__PURE__ */ (0, import_react9.createElement)(MiniPreview, { board }), /* @__PURE__ */ (0, import_react9.createElement)("strong", null, title), /* @__PURE__ */ (0, import_react9.createElement)("span", null, subtitle), connectionError && /* @__PURE__ */ (0, import_react9.createElement)("span", null, snapshot.error));
+  const hint = /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-hint" }, count > 0 && /* @__PURE__ */ (0, import_react10.createElement)(MiniPreview, { board }), /* @__PURE__ */ (0, import_react10.createElement)("strong", null, title), /* @__PURE__ */ (0, import_react10.createElement)("span", null, subtitle), connectionError && /* @__PURE__ */ (0, import_react10.createElement)("span", null, snapshot.error));
   const open = () => {
     if (loading) return;
     if (connectionError) {
@@ -7124,7 +7664,7 @@ ${clean}`);
     client.setOpen(false);
     triggerRef.current?.focus?.({ preventScroll: true });
   };
-  return /* @__PURE__ */ (0, import_react9.createElement)(WhiteboardUiBoundary, { t }, /* @__PURE__ */ (0, import_react9.createElement)("style", null, styles_default), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-card-wrap", "data-dsh-whiteboard-card": "" }, /* @__PURE__ */ (0, import_react9.createElement)(
+  return /* @__PURE__ */ (0, import_react10.createElement)(WhiteboardUiBoundary, { t }, /* @__PURE__ */ (0, import_react10.createElement)("style", null, styles_default), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-card-wrap", "data-dsh-whiteboard-card": "" }, /* @__PURE__ */ (0, import_react10.createElement)(
     import_client.Tooltip,
     {
       label: hint,
@@ -7135,7 +7675,7 @@ ${clean}`);
       maxWidth: 264,
       disabled: snapshot.open
     },
-    /* @__PURE__ */ (0, import_react9.createElement)(
+    /* @__PURE__ */ (0, import_react10.createElement)(
       "button",
       {
         ref: triggerRef,
@@ -7148,14 +7688,15 @@ ${clean}`);
         "aria-expanded": connectionError ? void 0 : snapshot.open,
         "aria-label": `${action} \xB7 ${title} \xB7 ${subtitle}`
       },
-      /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-mark", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "board", size: 16, strokeWidth: 1.9 })),
-      /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("card.title")),
-      offline ? /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-status" }, connectionError ? action : t("card.offline")) : count > 0 && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-card-count" }, count)
+      /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-mark", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "board", size: 16, strokeWidth: 1.9 })),
+      /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("card.title")),
+      offline ? /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-status" }, connectionError ? action : t("card.offline")) : count > 0 && /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-count" }, count)
     )
-  )), snapshot.open && board && /* @__PURE__ */ (0, import_react9.createElement)(
+  )), snapshot.open && board && /* @__PURE__ */ (0, import_react10.createElement)(
     WhiteboardOverlay,
     {
       client,
+      fileActions,
       board,
       live: snapshot.live,
       running,
@@ -7237,7 +7778,7 @@ function apply(ctx) {
     id: "dsh-whiteboard-card",
     order: 20,
     locale: NS,
-    inject: (sessionId) => ({ client: clientFor(sessionId) })
+    inject: (sessionId) => ({ client: clientFor(sessionId), fileActions: ctx.get?.("fileActions") })
   }, WhiteboardCard));
   ctx.effect(() => () => {
     for (const client of clients.values()) client.stopSync();

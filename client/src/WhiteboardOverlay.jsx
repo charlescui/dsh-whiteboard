@@ -2,6 +2,7 @@ import {
   Fragment, useCallback, useEffect, useRef, useState, createElement as h,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { BoardExport } from './BoardExport.jsx';
 import { COLOR_KEYS, PALETTE, TOOLS } from './constants.js';
 import { Icon } from './icons.jsx';
 import { WhiteboardCanvas } from './WhiteboardCanvas.jsx';
@@ -26,7 +27,7 @@ const DEFAULT_VOICE_CONFIG = {
 };
 
 export function WhiteboardOverlay({
-  client, board, live, running, t, onClose, transcriptSubmitRef, inputActions, useInput,
+  client, board, live, running, t, onClose, transcriptSubmitRef, inputActions, useInput, fileActions,
 }) {
   const [tool, setTool] = useState('select');
   const [color, setColor] = useState('blue');
@@ -39,6 +40,7 @@ export function WhiteboardOverlay({
   const [zoomScale, setZoomScale] = useState(0.5);
   const [showSettings, setShowSettings] = useState(false);
   const [showMemory, setShowMemory] = useState(false);
+  const [exportSnapshot, setExportSnapshot] = useState(null);
   const [liveExpanded, setLiveExpanded] = useState(false);
   const [interrupting, setInterrupting] = useState(false);
   const [liveActionError, setLiveActionError] = useState('');
@@ -255,7 +257,7 @@ export function WhiteboardOverlay({
     void refreshVoiceConfig();
 
     const onKeyDown = event => {
-      if (event.key !== 'Tab' || !dialog) return;
+      if (event.key !== 'Tab' || !dialog || dialog.querySelector('dialog[open]')) return;
       const focusable = [...dialog.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
         .filter(element => element.getClientRects().length > 0);
       if (focusable.length === 0) return;
@@ -377,6 +379,7 @@ export function WhiteboardOverlay({
 
   useEffect(() => {
     const onKeyDown = event => {
+      if (exportSnapshot) return;
       const target = event.target;
       if (showSettings && event.key === 'Escape') {
         event.preventDefault();
@@ -514,7 +517,19 @@ export function WhiteboardOverlay({
           <div className="dsh-wb-header-actions">
             <button
               type="button"
-              className={`dsh-wb-memory-btn ${showMemory ? 'is-active' : ''}`}
+              className="dsh-wb-header-btn dsh-wb-export-trigger"
+              disabled={isEmpty || syncing}
+              title={t('export.title')}
+              aria-label={t('export.title')}
+              aria-haspopup="dialog"
+              onClick={() => setExportSnapshot({ board, selection, view: client.boardView })}
+            >
+              <Icon name="download" size={16} />
+              <span>{t('export.open')}</span>
+            </button>
+            <button
+              type="button"
+              className={`dsh-wb-header-btn dsh-wb-memory-btn ${showMemory ? 'is-active' : ''}`}
               onClick={showMemory ? closeMemory : openMemory}
               aria-label={t('memory.open')}
               aria-expanded={showMemory}
@@ -794,6 +809,9 @@ export function WhiteboardOverlay({
             }}
           />
         </footer>
+        {exportSnapshot && (
+          <BoardExport {...exportSnapshot} t={t} fileActions={fileActions} onClose={() => setExportSnapshot(null)} />
+        )}
       </section>
     </div>,
     document.body,

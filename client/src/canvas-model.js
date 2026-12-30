@@ -84,6 +84,29 @@ export function estimateTextHeight(element, text) {
   return clamp(Math.ceil(lines.length * fontSize * 1.34 + padding * 2 + 8), 24, BOARD_HEIGHT);
 }
 
+function layoutTextBlock(ctx, content, innerW, fontSize, align) {
+  ctx.font = `${align === 'center' ? 600 : 500} ${fontSize}px ${FONT_FAMILY}`;
+  ctx.textAlign = align === 'center' ? 'center' : 'left';
+  return { lines: wrapText(ctx, content, innerW), lineHeight: fontSize * 1.34 };
+}
+
+// Plain text has a resizable editing area. Its unused space should not decide
+// page orientation or shrink the printed drawing. Keep the original wrap width.
+export function printedTextBounds(ctx, element) {
+  const { x, y, w, h, text, align } = element;
+  const { lines, lineHeight } = layoutTextBlock(ctx, text, Math.max(1, w - 8), element.fontSize || 24, align);
+  const origin = x + (align === 'center' ? w / 2 : 4);
+  let left = x + w;
+  let right = x;
+  for (const line of lines) {
+    const metrics = ctx.measureText(line);
+    left = Math.min(left, origin - metrics.actualBoundingBoxLeft);
+    right = Math.max(right, origin + metrics.actualBoundingBoxRight);
+  }
+  if (!(right > left)) return element;
+  return { x: left, y, w: right - left, h: Math.min(h, lines.length * lineHeight + 8) };
+}
+
 function drawTextBlock(ctx, text, x, y, w, h, fontSize, color, align, theme, { padding = 10, valign = 'center', placeholder = '', placeholderOpacity = 0.45, opacity = 1 } = {}) {
   const innerX = x + padding;
   const innerY = y + padding;
@@ -95,11 +118,8 @@ function drawTextBlock(ctx, text, x, y, w, h, fontSize, color, align, theme, { p
   ctx.beginPath();
   ctx.rect(innerX - 2, innerY - 2, innerW + 4, innerH + 4);
   ctx.clip();
-  ctx.font = `${align === 'center' ? 600 : 500} ${fontSize}px ${FONT_FAMILY}`;
+  const { lines, lineHeight } = layoutTextBlock(ctx, content, innerW, fontSize, align);
   ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = align === 'center' ? 'center' : 'left';
-  const lineHeight = fontSize * 1.34;
-  const lines = wrapText(ctx, content, innerW);
   const totalHeight = lines.length * lineHeight;
   const startY = valign === 'top' ? innerY + fontSize : innerY + Math.max(fontSize, (innerH - totalHeight) / 2 + fontSize * 0.86);
   ctx.fillStyle = color;
@@ -221,12 +241,13 @@ function partialStrokePoints(points, progress) {
 }
 
 /** Draw one canonical whiteboard element on a 2D canvas already scaled to board coordinates. */
-export function drawElement(ctx, element, theme, { placeholder = '', placeholderOpacity = 0.45, skipText = false, reveal = 1 } = {}) {
+export function drawElement(ctx, element, theme, { placeholder = '', placeholderOpacity = 0.45, skipText = false, reveal = 1, printing = false } = {}) {
   const opacity = clamp(Number.isFinite(reveal) ? reveal : 1, 0, 1);
   if (opacity <= 0) return;
   const color = strokeColor(theme, element.color);
   const textColor = element.color === 'ink' ? theme.ink : (PALETTE[element.color]?.text ?? color);
   const fontSize = element.fontSize || 24;
+  if (printing && !element.text) skipText = true;
   const textOpts = {
     placeholder: element.type === 'text' ? (placeholder || 'Text') : element.type === 'sticky' ? (placeholder || 'Note') : '',
     placeholderOpacity,
@@ -245,7 +266,7 @@ export function drawElement(ctx, element, theme, { placeholder = '', placeholder
       ctx.save();
       ctx.globalAlpha = opacity;
       ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+      ctx.shadowColor = printing ? 'transparent' : 'rgba(15, 23, 42, 0.16)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 7;
       roundedRect(ctx, element.x, element.y, element.w, element.h, 12);

@@ -43,7 +43,7 @@ class WhiteboardUiBoundary extends Component {
   }
 }
 
-export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSession }) {
+export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSession, fileActions }) {
   const snapshot = useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot);
   const draft = useInput(state => state.draft);
   const phase = useInput(state => state.phase);
@@ -171,6 +171,7 @@ export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, u
       {snapshot.open && board && (
         <WhiteboardOverlay
           client={client}
+          fileActions={fileActions}
           board={board}
           live={snapshot.live}
           running={running}
