@@ -1,18 +1,29 @@
 # 共享白板 · DSH Whiteboard
 
-在 DeepSeek Harness 的会话里，点击输入框下方的 **白板**，就可以和 Agent 在同一块画布上画图、做标记、分步推导。每个会话有自己的白板。
+**DSH Whiteboard** 是 DeepSeek Harness 的共享白板插件。每个会话都有一张独立画布。你可以让 Agent 画图，圈出看不懂的地方，接着在原图上改条件、验算或补充推导。讲完后，框选需要的部分，导出 PNG 或单页 A4 PDF。
+
+[快速安装](#快速安装) · [白板示例](#白板示例) · [框选导出](#框选导出与-a4-打印) · [Agent 工具](#agent-工具参考) · [开发与打包](#命令行安装与开发) · [MIT 许可证](LICENSE)
+
+[![共享白板中的 NTC 电桥。左侧电路图上用红笔圈出了 3 kΩ 电阻，右侧对比开关闭合前后的电势与电流。](docs/ntc-bridge.jpg)](docs/ntc-bridge.jpg)
+
+在这张电桥图上，可以圈住左上角的电阻，接着问「把我圈出的 3 kΩ 改成 6 kΩ，其他条件不变。先让我猜检流计有没有电流，再在原图上标出 A、B 两点的电势。」
 
 ## 快速安装
 
-桌面端打开 **插件 → 添加插件 → 安装第三方插件**，在「包名或地址」里填入下面任意一种来源，点击 **安装**。如果出现 **立即启用**，点它。也可以在 **插件 → 我的 → 共享白板** 里点 **启用插件**。按提示重启即可。安装一次后，同一个 DSH 配置下的会话都能用。
+1. 在 DeepSeek Harness 桌面端打开 **插件 → 添加插件 → 安装第三方插件**。
+2. 如果电脑上已安装 Git，把下面的地址粘贴到「包名或地址」，点击 **安装**。无需登录 GitHub。
 
-| 安装来源 | 「包名或地址」填什么 |
-| --- | --- |
-| **换电脑，推荐用安装包** | 把 `local-dsh-whiteboard-1.3.2.tgz` 拷到新电脑的固定目录，粘贴这个文件的完整路径，无需解压或登录 GitHub。Mac 可在访达选中文件，按 `⌥⌘C` 复制路径。 |
-| **从 GitHub 获取仓库版本** | `git+https://github.com/charlescui/dsh-whiteboard.git`。私有仓库要求新电脑的 Git 已有读取权限。只会安装已推送的代码。 |
-| **已下载源码** | 如果 Git 认证不方便，可登录有权限的 GitHub 账号，在[仓库](https://github.com/charlescui/dsh-whiteboard)选择 **Code → Download ZIP**。解压到固定目录，填入同时包含 `package.json` 和 `client.js` 的文件夹完整路径。目录安装会建立链接，请保留原目录。 |
+   ```text
+   git+https://github.com/charlescui/dsh-whiteboard.git
+   ```
 
-插件已经包含构建好的 `client.js`。普通安装无需执行 npm 命令，也无需配置百炼密钥。包名 `@local/dsh-whiteboard` 供 DSH 识别，请使用上表中的来源安装。不要把 GitHub 令牌写进安装地址。
+3. 点击 **立即启用**，或打开 **插件 → 我的 → 共享白板 → 启用插件**。按提示重启，进入会话后点击输入框下方的 **白板**。
+
+仓库已包含构建好的 `client.js`，日常使用无需运行 npm 命令或配置百炼密钥。同一个 DSH 配置下的所有会话都能使用已安装的插件。
+
+**没有 Git？** [下载源码 ZIP](https://github.com/charlescui/dsh-whiteboard/archive/refs/heads/main.zip)，解压到固定目录。第 2 步改填同时包含 `package.json` 和 `client.js` 的文件夹完整路径。目录安装会建立链接，请保留原目录。
+
+**换电脑时**，也可以把[自己打包](#从源码生成安装包)的 `local-dsh-whiteboard-*.tgz` 复制到新电脑，直接填入文件的完整路径，无需解压。在 Mac 访达中选中文件，按 `⌥⌘C` 即可复制路径。安装包不含示例图片，可在 [GitHub 图文版](https://github.com/charlescui/dsh-whiteboard#readme) 查看。
 
 ### 新会话第一次使用
 
@@ -42,6 +53,28 @@
 需要图片时点 **保存 PNG**，图片只包含导出范围，不加纸张边距。选 **全部内容** 会自动按白板上所有对象的边界取图，包括视野外的对象。也可以先用选择工具选中一个或多个对象，再点 **导出**，此时默认只导出 **已选对象**。
 
 文件按打开导出窗口时的白板内容在本机生成，使用白底，保留笔迹与颜色，隐藏网格、工具栏和选框。导出不会改动原图或发送聊天消息。若 Agent 后续又画了新内容，关闭导出窗口再打开即可更新预览。
+
+## 白板示例
+
+下面三张图都是白板导出的 PNG。点击图片查看原图，或把示例问题复制到白板输入框，试着让 Agent 一步步讲解。
+
+### 葡萄糖的反应、ATP 与肝糖原
+
+> 同一分子葡萄糖，在试管里和人体内会发生什么？请在白板上分三栏画出葡萄糖的结构与典型反应、细胞呼吸与肝糖原合成、ATP 的合成与利用。用相同的颜色标出同一类官能团。
+
+[![葡萄糖跨学科板书，左栏标出官能团与典型反应，中栏追踪葡萄糖的分解和储存，右栏解释 ATP 循环。](docs/glucose-atp-glycogen.png)](docs/glucose-atp-glycogen.png)
+
+### 弹簧上的两个物体何时分离？
+
+> 竖直轻弹簧下端固定，上端连接物块 A。把物块 B 叠放在 A 上，两者不粘连，质量各为 1 kg。弹簧原长 0.50 m，劲度系数 400 N/m，取 g = 10 m/s²。从平衡位置再下压 0.15 m 后由静止释放。先画出两个物体的受力图，让我判断分离条件，再用能量守恒求分离时的速度。
+
+[![弹簧叠放体的三个运动状态、两个物块的受力图，以及分离条件和速度的推导。](docs/spring-separation.png)](docs/spring-separation.png)
+
+### 一滴千岛湖水的城市之旅
+
+> 跟着一滴千岛湖水，从取水口走到家里的水龙头，再追踪用过的水去了哪里。画出自来水厂的处理流程，用不同颜色区分供水主线、厂内回用和污水处理后的去向。
+
+[![千岛湖供水流程，从取水、输水、净水和城市管网，到用户用水、污水处理与再生利用。](docs/qiandao-lake-water.png)](docs/qiandao-lake-water.png)
 
 ## 能力概览
 
@@ -304,7 +337,7 @@ wss://{WorkspaceId}.{region}.maas.aliyuncs.com/api-ws/v1/realtime?model={model}
 
 ## 命令行安装与开发
 
-如已注册 `dsh` 命令，桌面版先启动一次让它初始化配置，再完全退出应用。以下示例使用私有仓库地址，也可将地址替换为安装包或源码目录的绝对路径。选择你在用的那一行即可。
+如已注册 `dsh` 命令，请按使用的配置选择下面一行。桌面版需先启动一次以初始化配置，再完全退出应用。也可以将 Git 地址替换为安装包或源码目录的绝对路径。
 
 ```bash
 dsh plugin --profile desktop add git+https://github.com/charlescui/dsh-whiteboard.git
@@ -315,9 +348,11 @@ dsh plugin --profile web add git+https://github.com/charlescui/dsh-whiteboard.gi
 
 ### 从源码生成安装包
 
-在克隆的仓库根目录执行以下命令。构建工具只在开发机使用，目标电脑直接安装生成的 `.tgz`。React、界面组件与 WebSocket 服务由宿主环境提供。
+在安装了 Git、Node.js 和 npm 的开发机上执行以下命令。已有源码时，直接在仓库根目录从 `npm ci` 开始。目标电脑可以直接安装生成的 `.tgz`。React、界面组件与 WebSocket 服务由宿主环境提供。
 
 ```bash
+git clone https://github.com/charlescui/dsh-whiteboard.git
+cd dsh-whiteboard
 npm ci
 npm run pack:plugin   # 重新构建 client.js、运行测试，再用 npm pack 生成安装包
 ```
@@ -355,6 +390,7 @@ dsh-whiteboard/
 │  ├─ MiniPreview.jsx        悬停或键盘聚焦时的缩略图
 │  └─ styles.css             基于 --dsw-alias-* 的样式
 ├─ scripts/build-client.mjs  esbuild 打包为 DSH ModuleLoader 工厂
+├─ docs/                     白板截图和导出的板书原图
 ├─ test/                     数据层、工具、直播流、会话发送、语音测试
 ├─ client.js                 构建产物（已提交，供 Plugin Manager 加载）
 ├─ cordis.patch.yml          bundle patch
@@ -375,3 +411,7 @@ dsh-whiteboard/
 - 默认语音策略是“DSH 内置 DeepSeek 转写 + DSH TTS 朗读”，不是全双工常驻监听；可选的百炼模式是“Qwen Omni 实时转写 + DSH TTS 朗读”。两种模式都不让 Omni 直接成为第二个 Agent。
 - 修改智能程度仍取决于模型判断：插件提供完整的 by=agent/user 快照、原子 `replace`、`layout` 空白区与明确的纠错提示，但不会自动判断数学/语义错误；如果你指出错误，Agent 应据此定位旧 id 并替换或删除重画。
 - 浏览器端首次使用麦克风时，DSH 与操作系统仍会要求麦克风授权；插件不会绕过该授权。
+
+## 许可证
+
+DSH Whiteboard 采用 [MIT 许可证](LICENSE)。欢迎通过 [Issues](https://github.com/charlescui/dsh-whiteboard/issues) 反馈问题或提交改进建议。附上截图或日志前，请遮盖密钥和私人会话内容。
