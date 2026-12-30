@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-whiteboard",
-  "version": "1.2.0",
+  "version": "1.3.2",
   "private": true,
   "description": "A shared whiteboard for each DeepSeek Harness conversation, with Agent tools and optional voice input.",
   "repository": {

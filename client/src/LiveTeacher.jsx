@@ -87,7 +87,7 @@ function EffortSelect({ t, client, running }) {
 }
 
 export function LiveTeacher({
-  t, client, live, preview, running, expanded, onToggle, onInterrupt, interrupting, error, onAdvance, advancing,
+  t, client, live, preview, running, expanded, onToggle, onInterrupt, interrupting, error, onAdvance, advancing, progress,
 }) {
   const scrollRef = useRef(null);
   const steps = Array.isArray(live?.steps) ? live.steps : [];
@@ -108,7 +108,7 @@ export function LiveTeacher({
     || say || compactLine(reply)
     || (phase === 'thinking' && compactLine(live?.lastUserMessage, 85))
     || t(HINT_KEYS[phase] || HINT_KEYS.idle);
-  const statusText = live?.draftSay ? t('live.status.explaining') : live?.question ? t('live.yourTurn') : preview ? t('live.preview') : t(STATUS_KEYS[phase]);
+  const statusText = progress ? t('activity.' + progress) : live?.draftSay ? t('live.status.explaining') : live?.question ? t('live.yourTurn') : preview ? t('live.preview') : t(STATUS_KEYS[phase]);
   const stepStatusLabel = (status, paused) => {
     if (paused && status === 'active') return t('live.stepPaused');
     if (status === 'done') return t('live.stepDone');

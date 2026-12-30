@@ -5,7 +5,7 @@ import {
   BLANK_AREA_GAP, BLANK_AREA_HEIGHT, BLANK_AREA_WIDTH, DEFAULT_SIZES, PALETTE,
   WORLD_MAX, WORLD_MIN, newId,
 } from './constants.js';
-import { contentBounds, fallbackBounds } from './space.js';
+import { contentBounds, fallbackBounds, resizeView } from './space.js';
 import {
   clamp, draftConnector, draftDraw, drawElement, drawSelection, elementPatch, elementsIntersecting,
   estimateTextHeight, hitElement, hitHandle, moveBox, readTheme, resizeBox,
@@ -433,9 +433,17 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
-    const observer = new ResizeObserver(() => {
-      if (userMovedRef.current) draw();
-      else if (!followLesson()) fitAll();
+    let previous = stage.getBoundingClientRect();
+    const observer = new ResizeObserver(([entry]) => {
+      const next = entry.contentRect;
+      if (next.width < 2 || next.height < 2) return;
+      if (userMovedRef.current || editingRef.current || interactionRef.current) {
+        if (!interactionRef.current) viewRef.current = resizeView(viewRef.current, previous, next);
+        draw();
+        setViewVersion(value => value + 1);
+        reportView();
+      } else if (!followLesson()) fitAll();
+      previous = next;
     });
     observer.observe(stage);
     const frame = requestAnimationFrame(() => {
@@ -445,7 +453,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [draw, fitAll, followLesson]);
+  }, [draw, fitAll, followLesson, reportView]);
 
   useEffect(() => {
     const observer = new MutationObserver(() => draw());
@@ -849,7 +857,7 @@ export const WhiteboardCanvas = forwardRef(function WhiteboardCanvas({
     if (editingRef.current) return;
     const point = pointFromEvent(event);
     const hit = hitElement(boardRef.current?.elements ?? [], point.x, point.y, 10 / viewRef.current.scale);
-    if (!hit || hit.type === 'line' || hit.type === 'arrow' || hit.type === 'draw') return;
+    if (!hit || ['line','arrow','draw','figure'].includes(hit.type)) return;
     callbacksRef.current.setSelection([hit.id]);
     callbacksRef.current.setEditingId?.(hit.id);
   };

@@ -28,7 +28,7 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react11 = require("react");
+var import_react12 = require("react");
 
 // client/src/locales.js
 var NS = "dsh-whiteboard";
@@ -73,6 +73,10 @@ var zh = {
   "export.requested": "\u5DF2\u8BF7\u6C42\u4E0B\u8F7D\uFF0C\u8BF7\u67E5\u770B\u4E0B\u8F7D\u5217\u8868\u3002",
   "export.failed": "\u5BFC\u51FA\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002",
   "board.close": "\u5173\u95ED\u767D\u677F",
+  "board.fullscreen": "\u5168\u5C4F",
+  "board.exitFullscreen": "\u9000\u51FA\u5168\u5C4F",
+  "board.fullscreenHint": "\u5F53\u524D\u73AF\u5883\u672A\u5141\u8BB8\u7CFB\u7EDF\u5168\u5C4F\uFF0C\u767D\u677F\u5DF2\u94FA\u6EE1\u7A97\u53E3\u3002",
+  "board.exitFullscreenHint": "\u8BF7\u6309 Esc \u9000\u51FA\u5168\u5C4F\u3002",
   "board.title.aria": "\u767D\u677F\u6807\u9898\uFF0C\u70B9\u51FB\u91CD\u547D\u540D",
   "board.title.placeholder": "\u767D\u677F\u6807\u9898",
   "board.agentUpdated": "Agent \u5DF2\u66F4\u65B0",
@@ -145,6 +149,18 @@ var zh = {
   "live.alwaysImage": "\u6BCF\u6B21\u9644\u56FE",
   "live.noImage": "\u4E0D\u9644\u56FE",
   "live.inkTime": "\u9996\u7B14",
+  "activity.sending": "\u6B63\u5728\u53D1\u9001",
+  "activity.waiting": "\u5DF2\u53D1\u9001\uFF0C\u7B49\u5F85\u56DE\u5E94",
+  "activity.steered": "\u5DF2\u63D2\u8BDD\uFF0C\u7B49\u5F85\u56DE\u5E94",
+  "activity.thinking": "\u6B63\u5728\u601D\u8003",
+  "activity.preparing": "\u6B63\u5728\u51C6\u5907\u7ED8\u56FE",
+  "activity.drawing": "\u6B63\u5728\u7ED8\u56FE",
+  "activity.replying": "\u6B63\u5728\u56DE\u590D",
+  "activity.finishing": "\u6B63\u5728\u6536\u5C3E",
+  "activity.pausing": "\u6B63\u5728\u6682\u505C",
+  "activity.reconnecting": "\u6B63\u5728\u91CD\u8FDE",
+  "activity.slowSend": "\u4ECD\u5728\u7B49\u5F85\u53D1\u9001\u786E\u8BA4",
+  "activity.slowWait": "\u5C1A\u672A\u6536\u5230\u8FDB\u5EA6\uFF0C\u53EF\u67E5\u770B\u5BF9\u8BDD",
   "live.aria": "\u8001\u5E08\u8FC7\u7A0B\u76F4\u64AD",
   "live.status.idle": "\u53EF\u4EE5\u63D0\u95EE\u4E86",
   "live.status.thinking": "\u6B63\u5728\u8BFB\u9898",
@@ -328,6 +344,10 @@ var en = {
   "export.requested": "Download requested. Check your downloads.",
   "export.failed": "Export failed. Please try again.",
   "board.close": "Close whiteboard",
+  "board.fullscreen": "Full screen",
+  "board.exitFullscreen": "Exit full screen",
+  "board.fullscreenHint": "Full screen is unavailable. The board fills the window.",
+  "board.exitFullscreenHint": "Press Esc to exit full screen.",
   "board.title.aria": "Whiteboard title \u2014 click to rename",
   "board.title.placeholder": "Whiteboard title",
   "board.agentUpdated": "Agent updated",
@@ -400,6 +420,18 @@ var en = {
   "live.alwaysImage": "Always attach",
   "live.noImage": "No image",
   "live.inkTime": "First ink",
+  "activity.sending": "Sending",
+  "activity.waiting": "Sent, waiting for reply",
+  "activity.steered": "Interjection sent",
+  "activity.thinking": "Thinking",
+  "activity.preparing": "Preparing to draw",
+  "activity.drawing": "Drawing",
+  "activity.replying": "Replying",
+  "activity.finishing": "Finishing up",
+  "activity.pausing": "Pausing",
+  "activity.reconnecting": "Reconnecting",
+  "activity.slowSend": "Awaiting confirmation",
+  "activity.slowWait": "Check chat for updates",
   "live.aria": "Live classroom process",
   "live.status.idle": "Teacher is free",
   "live.status.thinking": "Teacher is thinking",
@@ -611,20 +643,20 @@ function strokeColor(theme, color) {
   if (color === "ink") return theme.ink;
   return PALETTE[color]?.hex ?? PALETTE.blue.hex;
 }
-function roundedRect(ctx, x, y, w, h12, r) {
-  const radius = Math.min(Math.max(0, r), w / 2, h12 / 2);
+function roundedRect(ctx, x, y, w, h13, r) {
+  const radius = Math.min(Math.max(0, r), w / 2, h13 / 2);
   ctx.beginPath();
   if (typeof ctx.roundRect === "function") {
-    ctx.roundRect(x, y, w, h12, radius);
+    ctx.roundRect(x, y, w, h13, radius);
     return;
   }
   ctx.moveTo(x + radius, y);
   ctx.lineTo(x + w - radius, y);
   ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h12 - radius);
-  ctx.quadraticCurveTo(x + w, y + h12, x + w - radius, y + h12);
-  ctx.lineTo(x + radius, y + h12);
-  ctx.quadraticCurveTo(x, y + h12, x, y + h12 - radius);
+  ctx.lineTo(x + w, y + h13 - radius);
+  ctx.quadraticCurveTo(x + w, y + h13, x + w - radius, y + h13);
+  ctx.lineTo(x + radius, y + h13);
+  ctx.quadraticCurveTo(x, y + h13, x, y + h13 - radius);
   ctx.lineTo(x, y + radius);
   ctx.quadraticCurveTo(x, y, x + radius, y);
   ctx.closePath();
@@ -669,7 +701,7 @@ function layoutTextBlock(ctx, content, innerW, fontSize, align) {
   return { lines: wrapText(ctx, content, innerW), lineHeight: fontSize * 1.34 };
 }
 function printedTextBounds(ctx, element) {
-  const { x, y, w, h: h12, text, align } = element;
+  const { x, y, w, h: h13, text, align } = element;
   const { lines, lineHeight } = layoutTextBlock(ctx, text, Math.max(1, w - 8), element.fontSize || 24, align);
   const origin = x + (align === "center" ? w / 2 : 4);
   let left = x + w;
@@ -680,13 +712,13 @@ function printedTextBounds(ctx, element) {
     right = Math.max(right, origin + metrics.actualBoundingBoxRight);
   }
   if (!(right > left)) return element;
-  return { x: left, y, w: right - left, h: Math.min(h12, lines.length * lineHeight + 8) };
+  return { x: left, y, w: right - left, h: Math.min(h13, lines.length * lineHeight + 8) };
 }
-function drawTextBlock(ctx, text, x, y, w, h12, fontSize, color, align, theme, { padding = 10, valign = "center", placeholder = "", placeholderOpacity = 0.45, opacity = 1 } = {}) {
+function drawTextBlock(ctx, text, x, y, w, h13, fontSize, color, align, theme, { padding = 10, valign = "center", placeholder = "", placeholderOpacity = 0.45, opacity = 1 } = {}) {
   const innerX = x + padding;
   const innerY = y + padding;
   const innerW = Math.max(1, w - padding * 2);
-  const innerH = Math.max(1, h12 - padding * 2);
+  const innerH = Math.max(1, h13 - padding * 2);
   const content = text && text.length > 0 ? text : placeholder;
   if (!content) return;
   ctx.save();
@@ -724,10 +756,10 @@ function lessonLayout(ctx, element) {
   return layout;
 }
 function drawLesson(ctx, element, theme, color, reveal) {
-  const { x, y, w, h: h12, fontSize } = element;
+  const { x, y, w, h: h13, fontSize } = element;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, y, w, h12);
+  ctx.rect(x, y, w, h13);
   ctx.clip();
   const { main, why, mainFont, noteFont, noteSize } = lessonLayout(ctx, element);
   const number = String(element.lesson.number).padStart(2, "0");
@@ -736,7 +768,7 @@ function drawLesson(ctx, element, theme, color, reveal) {
   ctx.fillStyle = theme.brand;
   ctx.fillText(number, x + 4, y + 13, 34);
   ctx.fillStyle = theme.border;
-  ctx.fillRect(x + 15, y + 42, 2, Math.max(0, h12 - 53));
+  ctx.fillRect(x + 15, y + 42, 2, Math.max(0, h13 - 53));
   let top = y + 6;
   const paint = (lines, font, size, ink, fraction) => {
     ctx.font = font;
@@ -779,7 +811,7 @@ function drawStroke(ctx, pts) {
   ctx.stroke();
 }
 function partialStrokePoints(points2, progress) {
-  if (progress >= 1 || points2.length < 3) return points2;
+  if (progress >= 1 || points2.length < 2) return points2;
   const lengths = [];
   let total = 0;
   for (let index = 1; index < points2.length; index += 1) {
@@ -819,6 +851,27 @@ function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity
     opacity
   };
   switch (element.type) {
+    case "figure": {
+      if (!element.scene) break;
+      const { width, height, parts } = element.scene;
+      const k = Math.min(element.w / width, element.h / height);
+      ctx.save();
+      ctx.translate(element.x, element.y);
+      ctx.scale(k, k);
+      for (const [i, part] of parts.entries()) {
+        const progress = clamp(opacity * 1.35 - i / parts.length * 0.35, 0, 1);
+        if (part.halo && progress > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.94 * progress;
+          ctx.fillStyle = theme.paper;
+          ctx.fillRect(part.x + 3, part.y + 5, part.w - 6, part.h - 10);
+          ctx.restore();
+        }
+        drawElement(ctx, part, theme, { reveal: progress, printing: true });
+      }
+      ctx.restore();
+      break;
+    }
     case "text": {
       if (element.lesson && !skipText) {
         drawLesson(ctx, element, theme, textColor, opacity);
@@ -873,10 +926,14 @@ function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity
       ctx.beginPath();
       ctx.ellipse(element.x + element.w / 2, element.y + element.h / 2, element.w / 2, element.h / 2, 0, 0, Math.PI * 2);
       ctx.save();
-      ctx.globalAlpha = 0.1 * opacity;
+      ctx.globalAlpha = (element.dot ? 1 : 0.1) * opacity;
       ctx.fillStyle = color;
-      ctx.fill();
+      if (!element.outline) ctx.fill();
       ctx.restore();
+      if (element.dot) {
+        ctx.restore();
+        break;
+      }
       ctx.save();
       ctx.strokeStyle = color;
       ctx.lineWidth = 3.2;
@@ -916,21 +973,24 @@ function drawElement(ctx, element, theme, { placeholder = "", placeholderOpacity
     }
     case "line":
     case "arrow": {
-      const pts = absolutePoints(element);
+      const pts = partialStrokePoints(absolutePoints(element), opacity);
       if (pts.length < 2) break;
-      const [start, end] = pts;
-      const tipX = start[0] + (end[0] - start[0]) * opacity;
-      const tipY = start[1] + (end[1] - start[1]) * opacity;
+      const end = pts.at(-1);
+      let last = pts.length - 2;
+      while (last >= 0 && pts[last][0] === end[0] && pts[last][1] === end[1]) last--;
+      if (last < 0) break;
+      const start = pts[last];
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.lineWidth = 3.6;
+      ctx.lineWidth = element.weight ?? 3.6;
+      if (element.weight === 1) ctx.globalAlpha = 0.32;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.setLineDash(element.style === "dashed" ? [12, 9] : []);
       ctx.beginPath();
-      ctx.moveTo(start[0], start[1]);
-      ctx.lineTo(tipX, tipY);
+      ctx.moveTo(...pts[0]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(...pts[i]);
       ctx.stroke();
       if (element.type === "arrow" && opacity > 0.88) {
         ctx.globalAlpha = clamp((opacity - 0.88) / 0.12, 0, 1);
@@ -1063,6 +1123,18 @@ function resizeBox(original, handle, point2) {
   if (handle.includes("e")) right = clamp(point2.x, left + minW, WORLD_MAX);
   if (handle.includes("n")) top = clamp(point2.y, WORLD_MIN, bottom - minH);
   if (handle.includes("s")) bottom = clamp(point2.y, top + minH, WORLD_MAX);
+  if (original.type === "figure") {
+    const k = clamp(
+      Math.min(
+        /[ew]/.test(handle) ? (right - left) / original.w : Infinity,
+        /[ns]/.test(handle) ? (bottom - top) / original.h : Infinity
+      ),
+      Math.max(minW / original.w, minH / original.h),
+      Math.min(BOARD_WIDTH / original.w, BOARD_HEIGHT / original.h)
+    );
+    const w = original.w * k, h13 = original.h * k;
+    return { x: handle.includes("w") ? right - w : left, y: handle.includes("n") ? bottom - h13 : top, w, h: h13 };
+  }
   return { x: left, y: top, w: right - left, h: bottom - top };
 }
 function moveBox(original, dx, dy) {
@@ -1079,20 +1151,20 @@ function draftConnector(type, from, to) {
   const x = rawW < 2 ? minX - 1 : minX;
   const y = rawH < 2 ? minY - 1 : minY;
   const w = Math.max(2, rawW);
-  const h12 = Math.max(2, rawH);
+  const h13 = Math.max(2, rawH);
   return {
     id: "draft",
     type,
     x,
     y,
     w,
-    h: h12,
+    h: h13,
     text: "",
     color: "ink",
     fontSize: 22,
     align: "center",
     style: "solid",
-    points: [(from.x - x) / w, (from.y - y) / h12, (to.x - x) / w, (to.y - y) / h12]
+    points: [(from.x - x) / w, (from.y - y) / h13, (to.x - x) / w, (to.y - y) / h13]
   };
 }
 function draftDraw(flatPoints, color) {
@@ -1110,13 +1182,20 @@ function draftDraw(flatPoints, color) {
   const x = rawW < 2 ? minX - 1 : minX;
   const y = rawH < 2 ? minY - 1 : minY;
   const w = Math.max(2, rawW);
-  const h12 = Math.max(2, rawH);
+  const h13 = Math.max(2, rawH);
   const points2 = [];
-  for (const [px, py] of abs) points2.push((px - x) / w, (py - y) / h12);
-  return { id: "draft", type: "draw", x, y, w, h: h12, text: "", color, fontSize: 22, align: "left", style: "solid", points: points2 };
+  for (const [px, py] of abs) points2.push((px - x) / w, (py - y) / h13);
+  return { id: "draft", type: "draw", x, y, w, h: h13, text: "", color, fontSize: 22, align: "left", style: "solid", points: points2 };
 }
 
 // client/src/space.js
+function resizeView(view, before, after) {
+  return {
+    ...view,
+    tx: view.tx + (after.width - before.width) / 2,
+    ty: view.ty + (after.height - before.height) / 2
+  };
+}
 function contentBounds(elements) {
   const list = Array.isArray(elements) ? elements : [];
   if (list.length === 0) return null;
@@ -1149,9 +1228,9 @@ function boardImagePlan(board, view, mode, sent) {
   const x = Math.max(left, bounds.x - 36);
   const y = Math.max(top, bounds.y - 36);
   const w = Math.min(left + view.width, bounds.x + bounds.w + 36) - x;
-  const h12 = Math.min(top + view.height, bounds.y + bounds.h + 36) - y;
-  const scale = Math.min(3, 1536 / Math.max(w, h12));
-  return { elements, signature, x, y, scale, width: Math.min(1536, Math.ceil(w * scale)), height: Math.min(1536, Math.ceil(h12 * scale)) };
+  const h13 = Math.min(top + view.height, bounds.y + bounds.h + 36) - y;
+  const scale = Math.min(3, 1536 / Math.max(w, h13));
+  return { elements, signature, x, y, scale, width: Math.min(1536, Math.ceil(w * scale)), height: Math.min(1536, Math.ceil(h13 * scale)) };
 }
 function renderBoardImage(plan, revision) {
   const { width, height, x, y, scale } = plan;
@@ -1167,6 +1246,45 @@ function renderBoardImage(plan, revision) {
   const previewUrl = canvas.toDataURL("image/png");
   if (!previewUrl.startsWith("data:image/png;base64,")) throw new Error("\u767D\u677F\u9644\u56FE\u751F\u6210\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u6216\u5207\u6362\u4E3A\u4E0D\u9644\u56FE\u3002");
   return { previewUrl, name: "whiteboard-r" + revision + ".png", width, height };
+}
+
+// client/src/activity.js
+function activityAfterLive(activity, previous, live) {
+  if (!activity) return null;
+  const newTurn = activity.runId != null && live.runId != null && live.runId !== activity.runId;
+  const stopped = live.paused || live.question || live.phase === "error";
+  if (activity.stage === "active") {
+    if (!live.running || stopped || newTurn) return null;
+    return activity;
+  }
+  const echoed = live.lastUserMessage === activity.text;
+  if (live.running && !stopped) {
+    if (activity.mode === "steer" && !newTurn && !echoed && previous?.running) return activity;
+    return { ...activity, runId: live.runId, stage: "active" };
+  }
+  if (newTurn && (stopped || live.phase === "done")) return null;
+  return activity;
+}
+function activityPhase(activity, live, running, liveError, interrupting, delayed = false) {
+  if (!activity) return null;
+  if (interrupting) return "pausing";
+  if (activity.stage === "sending") return delayed ? "slowSend" : "sending";
+  if (liveError) return "reconnecting";
+  if (activity.stage === "waiting") {
+    if (running && activity.mode !== "steer") return "thinking";
+    if (delayed) return "slowWait";
+    return activity.mode === "steer" ? "steered" : "waiting";
+  }
+  if (live?.preview) return "drawing";
+  if (live?.tool?.action === "preparing") return "preparing";
+  if (live?.draftSay || live?.phase === "explaining") return "replying";
+  if (live?.phase === "drawing") return "drawing";
+  if (live?.phase === "done") return "finishing";
+  return "thinking";
+}
+function elapsedLabel(ms) {
+  const seconds = Math.max(0, Math.floor(ms / 1e3));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
 // client/src/runtime.js
@@ -1197,6 +1315,7 @@ var WhiteboardClient = class {
       imageMode: "auto",
       live: null,
       liveError: null,
+      activity: null,
       loading: true,
       error: null,
       syncing: false,
@@ -1213,6 +1332,7 @@ var WhiteboardClient = class {
     this.loopToken = null;
     this.pendingMutations = 0;
     this.pendingWrites = /* @__PURE__ */ new Set();
+    this.nextActivityId = 0;
     this.getSnapshot = this.getSnapshot.bind(this);
     this.subscribe = this.subscribe.bind(this);
   }
@@ -1355,7 +1475,10 @@ var WhiteboardClient = class {
           this.boardPrompt = null;
           if (this.state.fastTurn) this._set({ fastTurn: false });
         }
-        if (advanced || this.state.liveError) this._set({ live, liveError: null });
+        if (advanced || this.state.liveError) {
+          const activity = activityAfterLive(this.state.activity, this.state.live, live);
+          this._set({ live, liveError: null, activity });
+        }
         since = live.revision;
         if (!advanced && Date.now() - requestedAt < 150) await delay(160, signal);
       } catch (error) {
@@ -1369,6 +1492,19 @@ var WhiteboardClient = class {
   canPreempt() {
     const { live } = this.state;
     return Boolean(live?.running && live.streaming && this.boardPrompt && this.boardPrompt === live.lastUserMessage);
+  }
+  // The Session can finish before a disconnected live feed catches up.
+  // A steer may first end the previous turn, so wait for its own live echo.
+  observeSession(running) {
+    const { activity, live, liveError } = this.state;
+    if (running === true) {
+      this.sessionActivityId = activity?.mode === "queue" ? activity.id : null;
+    } else if (running === false && this.sessionActivityId != null) {
+      if (activity?.id === this.sessionActivityId && (!live?.running || liveError)) {
+        this._set({ activity: null });
+      }
+      this.sessionActivityId = null;
+    }
   }
   setQuickStart(model) {
     this._set({ quickStart: model });
@@ -1390,12 +1526,33 @@ var WhiteboardClient = class {
       previous: new Map(this.state.board?.elements.map((e) => [e.id, e.updatedAt]))
     };
     this.timing = timing;
-    this._set({ firstInkMs: null });
+    const activity = {
+      id: ++this.nextActivityId,
+      start: timing.start,
+      text: text.trim().replace(/\r\n/g, "\n").slice(0, 280),
+      mode,
+      stage: "sending",
+      runId: this.state.live?.runId
+    };
+    this._set({ firstInkMs: null, activity });
+    const failed = () => {
+      if (this.timing === timing) this.timing = null;
+      if (this.state.activity?.id === activity.id) this._set({ activity: null });
+    };
     let armed = false;
     try {
       if (this.pendingWrites.size) await Promise.all(this.pendingWrites);
       const { board, imageMode } = this.state;
       const plan = boardImagePlan(board, this.boardView, imageMode, this.sentInk);
+      if (plan && typeof requestAnimationFrame === "function") {
+        await new Promise((resolve) => {
+          const fallback = setTimeout(resolve, 80);
+          requestAnimationFrame(() => {
+            clearTimeout(fallback);
+            setTimeout(resolve, 0);
+          });
+        });
+      }
       const image = plan ? renderBoardImage(plan, board.revision) : null;
       const preempt = mode === "steer" && this.canPreempt();
       const quick = this.state.quickStart;
@@ -1408,12 +1565,15 @@ var WhiteboardClient = class {
         armed = false;
         this._set({ quickStart: null, fastTurn: true });
       }
-      if (result?.ok) this.boardPrompt = text.trim().slice(0, 280);
+      if (result?.ok && this.state.activity?.id === activity.id) {
+        this.boardPrompt = activity.text;
+        if (this.state.activity === activity) this._set({ activity: { ...activity, stage: "waiting" } });
+      }
       if (result?.ok && imageMode !== "off") this.sentInk = plan?.signature ?? this.sentInk;
-      if (!result?.ok && this.timing === timing) this.timing = null;
+      if (!result?.ok) failed();
       return result;
     } catch (error) {
-      if (this.timing === timing) this.timing = null;
+      failed();
       throw error;
     } finally {
       if (armed) await this._call("effort.disarm", { sessionId: this.sessionId }).catch(() => {
@@ -1437,7 +1597,7 @@ var WhiteboardClient = class {
       const live = await this._call("interrupt", { sessionId: this.sessionId });
       if (live && Number.isInteger(live.revision)) {
         const current = this.state.live;
-        if (!current || live.revision >= current.revision) this._set({ live });
+        if (!current || live.revision >= current.revision) this._set({ live, activity: null });
       }
       return live;
     } finally {
@@ -1462,7 +1622,7 @@ var WhiteboardClient = class {
 };
 
 // client/src/WhiteboardCard.jsx
-var import_react10 = require("react");
+var import_react11 = require("react");
 var import_client = require("@deepseek-ai/dsh-client-ui-primitives/client");
 
 // client/src/icons.jsx
@@ -1482,6 +1642,8 @@ var P = {
   undo: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M8 5 3.5 9.5 8 14" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M3.5 9.5H14a6 6 0 0 1 0 12h-2" })),
   redo: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m16 5 4.5 4.5L16 14" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M20.5 9.5H10a6 6 0 0 0 0 12h2" })),
   close: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "m6 6 12 12M18 6 6 18" }),
+  expand: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" }),
+  shrink: /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" }),
   settings: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2L5 5.9 3 9.3l2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z" })),
   mic: /* @__PURE__ */ (0, import_react.createElement)(import_react.Fragment, null, /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "9", y: "3", width: "6", height: "12", rx: "3" }), /* @__PURE__ */ (0, import_react.createElement)("path", { d: "M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" })),
   stop: /* @__PURE__ */ (0, import_react.createElement)("rect", { x: "6.5", y: "6.5", width: "11", height: "11", rx: "2.5" }),
@@ -1563,6 +1725,20 @@ function PreviewText({ element, color, fill, size = 30, anchor = "start", x, y }
     line
   ));
 }
+function previewParts(element) {
+  if (!element.scene) return [element];
+  const { width, height, parts } = element.scene;
+  const k = Math.min(element.w / width, element.h / height);
+  return parts.filter((part) => part.weight !== 1).map((part, i) => ({
+    ...part,
+    id: element.id + ":" + i,
+    x: element.x + part.x * k,
+    y: element.y + part.y * k,
+    w: part.w * k,
+    h: part.h * k,
+    fontSize: part.fontSize * k
+  }));
+}
 function MiniPreview({ board }) {
   const elements = Array.isArray(board?.elements) ? board.elements.slice(-80) : [];
   const bounds = contentBounds(elements) ?? fallbackBounds();
@@ -1571,7 +1747,7 @@ function MiniPreview({ board }) {
   const viewY = Math.floor(bounds.y - pad);
   const viewW = Math.ceil(bounds.w + pad * 2);
   const viewH = Math.ceil(bounds.h + pad * 2);
-  return /* @__PURE__ */ (0, import_react2.createElement)("svg", { className: "dsh-wb-preview", viewBox: `${viewX} ${viewY} ${viewW} ${viewH}`, preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react2.createElement)("defs", null, /* @__PURE__ */ (0, import_react2.createElement)("pattern", { id: "dsh-wb-mini-grid", width: "64", height: "64", patternUnits: "userSpaceOnUse" }, /* @__PURE__ */ (0, import_react2.createElement)("circle", { cx: "4", cy: "4", r: "2.2", fill: "var(--dsw-alias-border-l2, #cbd5e1)", opacity: ".42" }))), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "var(--dsw-alias-bg-layer-2, #f8fafc)" }), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "url(#dsh-wb-mini-grid)" }), elements.map((element) => {
+  return /* @__PURE__ */ (0, import_react2.createElement)("svg", { className: "dsh-wb-preview", viewBox: `${viewX} ${viewY} ${viewW} ${viewH}`, preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react2.createElement)("defs", null, /* @__PURE__ */ (0, import_react2.createElement)("pattern", { id: "dsh-wb-mini-grid", width: "64", height: "64", patternUnits: "userSpaceOnUse" }, /* @__PURE__ */ (0, import_react2.createElement)("circle", { cx: "4", cy: "4", r: "2.2", fill: "var(--dsw-alias-border-l2, #cbd5e1)", opacity: ".42" }))), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "var(--dsw-alias-bg-layer-2, #f8fafc)" }), /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: viewX, y: viewY, width: viewW, height: viewH, rx: "32", fill: "url(#dsh-wb-mini-grid)" }), elements.flatMap(previewParts).map((element) => {
     const stroke = strokeOf(element.color);
     const soft = PALETTE[element.color]?.soft ?? PALETTE.blue.soft;
     const sticky = PALETTE[element.color]?.sticky ?? PALETTE.amber.sticky;
@@ -1596,7 +1772,7 @@ function MiniPreview({ board }) {
       return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("rect", { x: element.x, y: element.y, width: element.w, height: element.h, rx: "20", fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
     }
     if (element.type === "ellipse") {
-      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("ellipse", { cx: element.x + element.w / 2, cy: element.y + element.h / 2, rx: element.w / 2, ry: element.h / 2, fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
+      return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("ellipse", { cx: element.x + element.w / 2, cy: element.y + element.h / 2, rx: element.w / 2, ry: element.h / 2, fill: element.outline ? "none" : soft, fillOpacity: ".62", stroke, strokeWidth: "8" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
     }
     if (element.type === "diamond") {
       return /* @__PURE__ */ (0, import_react2.createElement)("g", { key: element.id }, /* @__PURE__ */ (0, import_react2.createElement)("path", { d: `M${element.x + element.w / 2} ${element.y} L${element.x + element.w} ${element.y + element.h / 2} L${element.x + element.w / 2} ${element.y + element.h} L${element.x} ${element.y + element.h / 2} Z`, fill: soft, fillOpacity: ".62", stroke, strokeWidth: "8", strokeLinejoin: "round" }), /* @__PURE__ */ (0, import_react2.createElement)(PreviewText, { element, color: element.color, fill: textOf(element.color), size: element.fontSize || 22, anchor: "middle", x: element.x + element.w / 2, y: element.y + element.h / 2 + 8 }));
@@ -1612,7 +1788,7 @@ function MiniPreview({ board }) {
           strokeWidth: element.type === "draw" ? 10 : 12,
           strokeLinecap: "round",
           strokeLinejoin: "round",
-          strokeDasharray: element.type === "draw" ? void 0 : "24 18"
+          strokeDasharray: element.style === "dashed" ? "24 18" : void 0
         }
       );
     }
@@ -1621,7 +1797,7 @@ function MiniPreview({ board }) {
 }
 
 // client/src/WhiteboardOverlay.jsx
-var import_react9 = require("react");
+var import_react10 = require("react");
 var import_react_dom = require("react-dom");
 
 // client/src/BoardExport.jsx
@@ -1644,9 +1820,9 @@ function cropBounds(source, a, b) {
   const x = Math.min(edge(a.x), edge(b.x));
   const y = Math.min(edge(a.y), edge(b.y));
   const w = Math.max(edge(a.x), edge(b.x)) - x;
-  const h12 = Math.max(edge(a.y), edge(b.y)) - y;
-  if (!(w > 0 && h12 > 0)) return null;
-  return { x: source.x + x * source.w, y: source.y + y * source.h, w: w * source.w, h: h12 * source.h };
+  const h13 = Math.max(edge(a.y), edge(b.y)) - y;
+  if (!(w > 0 && h13 > 0)) return null;
+  return { x: source.x + x * source.w, y: source.y + y * source.h, w: w * source.w, h: h13 * source.h };
 }
 function exportPlan(box, direction = "auto") {
   const landscape = direction === "auto" ? box.w > box.h : direction === "landscape";
@@ -1654,15 +1830,15 @@ function exportPlan(box, direction = "auto") {
   const pageH = landscape ? 210 : 297;
   const mmPerUnit = Math.min((pageW - 2 * MARGIN_MM) / box.w, (pageH - 2 * MARGIN_MM) / box.h);
   const w = box.w * mmPerUnit;
-  const h12 = box.h * mmPerUnit;
+  const h13 = box.h * mmPerUnit;
   return {
     landscape,
     pageW,
     pageH,
     w,
-    h: h12,
+    h: h13,
     width: Math.max(1, Math.round(w * DPI / 25.4)),
-    height: Math.max(1, Math.round(h12 * DPI / 25.4))
+    height: Math.max(1, Math.round(h13 * DPI / 25.4))
   };
 }
 function paintExport(canvas, elements, box, { width, height }) {
@@ -1711,9 +1887,9 @@ async function compressedPixels(canvas) {
 }
 async function a4Pdf(canvas, plan) {
   const image = await compressedPixels(canvas);
-  const { pageW, pageH, w, h: h12 } = plan;
+  const { pageW, pageH, w, h: h13 } = plan;
   const stream = `q
-${points(w)} 0 0 ${points(h12)} ${points((pageW - w) / 2)} ${points((pageH - h12) / 2)} cm
+${points(w)} 0 0 ${points(h13)} ${points((pageW - w) / 2)} ${points((pageH - h13) / 2)} cm
 /Board Do
 Q
 `;
@@ -1929,8 +2105,31 @@ function BoardExport({ board, selection, view, fileActions, t, onClose }) {
   );
 }
 
-// client/src/WhiteboardCanvas.jsx
+// client/src/BoardActivity.jsx
 var import_react4 = require("react");
+function useActivityPhase(client, live, running, interrupting) {
+  const { activity, liveError } = client.state;
+  const [delayedId, setDelayedId] = (0, import_react4.useState)(null);
+  (0, import_react4.useEffect)(() => {
+    if (!activity || activity.stage === "active") return;
+    const ms = Math.max(0, activity.start + 3e4 - performance.now());
+    const timer = setTimeout(() => setDelayedId(activity.id), ms);
+    return () => clearTimeout(timer);
+  }, [activity]);
+  return activityPhase(activity, live, running, liveError, interrupting, activity?.id === delayedId);
+}
+function BoardActivity({ activity, phase, t }) {
+  const [now, setNow] = (0, import_react4.useState)(() => performance.now());
+  (0, import_react4.useEffect)(() => {
+    const timer = setInterval(() => setNow(performance.now()), 1e3);
+    return () => clearInterval(timer);
+  }, []);
+  const elapsed = now - activity.start;
+  return /* @__PURE__ */ (0, import_react4.createElement)("div", { className: "dsh-wb-activity", "data-phase": phase }, /* @__PURE__ */ (0, import_react4.createElement)("span", { className: "dsh-wb-activity-dots", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react4.createElement)("i", null), /* @__PURE__ */ (0, import_react4.createElement)("i", null), /* @__PURE__ */ (0, import_react4.createElement)("i", null)), /* @__PURE__ */ (0, import_react4.createElement)("strong", null, t("activity." + phase)), /* @__PURE__ */ (0, import_react4.createElement)("span", { className: "dsh-wb-activity-time", role: "timer", "aria-live": "off" }, elapsedLabel(elapsed)), /* @__PURE__ */ (0, import_react4.createElement)("span", { className: "dsh-wb-activity-text", dir: "auto" }, activity.text));
+}
+
+// client/src/WhiteboardCanvas.jsx
+var import_react5 = require("react");
 function isSpaceTarget(target) {
   if (!(target instanceof Element)) return false;
   return Boolean(target.closest('input, textarea, select, button, a, [contenteditable="true"]'));
@@ -1944,20 +2143,20 @@ function createShapeDraft(inter, color, t) {
   let x;
   let y;
   let w;
-  let h12;
+  let h13;
   if (moved) {
     x = Math.min(start.x, current.x);
     y = Math.min(start.y, current.y);
     w = Math.max(8, Math.abs(current.x - start.x));
-    h12 = Math.max(8, Math.abs(current.y - start.y));
+    h13 = Math.max(8, Math.abs(current.y - start.y));
     x = clamp(x, WORLD_MIN, WORLD_MAX - w);
-    y = clamp(y, WORLD_MIN, WORLD_MAX - h12);
+    y = clamp(y, WORLD_MIN, WORLD_MAX - h13);
   } else {
     const [dw, dh] = DEFAULT_SIZES[tool] ?? [200, 124];
     w = dw;
-    h12 = dh;
+    h13 = dh;
     x = clamp(start.x - w / 2, WORLD_MIN, WORLD_MAX - w);
-    y = clamp(start.y - h12 / 2, WORLD_MIN, WORLD_MAX - h12);
+    y = clamp(start.y - h13 / 2, WORLD_MIN, WORLD_MAX - h13);
   }
   const isText = tool === "text";
   const isSticky = tool === "sticky";
@@ -1967,7 +2166,7 @@ function createShapeDraft(inter, color, t) {
     x,
     y,
     w,
-    h: h12,
+    h: h13,
     text: "",
     color,
     fontSize: isText ? 28 : isSticky ? 24 : 22,
@@ -1976,7 +2175,7 @@ function createShapeDraft(inter, color, t) {
     points: []
   };
 }
-var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2({
+var WhiteboardCanvas = (0, import_react5.forwardRef)(function WhiteboardCanvas2({
   board,
   preview,
   onInk,
@@ -1992,38 +2191,38 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
   onZoomChange,
   onViewChange
 }, ref) {
-  const stageRef = (0, import_react4.useRef)(null);
-  const canvasRef = (0, import_react4.useRef)(null);
-  const textareaRef = (0, import_react4.useRef)(null);
-  const viewRef = (0, import_react4.useRef)({ scale: 0.5, tx: 0, ty: 0 });
-  const boardRef = (0, import_react4.useRef)(board);
+  const stageRef = (0, import_react5.useRef)(null);
+  const canvasRef = (0, import_react5.useRef)(null);
+  const textareaRef = (0, import_react5.useRef)(null);
+  const viewRef = (0, import_react5.useRef)({ scale: 0.5, tx: 0, ty: 0 });
+  const boardRef = (0, import_react5.useRef)(board);
   boardRef.current = board;
-  const previewRef = (0, import_react4.useRef)(null);
+  const previewRef = (0, import_react5.useRef)(null);
   previewRef.current = preview;
-  const previousDraft = (0, import_react4.useRef)(null);
-  const selectionRef = (0, import_react4.useRef)(selection);
+  const previousDraft = (0, import_react5.useRef)(null);
+  const selectionRef = (0, import_react5.useRef)(selection);
   selectionRef.current = selection;
-  const editingRef = (0, import_react4.useRef)(editingId);
+  const editingRef = (0, import_react5.useRef)(editingId);
   editingRef.current = editingId;
-  const toolRef = (0, import_react4.useRef)(tool);
+  const toolRef = (0, import_react5.useRef)(tool);
   toolRef.current = tool;
-  const colorRef = (0, import_react4.useRef)(color);
+  const colorRef = (0, import_react5.useRef)(color);
   colorRef.current = color;
-  const tRef = (0, import_react4.useRef)(t);
+  const tRef = (0, import_react5.useRef)(t);
   tRef.current = t;
-  const callbacksRef = (0, import_react4.useRef)({});
+  const callbacksRef = (0, import_react5.useRef)({});
   callbacksRef.current = { onInk, setSelection, setEditingId, onCommit, onToolChange, onZoomChange, onViewChange };
-  const interactionRef = (0, import_react4.useRef)(null);
-  const spaceRef = (0, import_react4.useRef)(false);
-  const userMovedRef = (0, import_react4.useRef)(false);
-  const renderStateRef = (0, import_react4.useRef)({ previewMap: /* @__PURE__ */ new Map(), erased: /* @__PURE__ */ new Set(), draft: null, marquee: null });
-  const revealRef = (0, import_react4.useRef)({ items: /* @__PURE__ */ new Map(), raf: 0 });
-  const drawRef = (0, import_react4.useRef)(null);
-  const prevBoardRef = (0, import_react4.useRef)(null);
-  const [editText, setEditText] = (0, import_react4.useState)("");
-  const editTextRef = (0, import_react4.useRef)("");
-  const [, setViewVersion] = (0, import_react4.useState)(0);
-  const displayElements = (0, import_react4.useCallback)(() => {
+  const interactionRef = (0, import_react5.useRef)(null);
+  const spaceRef = (0, import_react5.useRef)(false);
+  const userMovedRef = (0, import_react5.useRef)(false);
+  const renderStateRef = (0, import_react5.useRef)({ previewMap: /* @__PURE__ */ new Map(), erased: /* @__PURE__ */ new Set(), draft: null, marquee: null });
+  const revealRef = (0, import_react5.useRef)({ items: /* @__PURE__ */ new Map(), raf: 0 });
+  const drawRef = (0, import_react5.useRef)(null);
+  const prevBoardRef = (0, import_react5.useRef)(null);
+  const [editText, setEditText] = (0, import_react5.useState)("");
+  const editTextRef = (0, import_react5.useRef)("");
+  const [, setViewVersion] = (0, import_react5.useState)(0);
+  const displayElements = (0, import_react5.useCallback)(() => {
     const elements = boardRef.current?.elements ?? [];
     const renderState = renderStateRef.current;
     const out = [];
@@ -2033,7 +2232,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     }
     return out;
   }, []);
-  const draw = (0, import_react4.useCallback)(() => {
+  const draw = (0, import_react5.useCallback)(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (!canvas || !stage) return;
@@ -2145,7 +2344,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     ctx.restore();
   }, [displayElements]);
   drawRef.current = draw;
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     if (preview) previousDraft.current = preview;
     const current = board;
     const previous = prevBoardRef.current;
@@ -2198,12 +2397,12 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     };
     registry.raf = requestAnimationFrame(tick);
   }, [board?.revision, preview?.id]);
-  (0, import_react4.useEffect)(() => () => {
+  (0, import_react5.useEffect)(() => () => {
     if (revealRef.current.raf) cancelAnimationFrame(revealRef.current.raf);
     revealRef.current.raf = 0;
     revealRef.current.items.clear();
   }, []);
-  const reportView = (0, import_react4.useCallback)(() => {
+  const reportView = (0, import_react5.useCallback)(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -2219,7 +2418,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       scale
     });
   }, []);
-  const applyFit = (0, import_react4.useCallback)((bounds, { userMoved = false } = {}) => {
+  const applyFit = (0, import_react5.useCallback)((bounds, { userMoved = false } = {}) => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -2241,7 +2440,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     setViewVersion((value) => value + 1);
     reportView();
   }, [draw, reportView]);
-  const fitAll = (0, import_react4.useCallback)(() => {
+  const fitAll = (0, import_react5.useCallback)(() => {
     const elements = boardRef.current?.elements ?? [];
     const bounds = contentBounds(elements) ?? fallbackBounds();
     const pad = elements.length === 0 ? 0 : 60;
@@ -2252,7 +2451,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       h: bounds.h + pad * 2
     }, { userMoved: false });
   }, [applyFit]);
-  const followLesson = (0, import_react4.useCallback)(() => {
+  const followLesson = (0, import_react5.useCallback)(() => {
     const state = boardRef.current;
     const current = previewRef.current ?? state.elements.at(-1);
     if (userMovedRef.current || interactionRef.current || editingRef.current) return false;
@@ -2275,14 +2474,14 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     });
     return true;
   }, [applyFit]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     if (!preview?.diagram && (preview || board.lastActor === "agent")) {
       const followed = followLesson();
       if (!followed && !preview && !userMovedRef.current && !interactionRef.current && !editingRef.current && board.elements.length && !board.elements.some((e) => e.lesson)) fitAll();
     }
     draw();
   }, [board, preview, followLesson, draw, fitAll]);
-  const focusBlank = (0, import_react4.useCallback)(() => {
+  const focusBlank = (0, import_react5.useCallback)(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -2305,7 +2504,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       h: BLANK_AREA_HEIGHT
     }, { userMoved: true });
   }, [applyFit]);
-  const zoomAt = (0, import_react4.useCallback)((factor, screenX, screenY) => {
+  const zoomAt = (0, import_react5.useCallback)((factor, screenX, screenY) => {
     const stage = stageRef.current;
     if (!stage) return;
     const rect = stage.getBoundingClientRect();
@@ -2325,7 +2524,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     setViewVersion((value) => value + 1);
     reportView();
   }, [draw, reportView]);
-  (0, import_react4.useImperativeHandle)(ref, () => ({
+  (0, import_react5.useImperativeHandle)(ref, () => ({
     zoomIn: () => zoomAt(1.18),
     zoomOut: () => zoomAt(1 / 1.18),
     fit: () => {
@@ -2335,12 +2534,20 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       focusBlank();
     }
   }), [fitAll, focusBlank, zoomAt]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const stage = stageRef.current;
     if (!stage) return void 0;
-    const observer = new ResizeObserver(() => {
-      if (userMovedRef.current) draw();
-      else if (!followLesson()) fitAll();
+    let previous = stage.getBoundingClientRect();
+    const observer = new ResizeObserver(([entry]) => {
+      const next = entry.contentRect;
+      if (next.width < 2 || next.height < 2) return;
+      if (userMovedRef.current || editingRef.current || interactionRef.current) {
+        if (!interactionRef.current) viewRef.current = resizeView(viewRef.current, previous, next);
+        draw();
+        setViewVersion((value) => value + 1);
+        reportView();
+      } else if (!followLesson()) fitAll();
+      previous = next;
     });
     observer.observe(stage);
     const frame = requestAnimationFrame(() => {
@@ -2350,8 +2557,8 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [draw, fitAll, followLesson]);
-  (0, import_react4.useEffect)(() => {
+  }, [draw, fitAll, followLesson, reportView]);
+  (0, import_react5.useEffect)(() => {
     const observer = new MutationObserver(() => draw());
     const observe = (element) => observer.observe(element, {
       attributes: true,
@@ -2361,10 +2568,10 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     if (document.body) observe(document.body);
     return () => observer.disconnect();
   }, [draw]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     draw();
   }, [selection, editingId, draw]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const canvas = canvasRef.current;
     if (!canvas) return void 0;
     const onWheel = (event) => {
@@ -2384,7 +2591,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => canvas.removeEventListener("wheel", onWheel);
   }, [draw, zoomAt, reportView]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const down = (event) => {
       if (event.code !== "Space" || isSpaceTarget(event.target) || isSpaceTarget(document.activeElement)) return;
       event.preventDefault();
@@ -2405,7 +2612,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       window.removeEventListener("blur", up);
     };
   }, []);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     if (!editingId) {
       setEditText("");
       editTextRef.current = "";
@@ -2421,7 +2628,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     });
     return () => cancelAnimationFrame(frame);
   }, [editingId]);
-  (0, import_react4.useEffect)(() => {
+  (0, import_react5.useEffect)(() => {
     const textarea = textareaRef.current;
     if (!textarea || !editingId) return;
     const element = boardRef.current?.elements?.find((item) => item.id === editingId);
@@ -2705,20 +2912,20 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
         let x;
         let y;
         let w;
-        let h12;
+        let h13;
         if (moved) {
           x = Math.min(start.x, current.x);
           y = Math.min(start.y, current.y);
           w = Math.max(8, Math.abs(current.x - start.x));
-          h12 = Math.max(8, Math.abs(current.y - start.y));
+          h13 = Math.max(8, Math.abs(current.y - start.y));
           x = clamp(x, WORLD_MIN, WORLD_MAX - w);
-          y = clamp(y, WORLD_MIN, WORLD_MAX - h12);
+          y = clamp(y, WORLD_MIN, WORLD_MAX - h13);
         } else {
           const [dw, dh] = DEFAULT_SIZES[activeTool] ?? [200, 124];
           w = dw;
-          h12 = dh;
+          h13 = dh;
           x = clamp(start.x - w / 2, WORLD_MIN, WORLD_MAX - w);
-          y = clamp(start.y - h12 / 2, WORLD_MIN, WORLD_MAX - h12);
+          y = clamp(start.y - h13 / 2, WORLD_MIN, WORLD_MAX - h13);
         }
         const isText = activeTool === "text";
         const isSticky = activeTool === "sticky";
@@ -2728,7 +2935,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
           x,
           y,
           w,
-          h: h12,
+          h: h13,
           text: "",
           color: colorRef.current,
           fontSize: isText ? 28 : isSticky ? 24 : 22,
@@ -2756,7 +2963,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     if (editingRef.current) return;
     const point2 = pointFromEvent(event);
     const hit = hitElement(boardRef.current?.elements ?? [], point2.x, point2.y, 10 / viewRef.current.scale);
-    if (!hit || hit.type === "line" || hit.type === "arrow" || hit.type === "draw") return;
+    if (!hit || ["line", "arrow", "draw", "figure"].includes(hit.type)) return;
     callbacksRef.current.setSelection([hit.id]);
     callbacksRef.current.setEditingId?.(hit.id);
   };
@@ -2808,7 +3015,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
     setEditText(text);
     callbacksRef.current.setEditingId?.(null);
   };
-  return /* @__PURE__ */ (0, import_react4.createElement)("div", { className: "dsh-wb-canvas-wrap", ref: stageRef }, /* @__PURE__ */ (0, import_react4.createElement)(
+  return /* @__PURE__ */ (0, import_react5.createElement)("div", { className: "dsh-wb-canvas-wrap", ref: stageRef }, /* @__PURE__ */ (0, import_react5.createElement)(
     "canvas",
     {
       ref: canvasRef,
@@ -2824,7 +3031,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
       onDoubleClick: handleDoubleClick,
       onContextMenu: (event) => event.preventDefault()
     }
-  ), editing && /* @__PURE__ */ (0, import_react4.createElement)(
+  ), editing && /* @__PURE__ */ (0, import_react5.createElement)(
     "textarea",
     {
       ref: textareaRef,
@@ -2856,7 +3063,7 @@ var WhiteboardCanvas = (0, import_react4.forwardRef)(function WhiteboardCanvas2(
 });
 
 // client/src/VoiceConsole.jsx
-var import_react6 = require("react");
+var import_react7 = require("react");
 
 // client/src/audio-gate.js
 function createSilenceGate({
@@ -2902,7 +3109,7 @@ function createSilenceGate({
 }
 
 // client/src/BoardComposer.jsx
-var import_react5 = require("react");
+var import_react6 = require("react");
 
 // client/src/composer.js
 function planBoardSend(draft, text, phase = "plain") {
@@ -2921,11 +3128,11 @@ ${clean}` };
 var MAX_INPUT = 12e3;
 var EMPTY_INPUT = Object.freeze({ draft: "", phase: "plain", queue: [] });
 function BoardComposer({ t, client, running = false, inputActions, useInput }) {
-  const [value, setValue] = (0, import_react5.useState)("");
-  const [notice, setNotice] = (0, import_react5.useState)("");
-  const [submission, setSubmission] = (0, import_react5.useState)(null);
-  const textareaRef = (0, import_react5.useRef)(null);
-  const noticeTimerRef = (0, import_react5.useRef)(null);
+  const [value, setValue] = (0, import_react6.useState)("");
+  const [notice, setNotice] = (0, import_react6.useState)("");
+  const [submission, setSubmission] = (0, import_react6.useState)(null);
+  const textareaRef = (0, import_react6.useRef)(null);
+  const noticeTimerRef = (0, import_react6.useRef)(null);
   const useInputState = typeof useInput === "function" ? useInput : (selector) => selector(EMPTY_INPUT);
   const draft = useInputState((state) => state.draft) ?? "";
   const phase = useInputState((state) => state.phase) ?? "plain";
@@ -2933,10 +3140,10 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
   const sending = phase !== "plain";
   const busy = sending || Boolean(submission);
   const queued = Array.isArray(queue) ? queue.length : 0;
-  (0, import_react5.useEffect)(() => () => {
+  (0, import_react6.useEffect)(() => () => {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
   }, []);
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
     textarea.style.height = "auto";
@@ -2955,11 +3162,12 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
     if (!text || busy || !client && !inputActions) return;
     if (typeof client?.sendMessage === "function" && typeof client?.sendPrompt === "function") {
       const mode = running ? "steer" : "queue";
+      setNotice("");
       setSubmission(mode);
       try {
         const result = await client.sendMessage(text, mode);
         if (!result?.ok) throw new Error(result?.error || t("composer.error"));
-        setValue("");
+        setValue((current) => current === value ? "" : current);
         flash(mode === "steer" ? t("composer.steered") : t("composer.sent"));
       } catch (error) {
         flash(t("composer.error").replace("{message}", error instanceof Error ? error.message : String(error)));
@@ -2989,7 +3197,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
     }
   };
   const statusText = notice || (sending ? t("composer.sending") : submission ? submission === "steer" ? t("composer.sendingSteer") : t("composer.sending") : running ? t("composer.interjectHint") : queued > 0 ? t("composer.queued").replace("{count}", String(queued)) : t("composer.hint"));
-  return /* @__PURE__ */ (0, import_react5.createElement)(
+  return /* @__PURE__ */ (0, import_react6.createElement)(
     "form",
     {
       className: "dsh-wb-composer",
@@ -2998,7 +3206,7 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
         void submit();
       }
     },
-    /* @__PURE__ */ (0, import_react5.createElement)("div", { className: "dsh-wb-composer-field" }, /* @__PURE__ */ (0, import_react5.createElement)(
+    /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-composer-field" }, /* @__PURE__ */ (0, import_react6.createElement)(
       "textarea",
       {
         ref: textareaRef,
@@ -3016,8 +3224,8 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
           }
         }
       }
-    ), /* @__PURE__ */ (0, import_react5.createElement)("div", { className: `dsh-wb-composer-status ${notice ? "is-notice" : ""}`, "aria-live": "polite" }, /* @__PURE__ */ (0, import_react5.createElement)("span", null, statusText), value.length > 1e3 && /* @__PURE__ */ (0, import_react5.createElement)("span", { className: "dsh-wb-composer-count" }, value.length, "/", MAX_INPUT))),
-    /* @__PURE__ */ (0, import_react5.createElement)(
+    ), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: `dsh-wb-composer-status ${notice ? "is-notice" : ""}`, "aria-live": "polite" }, /* @__PURE__ */ (0, import_react6.createElement)("span", null, statusText), value.length > 1e3 && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-composer-count" }, value.length, "/", MAX_INPUT))),
+    /* @__PURE__ */ (0, import_react6.createElement)(
       "button",
       {
         type: "submit",
@@ -3026,8 +3234,8 @@ function BoardComposer({ t, client, running = false, inputActions, useInput }) {
         title: running ? t("composer.interject") : t("composer.send"),
         "aria-label": running ? t("composer.interject") : t("composer.send")
       },
-      /* @__PURE__ */ (0, import_react5.createElement)(Icon, { name: "send", size: 16, strokeWidth: 1.9 }),
-      /* @__PURE__ */ (0, import_react5.createElement)("span", null, running ? t("composer.interject") : t("composer.send"))
+      /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "send", size: 16, strokeWidth: 1.9 }),
+      /* @__PURE__ */ (0, import_react6.createElement)("span", null, running ? t("composer.interject") : t("composer.send"))
     )
   );
 }
@@ -3095,28 +3303,28 @@ function VoiceConsole({
   useInput,
   running
 }) {
-  const [status, setStatus] = (0, import_react6.useState)("idle");
-  const [partial, setPartial] = (0, import_react6.useState)("");
-  const [transcript, setTranscript] = (0, import_react6.useState)("");
-  const [replyText, setReplyText] = (0, import_react6.useState)("");
-  const [info, setInfo] = (0, import_react6.useState)("");
-  const [errorMsg, setErrorMsg] = (0, import_react6.useState)("");
-  const [seconds, setSeconds] = (0, import_react6.useState)(0);
-  const statusRef = (0, import_react6.useRef)("idle");
-  const tRef = (0, import_react6.useRef)(t);
+  const [status, setStatus] = (0, import_react7.useState)("idle");
+  const [partial, setPartial] = (0, import_react7.useState)("");
+  const [transcript, setTranscript] = (0, import_react7.useState)("");
+  const [replyText, setReplyText] = (0, import_react7.useState)("");
+  const [info, setInfo] = (0, import_react7.useState)("");
+  const [errorMsg, setErrorMsg] = (0, import_react7.useState)("");
+  const [seconds, setSeconds] = (0, import_react7.useState)(0);
+  const statusRef = (0, import_react7.useRef)("idle");
+  const tRef = (0, import_react7.useRef)(t);
   tRef.current = t;
-  const configRef = (0, import_react6.useRef)(config);
+  const configRef = (0, import_react7.useRef)(config);
   configRef.current = config;
-  const autoSpeakRef = (0, import_react6.useRef)(autoSpeak);
+  const autoSpeakRef = (0, import_react7.useRef)(autoSpeak);
   autoSpeakRef.current = autoSpeak;
-  const mountedRef = (0, import_react6.useRef)(true);
-  const socketRef = (0, import_react6.useRef)(null);
-  const socketPromiseRef = (0, import_react6.useRef)(null);
-  const pendingRef = (0, import_react6.useRef)(null);
-  const recordingRef = (0, import_react6.useRef)(null);
-  const suppressSpeechRef = (0, import_react6.useRef)(false);
-  const infoTimerRef = (0, import_react6.useRef)(null);
-  const playbackRef = (0, import_react6.useRef)({ context: null, sampleRate: 24e3, sources: /* @__PURE__ */ new Set(), timers: /* @__PURE__ */ new Set(), endAt: 0 });
+  const mountedRef = (0, import_react7.useRef)(true);
+  const socketRef = (0, import_react7.useRef)(null);
+  const socketPromiseRef = (0, import_react7.useRef)(null);
+  const pendingRef = (0, import_react7.useRef)(null);
+  const recordingRef = (0, import_react7.useRef)(null);
+  const suppressSpeechRef = (0, import_react7.useRef)(false);
+  const infoTimerRef = (0, import_react7.useRef)(null);
+  const playbackRef = (0, import_react7.useRef)({ context: null, sampleRate: 24e3, sources: /* @__PURE__ */ new Set(), timers: /* @__PURE__ */ new Set(), endAt: 0 });
   const updateStatus = (next) => {
     statusRef.current = next;
     if (mountedRef.current) setStatus(next);
@@ -3638,7 +3846,7 @@ function VoiceConsole({
       showInfo(t("voice.config.error").replace("{message}", error instanceof Error ? error.message : String(error)));
     }
   };
-  (0, import_react6.useEffect)(() => {
+  (0, import_react7.useEffect)(() => {
     mountedRef.current = true;
     ensureSocket().catch(() => {
     });
@@ -3661,7 +3869,7 @@ function VoiceConsole({
       playbackRef.current.context = null;
     };
   }, []);
-  (0, import_react6.useEffect)(() => {
+  (0, import_react7.useEffect)(() => {
     if (socketRef.current?.readyState === 1) {
       try {
         socketRef.current.send(JSON.stringify({ type: "preference", autoSpeak }));
@@ -3686,7 +3894,7 @@ function VoiceConsole({
   const liveDetail = partial || (status === "processing" || status === "error" ? transcript : "");
   const showLive = Boolean(liveText);
   const autoSpeakLabel = `${t("voice.autoSpeak")} \xB7 ${autoSpeak ? t("voice.on") : t("voice.off")}`;
-  return /* @__PURE__ */ (0, import_react6.createElement)("section", { className: `dsh-wb-interaction is-${status}`, "aria-label": t("voice.console.aria") }, /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-interaction-row" }, /* @__PURE__ */ (0, import_react6.createElement)(
+  return /* @__PURE__ */ (0, import_react7.createElement)("section", { className: `dsh-wb-interaction is-${status}`, "aria-label": t("voice.console.aria") }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-interaction-row" }, /* @__PURE__ */ (0, import_react7.createElement)(
     "button",
     {
       type: "button",
@@ -3698,9 +3906,9 @@ function VoiceConsole({
       "aria-label": listening ? t("voice.stop") : t("voice.start"),
       title: `${listening ? t("voice.stop") : t("voice.start")} \xB7 ${providerName}`
     },
-    listening ? /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "stop", size: 19, strokeWidth: 2 }) : /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "mic", size: 20, strokeWidth: 1.9 }),
-    listening && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-mic-ring", "aria-hidden": "true" })
-  ), /* @__PURE__ */ (0, import_react6.createElement)(BoardComposer, { t, client, running, inputActions, useInput }), /* @__PURE__ */ (0, import_react6.createElement)("div", { className: "dsh-wb-dock-actions" }, /* @__PURE__ */ (0, import_react6.createElement)(
+    listening ? /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "stop", size: 19, strokeWidth: 2 }) : /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "mic", size: 20, strokeWidth: 1.9 }),
+    listening && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-mic-ring", "aria-hidden": "true" })
+  ), /* @__PURE__ */ (0, import_react7.createElement)(BoardComposer, { t, client, running, inputActions, useInput }), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-dock-actions" }, /* @__PURE__ */ (0, import_react7.createElement)(
     "button",
     {
       type: "button",
@@ -3712,8 +3920,8 @@ function VoiceConsole({
       "aria-label": autoSpeakLabel,
       title: autoSpeakLabel
     },
-    /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "volume", size: 17 })
-  ), /* @__PURE__ */ (0, import_react6.createElement)(
+    /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "volume", size: 17 })
+  ), /* @__PURE__ */ (0, import_react7.createElement)(
     "button",
     {
       type: "button",
@@ -3722,29 +3930,29 @@ function VoiceConsole({
       "aria-label": t("voice.settings"),
       title: t("voice.settings")
     },
-    /* @__PURE__ */ (0, import_react6.createElement)(Icon, { name: "settings", size: 17 })
-  ))), showLive && /* @__PURE__ */ (0, import_react6.createElement)("div", { className: `dsh-wb-voice-live is-${status}`, role: "status", "aria-live": "polite" }, listening && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-bars", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null), /* @__PURE__ */ (0, import_react6.createElement)("i", null)), /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-voice-live-text" }, liveText), liveDetail && /* @__PURE__ */ (0, import_react6.createElement)("span", { className: "dsh-wb-voice-live-detail" }, liveDetail)));
+    /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "settings", size: 17 })
+  ))), showLive && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: `dsh-wb-voice-live is-${status}`, role: "status", "aria-live": "polite" }, listening && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-bars", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react7.createElement)("i", null), /* @__PURE__ */ (0, import_react7.createElement)("i", null), /* @__PURE__ */ (0, import_react7.createElement)("i", null), /* @__PURE__ */ (0, import_react7.createElement)("i", null), /* @__PURE__ */ (0, import_react7.createElement)("i", null)), /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-voice-live-text" }, liveText), liveDetail && /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-voice-live-detail" }, liveDetail)));
 }
 
 // client/src/VoiceSettings.jsx
-var import_react7 = require("react");
+var import_react8 = require("react");
 function keyStatusKey(config) {
   if (config?.apiKeySource === "stored") return "voice.keySource.stored";
   if (config?.apiKeySource === "env") return "voice.keySource.env";
   return "voice.keySource.none";
 }
 function VoiceSettings({ t, client, config, onConfig, onClose }) {
-  const panelRef = (0, import_react7.useRef)(null);
-  const [transcription, setTranscription] = (0, import_react7.useState)("deepseek");
-  const [model, setModel] = (0, import_react7.useState)("qwen3.8-omni-flash-realtime");
-  const [region, setRegion] = (0, import_react7.useState)("cn-beijing");
-  const [workspaceId, setWorkspaceId] = (0, import_react7.useState)("");
-  const [endpoint, setEndpoint] = (0, import_react7.useState)("");
-  const [apiKey, setApiKey] = (0, import_react7.useState)("");
-  const [saving, setSaving] = (0, import_react7.useState)(false);
-  const [notice, setNotice] = (0, import_react7.useState)(null);
-  const [advancedOpen, setAdvancedOpen] = (0, import_react7.useState)(Boolean(config?.endpoint));
-  (0, import_react7.useEffect)(() => {
+  const panelRef = (0, import_react8.useRef)(null);
+  const [transcription, setTranscription] = (0, import_react8.useState)("deepseek");
+  const [model, setModel] = (0, import_react8.useState)("qwen3.8-omni-flash-realtime");
+  const [region, setRegion] = (0, import_react8.useState)("cn-beijing");
+  const [workspaceId, setWorkspaceId] = (0, import_react8.useState)("");
+  const [endpoint, setEndpoint] = (0, import_react8.useState)("");
+  const [apiKey, setApiKey] = (0, import_react8.useState)("");
+  const [saving, setSaving] = (0, import_react8.useState)(false);
+  const [notice, setNotice] = (0, import_react8.useState)(null);
+  const [advancedOpen, setAdvancedOpen] = (0, import_react8.useState)(Boolean(config?.endpoint));
+  (0, import_react8.useEffect)(() => {
     if (!config) return;
     setTranscription(config.transcription === "bailian" ? "bailian" : "deepseek");
     setModel(config.model || "qwen3.8-omni-flash-realtime");
@@ -3753,7 +3961,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
     setEndpoint(config.endpoint || "");
     setAdvancedOpen(Boolean(config.endpoint));
   }, [config?.model, config?.region, config?.workspaceId, config?.endpoint, config?.apiKeySource, config?.transcription]);
-  (0, import_react7.useEffect)(() => {
+  (0, import_react8.useEffect)(() => {
     panelRef.current?.focus({ preventScroll: true });
   }, []);
   const save = async (event) => {
@@ -3804,7 +4012,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
     }
   };
   const placeholder = config?.apiKeySource === "stored" ? t("voice.apiKey.placeholderStored") : config?.apiKeySource === "env" ? t("voice.apiKey.placeholderEnv") : t("voice.apiKey.placeholderEmpty");
-  return /* @__PURE__ */ (0, import_react7.createElement)("aside", { ref: panelRef, className: "dsh-wb-settings", "aria-label": t("voice.settings"), tabIndex: -1 }, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react7.createElement)("div", null, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("voice.title")), /* @__PURE__ */ (0, import_react7.createElement)("h2", null, t("voice.settings"))), /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: onClose, "aria-label": t("voice.closeSettings"), title: t("voice.closeSettings") }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react7.createElement)("form", { className: "dsh-wb-form", onSubmit: save }, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.provider")), /* @__PURE__ */ (0, import_react7.createElement)("select", { value: transcription, onChange: (event) => setTranscription(event.target.value) }, /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "deepseek" }, t("voice.provider.deepseek")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "bailian" }, t("voice.provider.bailian"))), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.provider.help"))), transcription !== "bailian" ? /* @__PURE__ */ (0, import_react7.createElement)(import_react7.Fragment, null, /* @__PURE__ */ (0, import_react7.createElement)("div", { className: `dsh-wb-audio-status ${config?.deepseekSttReady ? "" : "is-warn"}` }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "wave", size: 15 }), /* @__PURE__ */ (0, import_react7.createElement)("span", null, config?.deepseekSttReady ? t("voice.deepseek.ready") : config?.deepseekSttMessage || t("voice.deepseek.unavailable"))), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.deepseek.help"))) : /* @__PURE__ */ (0, import_react7.createElement)(import_react7.Fragment, null, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.model")), /* @__PURE__ */ (0, import_react7.createElement)(
+  return /* @__PURE__ */ (0, import_react8.createElement)("aside", { ref: panelRef, className: "dsh-wb-settings", "aria-label": t("voice.settings"), tabIndex: -1 }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react8.createElement)("div", null, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("voice.title")), /* @__PURE__ */ (0, import_react8.createElement)("h2", null, t("voice.settings"))), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: onClose, "aria-label": t("voice.closeSettings"), title: t("voice.closeSettings") }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react8.createElement)("form", { className: "dsh-wb-form", onSubmit: save }, /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.provider")), /* @__PURE__ */ (0, import_react8.createElement)("select", { value: transcription, onChange: (event) => setTranscription(event.target.value) }, /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "deepseek" }, t("voice.provider.deepseek")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "bailian" }, t("voice.provider.bailian"))), /* @__PURE__ */ (0, import_react8.createElement)("small", null, t("voice.provider.help"))), transcription !== "bailian" ? /* @__PURE__ */ (0, import_react8.createElement)(import_react8.Fragment, null, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: `dsh-wb-audio-status ${config?.deepseekSttReady ? "" : "is-warn"}` }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "wave", size: 15 }), /* @__PURE__ */ (0, import_react8.createElement)("span", null, config?.deepseekSttReady ? t("voice.deepseek.ready") : config?.deepseekSttMessage || t("voice.deepseek.unavailable"))), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.deepseek.help"))) : /* @__PURE__ */ (0, import_react8.createElement)(import_react8.Fragment, null, /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.model")), /* @__PURE__ */ (0, import_react8.createElement)(
     "input",
     {
       type: "text",
@@ -3814,7 +4022,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoCapitalize: "off",
       autoComplete: "off"
     }
-  ), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.model.help"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-field-row" }, /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.region")), /* @__PURE__ */ (0, import_react7.createElement)("select", { value: region, onChange: (event) => setRegion(event.target.value) }, /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "cn-beijing" }, t("voice.region.cn")), /* @__PURE__ */ (0, import_react7.createElement)("option", { value: "ap-southeast-1" }, t("voice.region.sg")))), /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.workspace")), /* @__PURE__ */ (0, import_react7.createElement)(
+  ), /* @__PURE__ */ (0, import_react8.createElement)("small", null, t("voice.model.help"))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-field-row" }, /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.region")), /* @__PURE__ */ (0, import_react8.createElement)("select", { value: region, onChange: (event) => setRegion(event.target.value) }, /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "cn-beijing" }, t("voice.region.cn")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "ap-southeast-1" }, t("voice.region.sg")))), /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.workspace")), /* @__PURE__ */ (0, import_react8.createElement)(
     "input",
     {
       type: "text",
@@ -3825,7 +4033,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoCapitalize: "off",
       autoComplete: "off"
     }
-  ))), /* @__PURE__ */ (0, import_react7.createElement)("small", { className: "dsh-wb-field-help" }, t("voice.workspace.help")), /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.apiKey")), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-secret" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "lock", size: 15 }), /* @__PURE__ */ (0, import_react7.createElement)(
+  ))), /* @__PURE__ */ (0, import_react8.createElement)("small", { className: "dsh-wb-field-help" }, t("voice.workspace.help")), /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.apiKey")), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-secret" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "lock", size: 15 }), /* @__PURE__ */ (0, import_react8.createElement)(
     "input",
     {
       type: "password",
@@ -3835,7 +4043,7 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoComplete: "new-password",
       spellCheck: false
     }
-  )), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.apiKey.help"))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-key-row" }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: `dsh-wb-key-status ${config?.apiKeySource === "none" ? "is-missing" : "is-ready"}` }, /* @__PURE__ */ (0, import_react7.createElement)("span", { className: "dsh-wb-dot" }), t(keyStatusKey(config))), config?.hasStoredKey && /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "button", className: "dsh-wb-link-btn", onClick: clearKey, disabled: saving }, t("voice.clearKey"))), /* @__PURE__ */ (0, import_react7.createElement)(
+  )), /* @__PURE__ */ (0, import_react8.createElement)("small", null, t("voice.apiKey.help"))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-key-row" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: `dsh-wb-key-status ${config?.apiKeySource === "none" ? "is-missing" : "is-ready"}` }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-dot" }), t(keyStatusKey(config))), config?.hasStoredKey && /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-link-btn", onClick: clearKey, disabled: saving }, t("voice.clearKey"))), /* @__PURE__ */ (0, import_react8.createElement)(
     "button",
     {
       type: "button",
@@ -3843,9 +4051,9 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       "aria-expanded": advancedOpen,
       onClick: () => setAdvancedOpen((open) => !open)
     },
-    /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "chevron", size: 14 }),
-    /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.advanced"))
-  ), advancedOpen && /* @__PURE__ */ (0, import_react7.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react7.createElement)(
+    /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "chevron", size: 14 }),
+    /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.advanced"))
+  ), advancedOpen && /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-field" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react8.createElement)(
     "input",
     {
       type: "text",
@@ -3856,11 +4064,11 @@ function VoiceSettings({ t, client, config, onConfig, onClose }) {
       autoCapitalize: "off",
       autoComplete: "off"
     }
-  ), /* @__PURE__ */ (0, import_react7.createElement)("small", null, t("voice.endpoint.help"))), config?.endpointPreview && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-endpoint" }, /* @__PURE__ */ (0, import_react7.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react7.createElement)("code", null, config.endpointPreview))), /* @__PURE__ */ (0, import_react7.createElement)("div", { className: "dsh-wb-audio-status" }, /* @__PURE__ */ (0, import_react7.createElement)(Icon, { name: "volume", size: 15 }), /* @__PURE__ */ (0, import_react7.createElement)("span", null, config?.ttsReady ? t("voice.tts.ready") : t("voice.tts.fallback"))), notice && /* @__PURE__ */ (0, import_react7.createElement)("div", { className: `dsh-wb-notice ${notice.level === "error" ? "is-error" : "is-ok"}`, role: "status", "aria-live": "polite" }, notice.key ? t(notice.key) : notice.text), /* @__PURE__ */ (0, import_react7.createElement)("button", { type: "submit", className: "dsh-wb-primary-btn", disabled: saving }, saving ? t("voice.saving") : t("voice.save")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.modelNote")), /* @__PURE__ */ (0, import_react7.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.privacy"))));
+  ), /* @__PURE__ */ (0, import_react8.createElement)("small", null, t("voice.endpoint.help"))), config?.endpointPreview && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-endpoint" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("voice.endpoint")), /* @__PURE__ */ (0, import_react8.createElement)("code", null, config.endpointPreview))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-audio-status" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "volume", size: 15 }), /* @__PURE__ */ (0, import_react8.createElement)("span", null, config?.ttsReady ? t("voice.tts.ready") : t("voice.tts.fallback"))), notice && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: `dsh-wb-notice ${notice.level === "error" ? "is-error" : "is-ok"}`, role: "status", "aria-live": "polite" }, notice.key ? t(notice.key) : notice.text), /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "submit", className: "dsh-wb-primary-btn", disabled: saving }, saving ? t("voice.saving") : t("voice.save")), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.modelNote")), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-fineprint" }, t("voice.privacy"))));
 }
 
 // client/src/LiveTeacher.jsx
-var import_react8 = require("react");
+var import_react9 = require("react");
 var STATUS_KEYS = {
   idle: "live.status.idle",
   thinking: "live.status.thinking",
@@ -3892,10 +4100,10 @@ function phaseIcon(phase) {
   return "sparkle";
 }
 function EffortSelect({ t, client, running }) {
-  const [model, setModel] = (0, import_react8.useState)(null);
-  const [busy, setBusy] = (0, import_react8.useState)(false);
-  const [error, setError] = (0, import_react8.useState)("");
-  (0, import_react8.useEffect)(() => {
+  const [model, setModel] = (0, import_react9.useState)(null);
+  const [busy, setBusy] = (0, import_react9.useState)(false);
+  const [error, setError] = (0, import_react9.useState)("");
+  (0, import_react9.useEffect)(() => {
     const abort = new AbortController();
     client.call("effort.get", { sessionId: client.sessionId }, abort.signal).then((value) => {
       if (!abort.signal.aborted) setModel(value);
@@ -3925,7 +4133,7 @@ function EffortSelect({ t, client, running }) {
       setBusy(false);
     }
   };
-  return /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-effort", title: t("live.effortHint") }, /* @__PURE__ */ (0, import_react8.createElement)("select", { value: client.state.quickStart || client.state.fastTurn && running ? "once" : model.effort, onChange: change, disabled: busy || client.state.fastTurn && running, "aria-label": t("live.effortHint") }, model.choices.includes("off") && /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "once", disabled: running && !client.canPreempt() }, t("live.once")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "" }, t("live.default")), model.choices.map((choice) => /* @__PURE__ */ (0, import_react8.createElement)("option", { key: choice, value: choice }, ["low", "high", "off", "max"].includes(choice) ? t(`live.${choice}`) : choice))), error && /* @__PURE__ */ (0, import_react8.createElement)("span", { role: "alert" }, error));
+  return /* @__PURE__ */ (0, import_react9.createElement)("label", { className: "dsh-wb-effort", title: t("live.effortHint") }, /* @__PURE__ */ (0, import_react9.createElement)("select", { value: client.state.quickStart || client.state.fastTurn && running ? "once" : model.effort, onChange: change, disabled: busy || client.state.fastTurn && running, "aria-label": t("live.effortHint") }, model.choices.includes("off") && /* @__PURE__ */ (0, import_react9.createElement)("option", { value: "once", disabled: running && !client.canPreempt() }, t("live.once")), /* @__PURE__ */ (0, import_react9.createElement)("option", { value: "" }, t("live.default")), model.choices.map((choice) => /* @__PURE__ */ (0, import_react9.createElement)("option", { key: choice, value: choice }, ["low", "high", "off", "max"].includes(choice) ? t(`live.${choice}`) : choice))), error && /* @__PURE__ */ (0, import_react9.createElement)("span", { role: "alert" }, error));
 }
 function LiveTeacher({
   t,
@@ -3939,9 +4147,10 @@ function LiveTeacher({
   interrupting,
   error,
   onAdvance,
-  advancing
+  advancing,
+  progress
 }) {
-  const scrollRef = (0, import_react8.useRef)(null);
+  const scrollRef = (0, import_react9.useRef)(null);
   const steps = Array.isArray(live?.steps) ? live.steps : [];
   let phase = live?.phase || "idle";
   if (running && (phase === "idle" || phase === "done")) phase = "thinking";
@@ -3955,24 +4164,24 @@ function LiveTeacher({
   const say = preview?.lesson ? preview.text.split("\n")[1] || t("live.writing") : String(live?.say ?? "").trim();
   const reply = String(live?.reply ?? "").trim();
   const ticker = live?.draftSay || phase === "paused" && t("live.pausedHint") || phase === "explaining" && compactLine(reply) || say || compactLine(reply) || phase === "thinking" && compactLine(live?.lastUserMessage, 85) || t(HINT_KEYS[phase] || HINT_KEYS.idle);
-  const statusText = live?.draftSay ? t("live.status.explaining") : live?.question ? t("live.yourTurn") : preview ? t("live.preview") : t(STATUS_KEYS[phase]);
+  const statusText = progress ? t("activity." + progress) : live?.draftSay ? t("live.status.explaining") : live?.question ? t("live.yourTurn") : preview ? t("live.preview") : t(STATUS_KEYS[phase]);
   const stepStatusLabel = (status, paused) => {
     if (paused && status === "active") return t("live.stepPaused");
     if (status === "done") return t("live.stepDone");
     if (status === "active") return t("live.stepActive");
     return t("live.stepPending");
   };
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     if (!expanded || !scrollRef.current) return;
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [expanded, say, reply, phase]);
-  return /* @__PURE__ */ (0, import_react8.createElement)(
+  return /* @__PURE__ */ (0, import_react9.createElement)(
     "section",
     {
       className: `dsh-wb-live is-${phase} ${working ? "is-working" : ""} ${expanded ? "is-expanded" : ""}`,
       "aria-label": t("live.aria")
     },
-    /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-bar" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-orb", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: phaseIcon(phase), size: 15 })), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-copy" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-meta" }, /* @__PURE__ */ (0, import_react8.createElement)("strong", { className: "dsh-wb-live-status", role: "status", "aria-live": "polite" }, statusText), working && !live?.question && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-pulse", "aria-hidden": "true" }), stepIndex && !preview && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-count" }, t("live.step").replace("{index}", String(stepIndex))), client.state.firstInkMs != null && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-count" }, t("live.inkTime"), " ", (client.state.firstInkMs / 1e3).toFixed(2), " s"), currentTitle && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-step" }, currentTitle)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-say", "aria-live": "polite", title: ticker }, ticker)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-actions" }, /* @__PURE__ */ (0, import_react8.createElement)("label", { className: "dsh-wb-effort", title: t("live.imageHint") }, /* @__PURE__ */ (0, import_react8.createElement)("select", { value: client.state.imageMode, onChange: (e) => client.setImageMode(e.target.value), "aria-label": t("live.imageHint") }, /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "auto" }, t("live.autoImage")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "always" }, t("live.alwaysImage")), /* @__PURE__ */ (0, import_react8.createElement)("option", { value: "off" }, t("live.noImage")))), /* @__PURE__ */ (0, import_react8.createElement)(EffortSelect, { t, client, running: working }), onAdvance && /* @__PURE__ */ (0, import_react8.createElement)("button", { type: "button", className: "dsh-wb-live-toggle is-next", disabled: advancing, onClick: onAdvance }, t("live.next")), canPause && /* @__PURE__ */ (0, import_react8.createElement)(
+    /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-bar" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-orb", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: phaseIcon(phase), size: 15 })), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-copy" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-meta" }, /* @__PURE__ */ (0, import_react9.createElement)("strong", { className: "dsh-wb-live-status", role: "status", "aria-live": "polite" }, statusText), working && !live?.question && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-pulse", "aria-hidden": "true" }), stepIndex && !preview && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-count" }, t("live.step").replace("{index}", String(stepIndex))), client.state.firstInkMs != null && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-count" }, t("live.inkTime"), " ", (client.state.firstInkMs / 1e3).toFixed(2), " s"), currentTitle && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-step" }, currentTitle)), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-say", "aria-live": "polite", title: ticker }, ticker)), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-actions" }, /* @__PURE__ */ (0, import_react9.createElement)("label", { className: "dsh-wb-effort", title: t("live.imageHint") }, /* @__PURE__ */ (0, import_react9.createElement)("select", { value: client.state.imageMode, onChange: (e) => client.setImageMode(e.target.value), "aria-label": t("live.imageHint") }, /* @__PURE__ */ (0, import_react9.createElement)("option", { value: "auto" }, t("live.autoImage")), /* @__PURE__ */ (0, import_react9.createElement)("option", { value: "always" }, t("live.alwaysImage")), /* @__PURE__ */ (0, import_react9.createElement)("option", { value: "off" }, t("live.noImage")))), /* @__PURE__ */ (0, import_react9.createElement)(EffortSelect, { t, client, running: working }), onAdvance && /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-live-toggle is-next", disabled: advancing, onClick: onAdvance }, t("live.next")), canPause && /* @__PURE__ */ (0, import_react9.createElement)(
       "button",
       {
         type: "button",
@@ -3982,9 +4191,9 @@ function LiveTeacher({
         "aria-label": interrupting ? t("live.pausing") : t("live.pause"),
         title: t("live.pauseHint")
       },
-      /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "stop", size: 13 }),
-      /* @__PURE__ */ (0, import_react8.createElement)("span", null, interrupting ? t("live.pausing") : t("live.pause"))
-    ), /* @__PURE__ */ (0, import_react8.createElement)(
+      /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "stop", size: 13 }),
+      /* @__PURE__ */ (0, import_react9.createElement)("span", null, interrupting ? t("live.pausing") : t("live.pause"))
+    ), /* @__PURE__ */ (0, import_react9.createElement)(
       "button",
       {
         type: "button",
@@ -3994,13 +4203,13 @@ function LiveTeacher({
         "aria-controls": "dsh-wb-live-panel",
         "aria-label": expanded ? t("live.collapse") : t("live.expand")
       },
-      /* @__PURE__ */ (0, import_react8.createElement)("span", null, expanded ? t("live.collapse") : t("live.expand")),
-      /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "chevron", size: 13 })
+      /* @__PURE__ */ (0, import_react9.createElement)("span", null, expanded ? t("live.collapse") : t("live.expand")),
+      /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "chevron", size: 13 })
     ))),
-    expanded && /* @__PURE__ */ (0, import_react8.createElement)("div", { id: "dsh-wb-live-panel", className: "dsh-wb-live-panel" }, error && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-alert", role: "alert" }, error), live?.lastUserMessage && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-user" }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-user-label" }, t("live.youSaid")), /* @__PURE__ */ (0, import_react8.createElement)("p", null, live.lastUserMessage)), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-grid" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-steps-block" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-label" }, t("live.steps")), steps.length > 0 ? /* @__PURE__ */ (0, import_react8.createElement)("ol", { className: "dsh-wb-live-steps" }, steps.map((item, index) => {
+    expanded && /* @__PURE__ */ (0, import_react9.createElement)("div", { id: "dsh-wb-live-panel", className: "dsh-wb-live-panel" }, error && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-alert", role: "alert" }, error), live?.lastUserMessage && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-user" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-user-label" }, t("live.youSaid")), /* @__PURE__ */ (0, import_react9.createElement)("p", null, live.lastUserMessage)), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-grid" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-steps-block" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-label" }, t("live.steps")), steps.length > 0 ? /* @__PURE__ */ (0, import_react9.createElement)("ol", { className: "dsh-wb-live-steps" }, steps.map((item, index) => {
       const status = item.status === "active" && phase === "paused" ? "paused" : item.status;
-      return /* @__PURE__ */ (0, import_react8.createElement)("li", { key: `${item.title}-${index}`, className: `is-${status}` }, /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-step-marker", "aria-hidden": "true" }, item.status === "done" ? /* @__PURE__ */ (0, import_react8.createElement)(Icon, { name: "check", size: 11 }) : null), /* @__PURE__ */ (0, import_react8.createElement)("span", null, item.title), /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-sr" }, stepStatusLabel(item.status, phase === "paused")));
-    })) : /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-empty" }, working ? t("live.planning") : t("live.noSteps"))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-thought-block" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-label" }, /* @__PURE__ */ (0, import_react8.createElement)("span", null, t("live.reason")), working && !live?.question && /* @__PURE__ */ (0, import_react8.createElement)("span", { className: "dsh-wb-live-live-tag" }, t("live.liveTag"))), /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-stream", ref: scrollRef }, say ? /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-thought" }, say) : /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-empty" }, t("live.reasonHint")), reply && /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-reply-block" }, /* @__PURE__ */ (0, import_react8.createElement)("div", { className: "dsh-wb-live-reply-label" }, t("live.reply")), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-reply" }, reply))))), /* @__PURE__ */ (0, import_react8.createElement)("p", { className: "dsh-wb-live-note" }, t("live.processNote")))
+      return /* @__PURE__ */ (0, import_react9.createElement)("li", { key: `${item.title}-${index}`, className: `is-${status}` }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-step-marker", "aria-hidden": "true" }, item.status === "done" ? /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "check", size: 11 }) : null), /* @__PURE__ */ (0, import_react9.createElement)("span", null, item.title), /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-sr" }, stepStatusLabel(item.status, phase === "paused")));
+    })) : /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-live-empty" }, working ? t("live.planning") : t("live.noSteps"))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-thought-block" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-label" }, /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("live.reason")), working && !live?.question && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-live-live-tag" }, t("live.liveTag"))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-stream", ref: scrollRef }, say ? /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-live-thought" }, say) : /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-live-empty" }, t("live.reasonHint")), reply && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-reply-block" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-live-reply-label" }, t("live.reply")), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-live-reply" }, reply))))), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-live-note" }, t("live.processNote")))
   );
 }
 
@@ -4032,37 +4241,66 @@ function WhiteboardOverlay({
   useInput,
   fileActions
 }) {
-  const [tool, setTool] = (0, import_react9.useState)("select");
-  const [color, setColor] = (0, import_react9.useState)("blue");
-  const [selection, setSelection] = (0, import_react9.useState)([]);
-  const [editingId, setEditingId] = (0, import_react9.useState)(null);
-  const [, setHistoryTick] = (0, import_react9.useState)(0);
-  const [confirmClear, setConfirmClear] = (0, import_react9.useState)(false);
-  const [editingTitle, setEditingTitle] = (0, import_react9.useState)(false);
-  const [titleDraft, setTitleDraft] = (0, import_react9.useState)(board?.title ?? "");
-  const [zoomScale, setZoomScale] = (0, import_react9.useState)(0.5);
-  const [showSettings, setShowSettings] = (0, import_react9.useState)(false);
-  const [showMemory, setShowMemory] = (0, import_react9.useState)(false);
-  const [exportSnapshot, setExportSnapshot] = (0, import_react9.useState)(null);
-  const [liveExpanded, setLiveExpanded] = (0, import_react9.useState)(false);
-  const [interrupting, setInterrupting] = (0, import_react9.useState)(false);
-  const [liveActionError, setLiveActionError] = (0, import_react9.useState)("");
-  const interruptingRef = (0, import_react9.useRef)(false);
-  const [advancing, setAdvancing] = (0, import_react9.useState)(false);
-  const [memory, setMemory] = (0, import_react9.useState)(null);
-  const [memoryError, setMemoryError] = (0, import_react9.useState)(null);
-  const [memoryCopied, setMemoryCopied] = (0, import_react9.useState)(false);
-  const [voiceConfig, setVoiceConfig] = (0, import_react9.useState)(null);
-  const canvasRef = (0, import_react9.useRef)(null);
-  const dialogRef = (0, import_react9.useRef)(null);
-  const titleInputRef = (0, import_react9.useRef)(null);
-  const historyRef = (0, import_react9.useRef)({ undo: [], redo: [] });
-  const previousFocusRef = (0, import_react9.useRef)(null);
-  const clearTimerRef = (0, import_react9.useRef)(null);
-  const memoryCopyTimerRef = (0, import_react9.useRef)(null);
-  const viewReportTimerRef = (0, import_react9.useRef)(null);
-  const lastReportedViewRef = (0, import_react9.useRef)({ region: -1, scale: 0 });
-  const commit = (0, import_react9.useCallback)(async (ops, undoOps, redoOps) => {
+  const [tool, setTool] = (0, import_react10.useState)("select");
+  const [color, setColor] = (0, import_react10.useState)("blue");
+  const [selection, setSelection] = (0, import_react10.useState)([]);
+  const [editingId, setEditingId] = (0, import_react10.useState)(null);
+  const [, setHistoryTick] = (0, import_react10.useState)(0);
+  const [confirmClear, setConfirmClear] = (0, import_react10.useState)(false);
+  const [editingTitle, setEditingTitle] = (0, import_react10.useState)(false);
+  const [titleDraft, setTitleDraft] = (0, import_react10.useState)(board?.title ?? "");
+  const [zoomScale, setZoomScale] = (0, import_react10.useState)(0.5);
+  const [showSettings, setShowSettings] = (0, import_react10.useState)(false);
+  const [showMemory, setShowMemory] = (0, import_react10.useState)(false);
+  const [fullscreen, setFullscreen] = (0, import_react10.useState)(false);
+  const [fullscreenNotice, setFullscreenNotice] = (0, import_react10.useState)("");
+  const fullscreenPending = (0, import_react10.useRef)(false);
+  const [exportSnapshot, setExportSnapshot] = (0, import_react10.useState)(null);
+  const [liveExpanded, setLiveExpanded] = (0, import_react10.useState)(false);
+  const [interrupting, setInterrupting] = (0, import_react10.useState)(false);
+  const [liveActionError, setLiveActionError] = (0, import_react10.useState)("");
+  const interruptingRef = (0, import_react10.useRef)(false);
+  const [advancing, setAdvancing] = (0, import_react10.useState)(false);
+  const [memory, setMemory] = (0, import_react10.useState)(null);
+  const [memoryError, setMemoryError] = (0, import_react10.useState)(null);
+  const [memoryCopied, setMemoryCopied] = (0, import_react10.useState)(false);
+  const [voiceConfig, setVoiceConfig] = (0, import_react10.useState)(null);
+  const canvasRef = (0, import_react10.useRef)(null);
+  const dialogRef = (0, import_react10.useRef)(null);
+  const titleInputRef = (0, import_react10.useRef)(null);
+  const historyRef = (0, import_react10.useRef)({ undo: [], redo: [] });
+  const previousFocusRef = (0, import_react10.useRef)(null);
+  const clearTimerRef = (0, import_react10.useRef)(null);
+  const memoryCopyTimerRef = (0, import_react10.useRef)(null);
+  const viewReportTimerRef = (0, import_react10.useRef)(null);
+  const lastReportedViewRef = (0, import_react10.useRef)({ region: -1, scale: 0 });
+  (0, import_react10.useEffect)(() => {
+    const dialog = dialogRef.current;
+    const sync = () => setFullscreen(document.fullscreenElement === dialog);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  (0, import_react10.useEffect)(() => {
+    if (!fullscreenNotice) return;
+    const timer = setTimeout(() => setFullscreenNotice(""), 4200);
+    return () => clearTimeout(timer);
+  }, [fullscreenNotice]);
+  const toggleFullscreen = async () => {
+    const dialog = dialogRef.current;
+    if (!dialog || fullscreenPending.current) return;
+    const exiting = document.fullscreenElement === dialog;
+    fullscreenPending.current = true;
+    setFullscreenNotice("");
+    try {
+      if (exiting) await document.exitFullscreen();
+      else await dialog.requestFullscreen({ navigationUI: "hide" });
+    } catch {
+      setFullscreenNotice(exiting ? "board.exitFullscreenHint" : "board.fullscreenHint");
+    } finally {
+      fullscreenPending.current = false;
+    }
+  };
+  const commit = (0, import_react10.useCallback)(async (ops, undoOps, redoOps) => {
     try {
       await client.mutate(ops);
       if (Array.isArray(undoOps) && undoOps.length > 0) {
@@ -4075,7 +4313,7 @@ function WhiteboardOverlay({
       return false;
     }
   }, [client]);
-  const undo = (0, import_react9.useCallback)(async () => {
+  const undo = (0, import_react10.useCallback)(async () => {
     const entry = historyRef.current.undo.pop();
     if (!entry) return;
     try {
@@ -4088,7 +4326,7 @@ function WhiteboardOverlay({
       historyRef.current.undo.push(entry);
     }
   }, [client]);
-  const redo = (0, import_react9.useCallback)(async () => {
+  const redo = (0, import_react10.useCallback)(async () => {
     const entry = historyRef.current.redo.pop();
     if (!entry) return;
     try {
@@ -4101,7 +4339,7 @@ function WhiteboardOverlay({
       historyRef.current.redo.push(entry);
     }
   }, [client]);
-  const deleteSelection = (0, import_react9.useCallback)(async () => {
+  const deleteSelection = (0, import_react10.useCallback)(async () => {
     if (selection.length === 0) return;
     const ids = [...selection];
     const wanted = new Set(ids);
@@ -4115,7 +4353,7 @@ function WhiteboardOverlay({
       [{ type: "delete", ids }]
     );
   }, [board, commit, editingId, selection]);
-  const refreshVoiceConfig = (0, import_react9.useCallback)(async () => {
+  const refreshVoiceConfig = (0, import_react10.useCallback)(async () => {
     try {
       const config = await client.call("voice.config.get", {});
       setVoiceConfig(config);
@@ -4124,7 +4362,7 @@ function WhiteboardOverlay({
       return null;
     }
   }, [client]);
-  const refreshMemory = (0, import_react9.useCallback)(async () => {
+  const refreshMemory = (0, import_react10.useCallback)(async () => {
     try {
       const value = await client.call("memory.get", { sessionId: client.sessionId });
       setMemory(value);
@@ -4135,12 +4373,12 @@ function WhiteboardOverlay({
       return null;
     }
   }, [client]);
-  const handleViewChange = (0, import_react9.useCallback)((view) => {
+  const handleViewChange = (0, import_react10.useCallback)((view) => {
     if (!view || !Number.isFinite(view.cx) || !Number.isFinite(view.cy)) return;
     client.boardView = view;
     const last = lastReportedViewRef.current;
-    if (last && Math.abs((last.cx ?? 0) - view.cx) < 1 && Math.abs((last.cy ?? 0) - view.cy) < 1 && Math.abs((last.width ?? 0) - (view.width ?? 0)) < 1 && Math.abs((last.height ?? 0) - (view.height ?? 0)) < 1) return;
     if (viewReportTimerRef.current) clearTimeout(viewReportTimerRef.current);
+    if (last && Math.abs((last.cx ?? 0) - view.cx) < 1 && Math.abs((last.cy ?? 0) - view.cy) < 1 && Math.abs((last.width ?? 0) - (view.width ?? 0)) < 1 && Math.abs((last.height ?? 0) - (view.height ?? 0)) < 1) return;
     viewReportTimerRef.current = setTimeout(() => {
       viewReportTimerRef.current = null;
       lastReportedViewRef.current = view;
@@ -4155,14 +4393,14 @@ function WhiteboardOverlay({
       });
     }, last.region === -1 ? 0 : 160);
   }, [client]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     const frame = requestAnimationFrame(() => {
       void client.call("selection.set", { sessionId: client.sessionId, ids: selection.slice(0, 12) }).catch(() => {
       });
     });
     return () => cancelAnimationFrame(frame);
   }, [client, selection]);
-  const focusBlank = (0, import_react9.useCallback)(() => {
+  const focusBlank = (0, import_react10.useCallback)(() => {
     canvasRef.current?.focusBlank?.();
   }, []);
   const advance = async (hint = false) => {
@@ -4183,7 +4421,7 @@ function WhiteboardOverlay({
       setAdvancing(false);
     }
   };
-  const handleInterrupt = (0, import_react9.useCallback)(async () => {
+  const handleInterrupt = (0, import_react10.useCallback)(async () => {
     if (interruptingRef.current) return;
     interruptingRef.current = true;
     setInterrupting(true);
@@ -4200,7 +4438,7 @@ function WhiteboardOverlay({
       setInterrupting(false);
     }
   }, [client, t]);
-  (0, import_react9.useEffect)(() => () => {
+  (0, import_react10.useEffect)(() => () => {
     if (viewReportTimerRef.current) clearTimeout(viewReportTimerRef.current);
   }, []);
   const closeVoiceSettings = () => {
@@ -4231,7 +4469,7 @@ function WhiteboardOverlay({
     } catch {
     }
   };
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     previousFocusRef.current = document.activeElement;
     const dialog = dialogRef.current;
     dialog?.focus({ preventScroll: true });
@@ -4261,7 +4499,7 @@ function WhiteboardOverlay({
       }
     };
   }, [refreshVoiceConfig]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     const ids = new Set((board?.elements ?? []).map((element) => element.id));
     setSelection((previous) => {
       const next = previous.filter((id) => ids.has(id));
@@ -4269,7 +4507,7 @@ function WhiteboardOverlay({
     });
     if (editingId && !ids.has(editingId)) setEditingId(null);
   }, [board?.revision]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (editingTitle) {
       const frame = requestAnimationFrame(() => {
         titleInputRef.current?.focus({ preventScroll: true });
@@ -4279,12 +4517,12 @@ function WhiteboardOverlay({
     }
     return void 0;
   }, [editingTitle]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (!confirmClear) return void 0;
     clearTimerRef.current = setTimeout(() => setConfirmClear(false), 3200);
     return () => clearTimeout(clearTimerRef.current);
   }, [confirmClear]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (!showMemory) return void 0;
     void refreshMemory();
     const timer = setInterval(() => {
@@ -4309,7 +4547,7 @@ function WhiteboardOverlay({
     const undos = [];
     const redos = [];
     for (const element of board.elements) {
-      if (!wanted.has(element.id) || element.color === next) continue;
+      if (!wanted.has(element.id) || element.color === next || element.type === "figure") continue;
       ops.push({ type: "update", id: element.id, patch: { color: next } });
       undos.push({ type: "update", id: element.id, patch: { color: element.color } });
       redos.push({ type: "update", id: element.id, patch: { color: next } });
@@ -4351,9 +4589,9 @@ function WhiteboardOverlay({
       [{ type: "set_title", title: next }]
     );
   };
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     const onKeyDown = (event) => {
-      if (exportSnapshot) return;
+      if (exportSnapshot || event.defaultPrevented || event.isComposing) return;
       const target = event.target;
       if (showSettings && event.key === "Escape") {
         event.preventDefault();
@@ -4363,6 +4601,11 @@ function WhiteboardOverlay({
       if (showMemory && event.key === "Escape") {
         event.preventDefault();
         closeMemory();
+        return;
+      }
+      if (event.key === "Escape" && (fullscreen || event.repeat)) {
+        event.preventDefault();
+        if (!event.repeat && document.fullscreenElement === dialogRef.current) void toggleFullscreen();
         return;
       }
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -4410,6 +4653,11 @@ function WhiteboardOverlay({
         return;
       }
       if (modifier || event.altKey) return;
+      if (event.key.toLowerCase() === "f" && !event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat) void toggleFullscreen();
+        return;
+      }
       const matched = TOOLS.find((item) => item.key === event.key.toLowerCase());
       if (matched) {
         event.preventDefault();
@@ -4419,10 +4667,14 @@ function WhiteboardOverlay({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+  const progress = useActivityPhase(client, live, running, interrupting);
   if (!board) return null;
-  const preview = live?.preview?.revision === board.revision ? live.preview : null;
+  const { activity } = client.state;
+  const pending = activity && activity.stage !== "active";
+  const visibleLive = pending ? { phase: "thinking", lastUserMessage: activity.text } : live;
+  const preview = visibleLive?.preview?.revision === board.revision ? visibleLive.preview : null;
   const isEmpty = board.elements.length === 0;
-  const showNext = live?.reading || !running && client.sendPrompt && (live?.question || live?.paused || board.elements.at(-1)?.lesson);
+  const showNext = !pending && (live?.reading || !running && client.sendPrompt && (live?.question || live?.paused || board.elements.at(-1)?.lesson));
   const history = historyRef.current;
   const selectedColors = selection.length > 0 ? [...new Set(board.elements.filter((element) => selection.includes(element.id)).map((element) => element.color))] : [];
   const activeColor = selectedColors.length === 1 ? selectedColors[0] : color;
@@ -4447,271 +4699,276 @@ function WhiteboardOverlay({
       savedAtLabel = "";
     }
   }
+  const fullscreenLabel = t(fullscreen ? "board.exitFullscreen" : "board.fullscreen");
   return (0, import_react_dom.createPortal)(
-    /* @__PURE__ */ (0, import_react9.createElement)(
-      "div",
+    /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-overlay" }, /* @__PURE__ */ (0, import_react10.createElement)(
+      "section",
       {
-        className: "dsh-wb-overlay",
-        onMouseDown: (event) => {
-          if (event.target === event.currentTarget) onClose();
-        }
+        ref: dialogRef,
+        className: "dsh-wb-dialog",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": t("board.aria"),
+        tabIndex: -1
       },
-      /* @__PURE__ */ (0, import_react9.createElement)(
-        "section",
+      /* @__PURE__ */ (0, import_react10.createElement)("header", { className: "dsh-wb-header" }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-heading" }, /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-brand-mark" }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "board", size: 18, strokeWidth: 1.9 })), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-heading-copy" }, editingTitle ? /* @__PURE__ */ (0, import_react10.createElement)(
+        "input",
         {
-          ref: dialogRef,
-          className: "dsh-wb-dialog",
-          role: "dialog",
-          "aria-modal": "true",
-          "aria-label": t("board.aria"),
-          tabIndex: -1
+          ref: titleInputRef,
+          className: "dsh-wb-title-input",
+          value: titleDraft,
+          maxLength: 80,
+          "aria-label": t("board.title.placeholder"),
+          onChange: (event) => setTitleDraft(event.target.value.slice(0, 80)),
+          onBlur: () => {
+            void commitTitle();
+          },
+          onKeyDown: (event) => {
+            event.stopPropagation();
+            if (event.key === "Enter") {
+              event.preventDefault();
+              titleInputRef.current?.blur();
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              setTitleDraft(board.title);
+              setEditingTitle(false);
+            }
+          }
+        }
+      ) : /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-title-btn",
+          onClick: startTitleEdit,
+          "aria-label": t("board.title.aria"),
+          title: t("board.title.aria")
         },
-        /* @__PURE__ */ (0, import_react9.createElement)("header", { className: "dsh-wb-header" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-heading" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-brand-mark" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "board", size: 18, strokeWidth: 1.9 })), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-heading-copy" }, editingTitle ? /* @__PURE__ */ (0, import_react9.createElement)(
-          "input",
-          {
-            ref: titleInputRef,
-            className: "dsh-wb-title-input",
-            value: titleDraft,
-            maxLength: 80,
-            "aria-label": t("board.title.placeholder"),
-            onChange: (event) => setTitleDraft(event.target.value.slice(0, 80)),
-            onBlur: () => {
-              void commitTitle();
-            },
-            onKeyDown: (event) => {
-              event.stopPropagation();
-              if (event.key === "Enter") {
-                event.preventDefault();
-                titleInputRef.current?.blur();
-              }
-              if (event.key === "Escape") {
-                event.preventDefault();
-                setTitleDraft(board.title);
-                setEditingTitle(false);
-              }
-            }
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, board.title || t("board.aria")),
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "pen", size: 13 })
+      ), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-heading-meta" }, /* @__PURE__ */ (0, import_react10.createElement)("span", { className: `dsh-wb-live-badge ${headerBadgeKind}` }, headerBadgeKind === "is-agent" ? /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "sparkle", size: 12 }) : headerBadgeKind === "is-error" ? /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "close", size: 12 }) : /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-dot" }), headerBadge), /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-rev" }, t("board.sync.rev").replace("{rev}", String(board.revision)))))), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-header-actions" }, /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-header-btn dsh-wb-export-trigger",
+          disabled: isEmpty || syncing,
+          title: t("export.title"),
+          "aria-label": t("export.title"),
+          "aria-haspopup": "dialog",
+          onClick: () => setExportSnapshot({ board, selection, view: client.boardView })
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "download", size: 16 }),
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("export.open"))
+      ), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: `dsh-wb-header-btn dsh-wb-memory-btn ${showMemory ? "is-active" : ""}`,
+          onClick: showMemory ? closeMemory : openMemory,
+          "aria-label": t("memory.open"),
+          "aria-expanded": showMemory,
+          "aria-controls": "dsh-wb-memory-panel",
+          title: t("memory.open")
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "memory", size: 15 }),
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("memory.title"))
+      ), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-history", role: "group", "aria-label": t("board.history") }, /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-icon-btn",
+          onClick: () => {
+            void undo();
+          },
+          disabled: history.undo.length === 0,
+          "aria-label": t("board.undo"),
+          title: `${t("board.undo")} \xB7 \u2318Z`
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "undo", size: 18 })
+      ), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-icon-btn",
+          onClick: () => {
+            void redo();
+          },
+          disabled: history.redo.length === 0,
+          "aria-label": t("board.redo"),
+          title: `${t("board.redo")} \xB7 \u21E7\u2318Z`
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "redo", size: 18 })
+      )), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-header-btn dsh-wb-fullscreen-btn",
+          onClick: toggleFullscreen,
+          "aria-label": fullscreenLabel,
+          "aria-keyshortcuts": "F",
+          title: `${fullscreenLabel} \xB7 F`
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: fullscreen ? "shrink" : "expand", size: 16 }),
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, fullscreenLabel)
+      ), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", className: "dsh-wb-icon-btn dsh-wb-close-btn", onClick: onClose, "aria-label": t("board.close"), title: t("board.close") }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "close", size: 19 })))),
+      /* @__PURE__ */ (0, import_react10.createElement)(
+        LiveTeacher,
+        {
+          t,
+          live: visibleLive,
+          progress,
+          client,
+          preview,
+          onAdvance: showNext ? () => advance() : null,
+          advancing,
+          running,
+          expanded: liveExpanded,
+          onToggle: () => setLiveExpanded((value) => !value),
+          onInterrupt: () => {
+            void handleInterrupt();
+          },
+          interrupting,
+          error: liveActionError
+        }
+      ),
+      /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-body", onPointerDown: () => setLiveExpanded(false) }, fullscreenNotice && /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-fullscreen-notice", role: "status" }, t(fullscreenNotice)), /* @__PURE__ */ (0, import_react10.createElement)("aside", { className: "dsh-wb-toolbar", role: "toolbar", "aria-label": t("board.toolbar.aria"), "aria-orientation": "vertical" }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-tool-list" }, TOOLS.map((item) => /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          key: item.id,
+          type: "button",
+          className: `dsh-wb-tool ${tool === item.id ? "is-active" : ""}`,
+          "aria-pressed": tool === item.id,
+          "aria-label": `${t(item.labelKey)} (${item.key.toUpperCase()})`,
+          title: `${t(item.labelKey)} \xB7 ${item.key.toUpperCase()}`,
+          onClick: () => handleToolChange(item.id)
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: item.icon, size: 18 })
+      ))), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-colors", role: "group", "aria-label": t("board.colors.aria") }, COLOR_KEYS.map((key) => /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          key,
+          type: "button",
+          className: `dsh-wb-color ${activeColor === key ? "is-active" : ""}`,
+          style: { "--wb-swatch": PALETTE[key].hex },
+          "aria-pressed": activeColor === key,
+          "aria-label": t(PALETTE[key].labelKey),
+          title: t(PALETTE[key].labelKey),
+          onClick: () => {
+            void handleColorChange(key);
           }
-        ) : /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "dsh-wb-title-btn",
-            onClick: startTitleEdit,
-            "aria-label": t("board.title.aria"),
-            title: t("board.title.aria")
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null)
+      ))), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-toolbar-actions" }, /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-tool dsh-wb-tool-danger",
+          onClick: () => {
+            void deleteSelection();
           },
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null, board.title || t("board.aria")),
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "pen", size: 13 })
-        ), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-heading-meta" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: `dsh-wb-live-badge ${headerBadgeKind}` }, headerBadgeKind === "is-agent" ? /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "sparkle", size: 12 }) : headerBadgeKind === "is-error" ? /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "close", size: 12 }) : /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-dot" }), headerBadge), /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-rev" }, t("board.sync.rev").replace("{rev}", String(board.revision)))))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-header-actions" }, /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "dsh-wb-header-btn dsh-wb-export-trigger",
-            disabled: isEmpty || syncing,
-            title: t("export.title"),
-            "aria-label": t("export.title"),
-            "aria-haspopup": "dialog",
-            onClick: () => setExportSnapshot({ board, selection, view: client.boardView })
+          disabled: selection.length === 0,
+          "aria-label": t("board.delete"),
+          title: t("board.delete")
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "trash", size: 18 })
+      ), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: `dsh-wb-clear-btn ${confirmClear ? "is-confirming" : ""}`,
+          onClick: () => {
+            void handleClear();
           },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "download", size: 16 }),
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("export.open"))
-        ), /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: `dsh-wb-header-btn dsh-wb-memory-btn ${showMemory ? "is-active" : ""}`,
-            onClick: showMemory ? closeMemory : openMemory,
-            "aria-label": t("memory.open"),
-            "aria-expanded": showMemory,
-            "aria-controls": "dsh-wb-memory-panel",
-            title: t("memory.open")
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "memory", size: 15 }),
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("memory.title"))
-        ), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-history", role: "group", "aria-label": t("board.history") }, /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "dsh-wb-icon-btn",
-            onClick: () => {
-              void undo();
-            },
-            disabled: history.undo.length === 0,
-            "aria-label": t("board.undo"),
-            title: `${t("board.undo")} \xB7 \u2318Z`
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "undo", size: 18 })
-        ), /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "dsh-wb-icon-btn",
-            onClick: () => {
-              void redo();
-            },
-            disabled: history.redo.length === 0,
-            "aria-label": t("board.redo"),
-            title: `${t("board.redo")} \xB7 \u21E7\u2318Z`
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "redo", size: 18 })
-        )), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-icon-btn dsh-wb-close-btn", onClick: onClose, "aria-label": t("board.close"), title: t("board.close") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "close", size: 19 })))),
-        /* @__PURE__ */ (0, import_react9.createElement)(
-          LiveTeacher,
-          {
-            t,
-            live,
-            client,
-            preview,
-            onAdvance: showNext ? () => advance() : null,
-            advancing,
-            running,
-            expanded: liveExpanded,
-            onToggle: () => setLiveExpanded((value) => !value),
-            onInterrupt: () => {
-              void handleInterrupt();
-            },
-            interrupting,
-            error: liveActionError
+          disabled: isEmpty,
+          "aria-label": confirmClear ? t("board.confirmClear") : t("board.clear"),
+          title: t("board.clear")
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "eraser", size: 15 }),
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, confirmClear ? t("board.confirmClear") : t("board.clear"))
+      ))), /* @__PURE__ */ (0, import_react10.createElement)(
+        WhiteboardCanvas,
+        {
+          ref: canvasRef,
+          board,
+          preview,
+          onInk: (element, draft) => client.painted(element, draft),
+          t,
+          tool,
+          color,
+          selection,
+          setSelection,
+          editingId,
+          setEditingId,
+          onCommit: commit,
+          onToolChange: handleToolChange,
+          onZoomChange: setZoomScale,
+          onViewChange: handleViewChange
+        }
+      ), isEmpty && !preview && /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-empty", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-empty-orb" }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "sparkle", size: 24 })), /* @__PURE__ */ (0, import_react10.createElement)("h2", null, progress ? t("activity." + progress) : running ? t("live.prompt") : t("board.empty.title")), /* @__PURE__ */ (0, import_react10.createElement)("p", null, progress || running ? visibleLive?.lastUserMessage || t("live.thinkingHint") : t("board.empty.hint")), !progress && !running && /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-empty-kbd" }, t("board.empty.kbd"))), errorText && /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-errorbar", role: "alert" }, /* @__PURE__ */ (0, import_react10.createElement)("span", null, errorText), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            if (client.state.error) client.retry();
+            else client.clearLastError();
           }
-        ),
-        /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-body", onPointerDown: () => setLiveExpanded(false) }, /* @__PURE__ */ (0, import_react9.createElement)("aside", { className: "dsh-wb-toolbar", role: "toolbar", "aria-label": t("board.toolbar.aria"), "aria-orientation": "vertical" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-tool-list" }, TOOLS.map((item) => /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            key: item.id,
-            type: "button",
-            className: `dsh-wb-tool ${tool === item.id ? "is-active" : ""}`,
-            "aria-pressed": tool === item.id,
-            "aria-label": `${t(item.labelKey)} (${item.key.toUpperCase()})`,
-            title: `${t(item.labelKey)} \xB7 ${item.key.toUpperCase()}`,
-            onClick: () => handleToolChange(item.id)
+        },
+        client.state.error ? t("board.retry") : t("board.dismiss")
+      )), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: `dsh-wb-sync-chip is-${syncing ? "syncing" : syncError ? "error" : "synced"}`, title: errorText || "" }, /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react10.createElement)("span", null, syncLabel)), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-blank-nav", role: "group", "aria-label": t("canvas.nav") }, progress && /* @__PURE__ */ (0, import_react10.createElement)(BoardActivity, { key: activity.id, activity, phase: progress, t }), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "dsh-wb-blank-btn",
+          onClick: focusBlank,
+          title: t("canvas.blankHint")
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "plus", size: 14 }),
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("canvas.blank"))
+      )), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-zoomer", role: "group", "aria-label": t("board.fit") }, /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomOut(), "aria-label": t("board.zoomOut"), title: t("board.zoomOut") }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "minus", size: 15 })), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", className: "dsh-wb-zoom-value", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, Math.round(zoomScale * 100), "%"), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomIn(), "aria-label": t("board.zoomIn"), title: t("board.zoomIn") }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "plus", size: 15 })), /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-zoomer-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "fit", size: 15 }))), showMemory && /* @__PURE__ */ (0, import_react10.createElement)("aside", { id: "dsh-wb-memory-panel", className: "dsh-wb-memory-panel", "aria-label": t("memory.title") }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react10.createElement)("div", null, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("memory.title")), /* @__PURE__ */ (0, import_react10.createElement)("h2", null, t("memory.snapshotTitle"))), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: closeMemory, "aria-label": t("memory.close"), title: t("memory.close") }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-memory-body" }, memory ? /* @__PURE__ */ (0, import_react10.createElement)(import_react10.Fragment, null, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: `dsh-wb-memory-save ${memory.persisted ? "is-saved" : "is-fresh"}` }, /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react10.createElement)("span", null, memory.persisted ? t("memory.persisted") : t("memory.notPersisted"))), /* @__PURE__ */ (0, import_react10.createElement)("p", { className: "dsh-wb-memory-intro" }, t("memory.subtitle")), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-memory-meta" }, /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("memory.meta").replace("{rev}", String(memory.revision)).replace("{count}", String(memory.elementCount)).replace("{time}", savedAtLabel)), /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("memory.turn").replace("{turn}", String(memory.turn)))), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-memory-path" }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-memory-label" }, t("memory.path")), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-memory-path-row" }, /* @__PURE__ */ (0, import_react10.createElement)("code", null, memory.storagePath), /* @__PURE__ */ (0, import_react10.createElement)(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            void copyMemoryPath();
           },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: item.icon, size: 18 })
-        ))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-colors", role: "group", "aria-label": t("board.colors.aria") }, COLOR_KEYS.map((key) => /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            key,
-            type: "button",
-            className: `dsh-wb-color ${activeColor === key ? "is-active" : ""}`,
-            style: { "--wb-swatch": PALETTE[key].hex },
-            "aria-pressed": activeColor === key,
-            "aria-label": t(PALETTE[key].labelKey),
-            title: t(PALETTE[key].labelKey),
-            onClick: () => {
-              void handleColorChange(key);
-            }
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null)
-        ))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-toolbar-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-toolbar-actions" }, /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "dsh-wb-tool dsh-wb-tool-danger",
-            onClick: () => {
-              void deleteSelection();
-            },
-            disabled: selection.length === 0,
-            "aria-label": t("board.delete"),
-            title: t("board.delete")
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "trash", size: 18 })
-        ), /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: `dsh-wb-clear-btn ${confirmClear ? "is-confirming" : ""}`,
-            onClick: () => {
-              void handleClear();
-            },
-            disabled: isEmpty,
-            "aria-label": confirmClear ? t("board.confirmClear") : t("board.clear"),
-            title: t("board.clear")
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "eraser", size: 15 }),
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null, confirmClear ? t("board.confirmClear") : t("board.clear"))
-        ))), /* @__PURE__ */ (0, import_react9.createElement)(
-          WhiteboardCanvas,
-          {
-            ref: canvasRef,
-            board,
-            preview,
-            onInk: (element, draft) => client.painted(element, draft),
-            t,
-            tool,
-            color,
-            selection,
-            setSelection,
-            editingId,
-            setEditingId,
-            onCommit: commit,
-            onToolChange: handleToolChange,
-            onZoomChange: setZoomScale,
-            onViewChange: handleViewChange
+          "aria-label": memoryCopied ? t("memory.copied") : t("memory.copyPath"),
+          title: memoryCopied ? t("memory.copied") : t("memory.copyPath")
+        },
+        /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: memoryCopied ? "check" : "copy", size: 13 }),
+        /* @__PURE__ */ (0, import_react10.createElement)("span", null, memoryCopied ? t("memory.copied") : t("memory.copyPath"))
+      ))), /* @__PURE__ */ (0, import_react10.createElement)("p", { className: "dsh-wb-memory-help" }, t("memory.snapshotHelp")), /* @__PURE__ */ (0, import_react10.createElement)("pre", { className: "dsh-wb-memory-snapshot" }, memory.snapshot || t("memory.emptySnapshot")), /* @__PURE__ */ (0, import_react10.createElement)("p", { className: "dsh-wb-fineprint" }, t("memory.sessionPersistenceNote"))) : memoryError ? /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-notice is-error" }, t("memory.error"), "\uFF1A", memoryError) : /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-memory-loading" }, t("memory.loading")))), showSettings && /* @__PURE__ */ (0, import_react10.createElement)(
+        VoiceSettings,
+        {
+          t,
+          client,
+          config: voiceConfig || DEFAULT_VOICE_CONFIG,
+          onConfig: setVoiceConfig,
+          onClose: closeVoiceSettings
+        }
+      )),
+      /* @__PURE__ */ (0, import_react10.createElement)("footer", { onFocus: () => setLiveExpanded(false), className: "dsh-wb-dock", "aria-label": t("composer.dock") }, visibleLive?.question && !visibleLive.paused && /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-question" }, /* @__PURE__ */ (0, import_react10.createElement)("strong", null, t("live.try")), /* @__PURE__ */ (0, import_react10.createElement)("span", { role: "status" }, live.question), client.sendPrompt && /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", className: "dsh-wb-live-toggle", disabled: advancing, onClick: () => advance(true) }, t("live.hint"))), /* @__PURE__ */ (0, import_react10.createElement)(
+        VoiceConsole,
+        {
+          t,
+          client,
+          sessionId: client.sessionId,
+          config: voiceConfig,
+          setConfig: setVoiceConfig,
+          autoSpeak,
+          running,
+          submitTranscriptRef: transcriptSubmitRef,
+          inputActions,
+          useInput,
+          onOpenSettings: () => {
+            setShowMemory(false);
+            setShowSettings(true);
+            if (!voiceConfig) void refreshVoiceConfig();
           }
-        ), isEmpty && !preview && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-empty", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-empty-orb" }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "sparkle", size: 24 })), /* @__PURE__ */ (0, import_react9.createElement)("h2", null, running ? t("live.prompt") : t("board.empty.title")), /* @__PURE__ */ (0, import_react9.createElement)("p", null, running ? live?.lastUserMessage || t("live.thinkingHint") : t("board.empty.hint")), !running && /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-empty-kbd" }, t("board.empty.kbd"))), errorText && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-errorbar", role: "alert" }, /* @__PURE__ */ (0, import_react9.createElement)("span", null, errorText), /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            onClick: () => {
-              if (client.state.error) client.retry();
-              else client.clearLastError();
-            }
-          },
-          client.state.error ? t("board.retry") : t("board.dismiss")
-        )), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: `dsh-wb-sync-chip is-${syncing ? "syncing" : syncError ? "error" : "synced"}`, title: errorText || "" }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react9.createElement)("span", null, syncLabel)), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-blank-nav", role: "group", "aria-label": t("canvas.nav") }, /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "dsh-wb-blank-btn",
-            onClick: focusBlank,
-            title: t("canvas.blankHint")
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "plus", size: 14 }),
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("canvas.blank"))
-        )), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-zoomer", role: "group", "aria-label": t("board.fit") }, /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomOut(), "aria-label": t("board.zoomOut"), title: t("board.zoomOut") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "minus", size: 15 })), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-zoom-value", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, Math.round(zoomScale * 100), "%"), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => canvasRef.current?.zoomIn(), "aria-label": t("board.zoomIn"), title: t("board.zoomIn") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "plus", size: 15 })), /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-zoomer-divider", "aria-hidden": "true" }), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", onClick: () => canvasRef.current?.fit(), "aria-label": t("board.fit"), title: t("board.fit") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "fit", size: 15 }))), showMemory && /* @__PURE__ */ (0, import_react9.createElement)("aside", { id: "dsh-wb-memory-panel", className: "dsh-wb-memory-panel", "aria-label": t("memory.title") }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-settings-head" }, /* @__PURE__ */ (0, import_react9.createElement)("div", null, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-settings-kicker" }, t("memory.title")), /* @__PURE__ */ (0, import_react9.createElement)("h2", null, t("memory.snapshotTitle"))), /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-icon-btn", onClick: closeMemory, "aria-label": t("memory.close"), title: t("memory.close") }, /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: "close", size: 17 }))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-body" }, memory ? /* @__PURE__ */ (0, import_react9.createElement)(import_react9.Fragment, null, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: `dsh-wb-memory-save ${memory.persisted ? "is-saved" : "is-fresh"}` }, /* @__PURE__ */ (0, import_react9.createElement)("span", { className: "dsh-wb-dot" }), /* @__PURE__ */ (0, import_react9.createElement)("span", null, memory.persisted ? t("memory.persisted") : t("memory.notPersisted"))), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-memory-intro" }, t("memory.subtitle")), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-meta" }, /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("memory.meta").replace("{rev}", String(memory.revision)).replace("{count}", String(memory.elementCount)).replace("{time}", savedAtLabel)), /* @__PURE__ */ (0, import_react9.createElement)("span", null, t("memory.turn").replace("{turn}", String(memory.turn)))), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-path" }, /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-label" }, t("memory.path")), /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-path-row" }, /* @__PURE__ */ (0, import_react9.createElement)("code", null, memory.storagePath), /* @__PURE__ */ (0, import_react9.createElement)(
-          "button",
-          {
-            type: "button",
-            onClick: () => {
-              void copyMemoryPath();
-            },
-            "aria-label": memoryCopied ? t("memory.copied") : t("memory.copyPath"),
-            title: memoryCopied ? t("memory.copied") : t("memory.copyPath")
-          },
-          /* @__PURE__ */ (0, import_react9.createElement)(Icon, { name: memoryCopied ? "check" : "copy", size: 13 }),
-          /* @__PURE__ */ (0, import_react9.createElement)("span", null, memoryCopied ? t("memory.copied") : t("memory.copyPath"))
-        ))), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-memory-help" }, t("memory.snapshotHelp")), /* @__PURE__ */ (0, import_react9.createElement)("pre", { className: "dsh-wb-memory-snapshot" }, memory.snapshot || t("memory.emptySnapshot")), /* @__PURE__ */ (0, import_react9.createElement)("p", { className: "dsh-wb-fineprint" }, t("memory.sessionPersistenceNote"))) : memoryError ? /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-notice is-error" }, t("memory.error"), "\uFF1A", memoryError) : /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-memory-loading" }, t("memory.loading")))), showSettings && /* @__PURE__ */ (0, import_react9.createElement)(
-          VoiceSettings,
-          {
-            t,
-            client,
-            config: voiceConfig || DEFAULT_VOICE_CONFIG,
-            onConfig: setVoiceConfig,
-            onClose: closeVoiceSettings
-          }
-        )),
-        /* @__PURE__ */ (0, import_react9.createElement)("footer", { onFocus: () => setLiveExpanded(false), className: "dsh-wb-dock", "aria-label": t("composer.dock") }, live?.question && !live.paused && /* @__PURE__ */ (0, import_react9.createElement)("div", { className: "dsh-wb-question" }, /* @__PURE__ */ (0, import_react9.createElement)("strong", null, t("live.try")), /* @__PURE__ */ (0, import_react9.createElement)("span", { role: "status" }, live.question), client.sendPrompt && /* @__PURE__ */ (0, import_react9.createElement)("button", { type: "button", className: "dsh-wb-live-toggle", disabled: advancing, onClick: () => advance(true) }, t("live.hint"))), /* @__PURE__ */ (0, import_react9.createElement)(
-          VoiceConsole,
-          {
-            t,
-            client,
-            sessionId: client.sessionId,
-            config: voiceConfig,
-            setConfig: setVoiceConfig,
-            autoSpeak,
-            running,
-            submitTranscriptRef: transcriptSubmitRef,
-            inputActions,
-            useInput,
-            onOpenSettings: () => {
-              setShowMemory(false);
-              setShowSettings(true);
-              if (!voiceConfig) void refreshVoiceConfig();
-            }
-          }
-        )),
-        exportSnapshot && /* @__PURE__ */ (0, import_react9.createElement)(BoardExport, { ...exportSnapshot, t, fileActions, onClose: () => setExportSnapshot(null) })
-      )
-    ),
+        }
+      )),
+      exportSnapshot && /* @__PURE__ */ (0, import_react10.createElement)(BoardExport, { ...exportSnapshot, t, fileActions, onClose: () => setExportSnapshot(null) })
+    )),
     document.body
   );
 }
@@ -4831,13 +5088,7 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   position: fixed;
   inset: 0;
   z-index: 2200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.46);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-app-region: no-drag;
   color: var(--dsw-alias-label-primary, #111827);
   font-family: inherit;
   font-size: 13px;
@@ -4846,18 +5097,13 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 .dsh-wb-dialog {
-  width: min(1480px, calc(100vw - 32px));
-  height: min(920px, calc(100vh - 32px));
-  height: min(920px, calc(100dvh - 32px));
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2, #cbd5e1) 72%, transparent);
   background: var(--dsw-alias-bg-base, #f8fafc);
-  box-shadow: 0 28px 90px rgba(15, 23, 42, 0.30), 0 2px 10px rgba(15, 23, 42, 0.14);
   outline: none;
-  animation: dsh-wb-dialog-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dsh-wb-header {
@@ -4870,6 +5116,82 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   padding: 0 14px 0 18px;
   border-bottom: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
   background: var(--dsw-alias-bg-layer-1, #ffffff);
+}
+
+/* Harness draws the desktop window buttons over its content. Keep the
+   remaining header draggable without intercepting buttons or text input. */
+html[data-platform="darwin"]:not([data-fullscreen]) .dsh-wb-dialog:not(:fullscreen) .dsh-wb-header {
+  padding-left: 92px;
+  -webkit-app-region: drag;
+}
+html[data-windows-titlebar]:not([data-fullscreen]) .dsh-wb-dialog:not(:fullscreen) .dsh-wb-header {
+  padding-right: max(158px, calc(100vw - env(titlebar-area-width, 100vw) + 12px));
+  -webkit-app-region: drag;
+}
+.dsh-wb-header :is(button, input, .dsh-wb-header-actions) {
+  -webkit-app-region: no-drag;
+}
+.dsh-wb-dialog:fullscreen .dsh-wb-header {
+  flex-basis: 46px;
+  height: 46px;
+}
+.dsh-wb-dialog:fullscreen .dsh-wb-heading-meta {
+  display: none;
+}
+/* On wide screens the live narration fits between the title and actions. */
+@media (min-width: 1200px) {
+  .dsh-wb-dialog:fullscreen {
+    display: grid;
+    grid-template-columns: minmax(150px, 17%) minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: var(--dsw-alias-bg-layer-1, #ffffff);
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-header { display: contents; }
+  .dsh-wb-dialog:fullscreen .dsh-wb-heading {
+    align-self: center;
+    padding: 0 12px 0 16px;
+  }
+  .dsh-wb-dialog:fullscreen :is(.dsh-wb-title-btn, .dsh-wb-title-input) {
+    max-width: 100%;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-live {
+    grid-area: 1 / 2;
+    align-self: center;
+    min-width: 0;
+    background: none;
+    border-bottom: 0;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-live-bar {
+    min-height: 52px;
+    padding: 6px 12px;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-live-say {
+    -webkit-line-clamp: 1;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-header-actions {
+    align-self: center;
+    padding: 0 14px 0 12px;
+    border-left: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
+  }
+  .dsh-wb-dialog:fullscreen :is(.dsh-wb-body, .dsh-wb-dock) { grid-column: 1 / -1; }
+  .dsh-wb-dialog:fullscreen .dsh-wb-body {
+    border-top: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
+  }
+}
+.dsh-wb-fullscreen-notice {
+  position: absolute;
+  z-index: 35;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: var(--dsw-alias-label-primary, #111827);
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: 0 3px 16px #0f172a24;
+  pointer-events: none;
 }
 
 .dsh-wb-heading {
@@ -5896,10 +6218,72 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 408px);
+  pointer-events: none;
 }
 
+/* Share the existing navigation strip. Neither the canvas viewport nor the
+   composer should move when the next question starts or finishes. */
+.dsh-wb-activity {
+  --activity-accent: var(--dsw-alias-state-business-primary, #3266ce);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 510px;
+  height: 38px;
+  padding: 0 14px;
+  gap: 9px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--activity-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--activity-accent) 5%, var(--dsw-alias-bg-layer-1, #fff));
+  color: var(--activity-accent);
+  box-shadow: 0 3px 14px rgba(42, 81, 146, .11);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dsh-wb-activity[data-phase="reconnecting"],
+.dsh-wb-activity[data-phase="slowSend"],
+.dsh-wb-activity[data-phase="slowWait"] {
+  --activity-accent: var(--dsw-alias-state-warn-primary, #a56414);
+}
+.dsh-wb-activity strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.dsh-wb-activity-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.dsh-wb-activity-dots i {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: dsh-wb-thinking-dot 1.15s ease-in-out infinite;
+}
+.dsh-wb-activity-dots i:nth-child(2) { animation-delay: .14s; }
+.dsh-wb-activity-dots i:nth-child(3) { animation-delay: .28s; }
+@keyframes dsh-wb-thinking-dot {
+  0%, 58%, 100% { opacity: .38; transform: translateY(1px); }
+  28% { opacity: 1; transform: translateY(-3px); }
+}
+.dsh-wb-activity-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+}
+.dsh-wb-activity-text {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--activity-accent) 25%, transparent);
+  color: var(--dsw-alias-label-primary, #253451);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .dsh-wb-blank-btn {
+  pointer-events: auto;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -6942,11 +7326,6 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   to { opacity: 1; }
 }
 
-@keyframes dsh-wb-dialog-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.992); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 @keyframes dsh-wb-slide-in {
   from { opacity: 0; transform: translateX(10px); }
   to { opacity: 1; transform: translateX(0); }
@@ -6982,17 +7361,6 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 @media (max-width: 760px) {
-  .dsh-wb-overlay {
-    padding: 0;
-    background: rgba(15, 23, 42, 0.56);
-  }
-  .dsh-wb-dialog {
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    border-radius: 0;
-    border: 0;
-  }
   .dsh-wb-header {
     flex-basis: 54px;
     height: 54px;
@@ -7043,15 +7411,15 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
     gap: 8px;
   }
   .dsh-wb-heading-copy {
-    max-width: calc(100vw - 200px);
+    max-width: 100%;
   }
   .dsh-wb-title-btn {
-    max-width: 42vw;
+    max-width: 100%;
     font-size: 13.5px;
   }
   .dsh-wb-title-input {
     width: 190px;
-    max-width: 40vw;
+    max-width: 100%;
   }
   .dsh-wb-rev {
     display: none;
@@ -7195,8 +7563,11 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
   .dsh-wb-blank-nav {
     left: 10px;
     bottom: 12px;
+    max-width: calc(100% - 20px);
+    gap: 6px;
     transform: none;
   }
+  .dsh-wb-activity { font-size: 12px; height: 34px; padding: 0 10px; gap: 6px; }
   .dsh-wb-blank-btn {
     height: 34px;
     padding: 0 10px;
@@ -7256,6 +7627,10 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 @media (max-width: 520px) {
+  .dsh-wb-activity-text { display: none; }
+  .dsh-wb-brand-mark { display: none; }
+  .dsh-wb-heading-meta { overflow: hidden; }
+  .dsh-wb-header-actions { gap: 3px; }
   .dsh-wb-question {
     font-size: 14px;
     gap: 8px;
@@ -7311,6 +7686,8 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dsh-wb-activity-dots i { animation: none; }
+  .dsh-wb-overlay,
   .dsh-wb-overlay *,
   .dsh-wb-card {
     animation-duration: 0.001ms !important;
@@ -7561,7 +7938,7 @@ var styles_default = `/* Shared whiteboard plugin styles. Host-owned colors come
 `;
 
 // client/src/WhiteboardCard.jsx
-var WhiteboardUiBoundary = class extends import_react10.Component {
+var WhiteboardUiBoundary = class extends import_react11.Component {
   constructor(props) {
     super(props);
     this.state = { error: null };
@@ -7576,30 +7953,33 @@ var WhiteboardUiBoundary = class extends import_react10.Component {
     if (this.state.error) {
       const detail = String(this.state.error?.stack || this.state.error);
       const t = this.props.t ?? ((key) => key);
-      return /* @__PURE__ */ (0, import_react10.createElement)("div", { "data-dsh-wb-error-report": "", className: "dsh-wb-error-report", role: "alert" }, /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-error-report-head" }, /* @__PURE__ */ (0, import_react10.createElement)("strong", null, t("ui.error.title")), /* @__PURE__ */ (0, import_react10.createElement)("button", { type: "button", onClick: () => this.setState({ error: null }) }, t("ui.error.retry"))), /* @__PURE__ */ (0, import_react10.createElement)("p", null, t("ui.error.body")), /* @__PURE__ */ (0, import_react10.createElement)("details", null, /* @__PURE__ */ (0, import_react10.createElement)("summary", null, t("ui.error.details")), /* @__PURE__ */ (0, import_react10.createElement)("pre", null, detail)));
+      return /* @__PURE__ */ (0, import_react11.createElement)("div", { "data-dsh-wb-error-report": "", className: "dsh-wb-error-report", role: "alert" }, /* @__PURE__ */ (0, import_react11.createElement)("div", { className: "dsh-wb-error-report-head" }, /* @__PURE__ */ (0, import_react11.createElement)("strong", null, t("ui.error.title")), /* @__PURE__ */ (0, import_react11.createElement)("button", { type: "button", onClick: () => this.setState({ error: null }) }, t("ui.error.retry"))), /* @__PURE__ */ (0, import_react11.createElement)("p", null, t("ui.error.body")), /* @__PURE__ */ (0, import_react11.createElement)("details", null, /* @__PURE__ */ (0, import_react11.createElement)("summary", null, t("ui.error.details")), /* @__PURE__ */ (0, import_react11.createElement)("pre", null, detail)));
     }
     return this.props.children;
   }
 };
 function WhiteboardCard({ sessionId, client, t, inputActions, useInput, useSession, fileActions }) {
-  const snapshot = (0, import_react10.useSyncExternalStore)(client.subscribe, client.getSnapshot, client.getSnapshot);
+  const snapshot = (0, import_react11.useSyncExternalStore)(client.subscribe, client.getSnapshot, client.getSnapshot);
   const draft = useInput((state) => state.draft);
   const phase = useInput((state) => state.phase);
   const useSessionHook = typeof useSession === "function" ? useSession : (selector) => void 0;
   const sessionRunning = useSessionHook((state) => state?.running);
   const running = Boolean(sessionRunning || snapshot.live?.running) && !snapshot.live?.paused;
-  const triggerRef = (0, import_react10.useRef)(null);
-  const submitTranscriptRef = (0, import_react10.useRef)(null);
-  const pendingVoiceRef = (0, import_react10.useRef)([]);
-  const draftRef = (0, import_react10.useRef)(draft ?? "");
+  const triggerRef = (0, import_react11.useRef)(null);
+  const submitTranscriptRef = (0, import_react11.useRef)(null);
+  const pendingVoiceRef = (0, import_react11.useRef)([]);
+  const draftRef = (0, import_react11.useRef)(draft ?? "");
   draftRef.current = draft ?? "";
-  const runningRef = (0, import_react10.useRef)(running);
+  const runningRef = (0, import_react11.useRef)(running);
   runningRef.current = running;
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
     client.retain();
     return () => client.release();
   }, [client]);
-  (0, import_react10.useEffect)(() => {
+  (0, import_react11.useEffect)(() => {
+    client.observeSession(sessionRunning);
+  }, [client, sessionRunning]);
+  (0, import_react11.useEffect)(() => {
     if (phase !== "plain" || pendingVoiceRef.current.length === 0 || !inputActions) return;
     const combined = pendingVoiceRef.current.splice(0).join("\n");
     const current = draftRef.current;
@@ -7651,7 +8031,7 @@ ${clean}`);
   else subtitle = t("card.subtitle.blank");
   const action = connectionError ? t("board.retry") : t("card.open");
   const title = board?.title && board.title !== "\u5171\u4EAB\u767D\u677F" ? board.title : t("board.aria");
-  const hint = /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-hint" }, count > 0 && /* @__PURE__ */ (0, import_react10.createElement)(MiniPreview, { board }), /* @__PURE__ */ (0, import_react10.createElement)("strong", null, title), /* @__PURE__ */ (0, import_react10.createElement)("span", null, subtitle), connectionError && /* @__PURE__ */ (0, import_react10.createElement)("span", null, snapshot.error));
+  const hint = /* @__PURE__ */ (0, import_react11.createElement)("span", { className: "dsh-wb-card-hint" }, count > 0 && /* @__PURE__ */ (0, import_react11.createElement)(MiniPreview, { board }), /* @__PURE__ */ (0, import_react11.createElement)("strong", null, title), /* @__PURE__ */ (0, import_react11.createElement)("span", null, subtitle), connectionError && /* @__PURE__ */ (0, import_react11.createElement)("span", null, snapshot.error));
   const open = () => {
     if (loading) return;
     if (connectionError) {
@@ -7664,7 +8044,7 @@ ${clean}`);
     client.setOpen(false);
     triggerRef.current?.focus?.({ preventScroll: true });
   };
-  return /* @__PURE__ */ (0, import_react10.createElement)(WhiteboardUiBoundary, { t }, /* @__PURE__ */ (0, import_react10.createElement)("style", null, styles_default), /* @__PURE__ */ (0, import_react10.createElement)("div", { className: "dsh-wb-card-wrap", "data-dsh-whiteboard-card": "" }, /* @__PURE__ */ (0, import_react10.createElement)(
+  return /* @__PURE__ */ (0, import_react11.createElement)(WhiteboardUiBoundary, { t }, /* @__PURE__ */ (0, import_react11.createElement)("style", null, styles_default), /* @__PURE__ */ (0, import_react11.createElement)("div", { className: "dsh-wb-card-wrap", "data-dsh-whiteboard-card": "" }, /* @__PURE__ */ (0, import_react11.createElement)(
     import_client.Tooltip,
     {
       label: hint,
@@ -7675,7 +8055,7 @@ ${clean}`);
       maxWidth: 264,
       disabled: snapshot.open
     },
-    /* @__PURE__ */ (0, import_react10.createElement)(
+    /* @__PURE__ */ (0, import_react11.createElement)(
       "button",
       {
         ref: triggerRef,
@@ -7688,11 +8068,11 @@ ${clean}`);
         "aria-expanded": connectionError ? void 0 : snapshot.open,
         "aria-label": `${action} \xB7 ${title} \xB7 ${subtitle}`
       },
-      /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-mark", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react10.createElement)(Icon, { name: "board", size: 16, strokeWidth: 1.9 })),
-      /* @__PURE__ */ (0, import_react10.createElement)("span", null, t("card.title")),
-      offline ? /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-status" }, connectionError ? action : t("card.offline")) : count > 0 && /* @__PURE__ */ (0, import_react10.createElement)("span", { className: "dsh-wb-card-count" }, count)
+      /* @__PURE__ */ (0, import_react11.createElement)("span", { className: "dsh-wb-card-mark", "aria-hidden": "true" }, /* @__PURE__ */ (0, import_react11.createElement)(Icon, { name: "board", size: 16, strokeWidth: 1.9 })),
+      /* @__PURE__ */ (0, import_react11.createElement)("span", null, t("card.title")),
+      offline ? /* @__PURE__ */ (0, import_react11.createElement)("span", { className: "dsh-wb-card-status" }, connectionError ? action : t("card.offline")) : count > 0 && /* @__PURE__ */ (0, import_react11.createElement)("span", { className: "dsh-wb-card-count" }, count)
     )
-  )), snapshot.open && board && /* @__PURE__ */ (0, import_react10.createElement)(
+  )), snapshot.open && board && /* @__PURE__ */ (0, import_react11.createElement)(
     WhiteboardOverlay,
     {
       client,

@@ -44,6 +44,7 @@ export const DEFAULT_SIZES = {
 };
 
 export const SHAPE_LABELS = {
+  figure: '图表',
   text: '文字', sticky: '便签', rect: '矩形', ellipse: '椭圆', diamond: '菱形', line: '直线', arrow: '箭头', draw: '笔迹',
 };
 

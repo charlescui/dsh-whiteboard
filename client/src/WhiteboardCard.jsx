@@ -64,6 +64,10 @@ export function WhiteboardCard({ sessionId, client, t, inputActions, useInput, u
   }, [client]);
 
   useEffect(() => {
+    client.observeSession(sessionRunning);
+  }, [client, sessionRunning]);
+
+  useEffect(() => {
     if (phase !== 'plain' || pendingVoiceRef.current.length === 0 || !inputActions) return;
     const combined = pendingVoiceRef.current.splice(0).join('\n');
     const current = draftRef.current;

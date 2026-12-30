@@ -112,13 +112,7 @@
   position: fixed;
   inset: 0;
   z-index: 2200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.46);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-app-region: no-drag;
   color: var(--dsw-alias-label-primary, #111827);
   font-family: inherit;
   font-size: 13px;
@@ -127,18 +121,13 @@
 }
 
 .dsh-wb-dialog {
-  width: min(1480px, calc(100vw - 32px));
-  height: min(920px, calc(100vh - 32px));
-  height: min(920px, calc(100dvh - 32px));
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l2, #cbd5e1) 72%, transparent);
   background: var(--dsw-alias-bg-base, #f8fafc);
-  box-shadow: 0 28px 90px rgba(15, 23, 42, 0.30), 0 2px 10px rgba(15, 23, 42, 0.14);
   outline: none;
-  animation: dsh-wb-dialog-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dsh-wb-header {
@@ -151,6 +140,82 @@
   padding: 0 14px 0 18px;
   border-bottom: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
   background: var(--dsw-alias-bg-layer-1, #ffffff);
+}
+
+/* Harness draws the desktop window buttons over its content. Keep the
+   remaining header draggable without intercepting buttons or text input. */
+html[data-platform="darwin"]:not([data-fullscreen]) .dsh-wb-dialog:not(:fullscreen) .dsh-wb-header {
+  padding-left: 92px;
+  -webkit-app-region: drag;
+}
+html[data-windows-titlebar]:not([data-fullscreen]) .dsh-wb-dialog:not(:fullscreen) .dsh-wb-header {
+  padding-right: max(158px, calc(100vw - env(titlebar-area-width, 100vw) + 12px));
+  -webkit-app-region: drag;
+}
+.dsh-wb-header :is(button, input, .dsh-wb-header-actions) {
+  -webkit-app-region: no-drag;
+}
+.dsh-wb-dialog:fullscreen .dsh-wb-header {
+  flex-basis: 46px;
+  height: 46px;
+}
+.dsh-wb-dialog:fullscreen .dsh-wb-heading-meta {
+  display: none;
+}
+/* On wide screens the live narration fits between the title and actions. */
+@media (min-width: 1200px) {
+  .dsh-wb-dialog:fullscreen {
+    display: grid;
+    grid-template-columns: minmax(150px, 17%) minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: var(--dsw-alias-bg-layer-1, #ffffff);
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-header { display: contents; }
+  .dsh-wb-dialog:fullscreen .dsh-wb-heading {
+    align-self: center;
+    padding: 0 12px 0 16px;
+  }
+  .dsh-wb-dialog:fullscreen :is(.dsh-wb-title-btn, .dsh-wb-title-input) {
+    max-width: 100%;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-live {
+    grid-area: 1 / 2;
+    align-self: center;
+    min-width: 0;
+    background: none;
+    border-bottom: 0;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-live-bar {
+    min-height: 52px;
+    padding: 6px 12px;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-live-say {
+    -webkit-line-clamp: 1;
+  }
+  .dsh-wb-dialog:fullscreen .dsh-wb-header-actions {
+    align-self: center;
+    padding: 0 14px 0 12px;
+    border-left: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
+  }
+  .dsh-wb-dialog:fullscreen :is(.dsh-wb-body, .dsh-wb-dock) { grid-column: 1 / -1; }
+  .dsh-wb-dialog:fullscreen .dsh-wb-body {
+    border-top: 1px solid var(--dsw-alias-border-l1, #e5e7eb);
+  }
+}
+.dsh-wb-fullscreen-notice {
+  position: absolute;
+  z-index: 35;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: var(--dsw-alias-label-primary, #111827);
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: 0 3px 16px #0f172a24;
+  pointer-events: none;
 }
 
 .dsh-wb-heading {
@@ -1177,10 +1242,72 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 408px);
+  pointer-events: none;
 }
 
+/* Share the existing navigation strip. Neither the canvas viewport nor the
+   composer should move when the next question starts or finishes. */
+.dsh-wb-activity {
+  --activity-accent: var(--dsw-alias-state-business-primary, #3266ce);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 510px;
+  height: 38px;
+  padding: 0 14px;
+  gap: 9px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--activity-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--activity-accent) 5%, var(--dsw-alias-bg-layer-1, #fff));
+  color: var(--activity-accent);
+  box-shadow: 0 3px 14px rgba(42, 81, 146, .11);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dsh-wb-activity[data-phase="reconnecting"],
+.dsh-wb-activity[data-phase="slowSend"],
+.dsh-wb-activity[data-phase="slowWait"] {
+  --activity-accent: var(--dsw-alias-state-warn-primary, #a56414);
+}
+.dsh-wb-activity strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.dsh-wb-activity-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.dsh-wb-activity-dots i {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: dsh-wb-thinking-dot 1.15s ease-in-out infinite;
+}
+.dsh-wb-activity-dots i:nth-child(2) { animation-delay: .14s; }
+.dsh-wb-activity-dots i:nth-child(3) { animation-delay: .28s; }
+@keyframes dsh-wb-thinking-dot {
+  0%, 58%, 100% { opacity: .38; transform: translateY(1px); }
+  28% { opacity: 1; transform: translateY(-3px); }
+}
+.dsh-wb-activity-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+}
+.dsh-wb-activity-text {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--activity-accent) 25%, transparent);
+  color: var(--dsw-alias-label-primary, #253451);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .dsh-wb-blank-btn {
+  pointer-events: auto;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2223,11 +2350,6 @@
   to { opacity: 1; }
 }
 
-@keyframes dsh-wb-dialog-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.992); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 @keyframes dsh-wb-slide-in {
   from { opacity: 0; transform: translateX(10px); }
   to { opacity: 1; transform: translateX(0); }
@@ -2263,17 +2385,6 @@
 }
 
 @media (max-width: 760px) {
-  .dsh-wb-overlay {
-    padding: 0;
-    background: rgba(15, 23, 42, 0.56);
-  }
-  .dsh-wb-dialog {
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    border-radius: 0;
-    border: 0;
-  }
   .dsh-wb-header {
     flex-basis: 54px;
     height: 54px;
@@ -2324,15 +2435,15 @@
     gap: 8px;
   }
   .dsh-wb-heading-copy {
-    max-width: calc(100vw - 200px);
+    max-width: 100%;
   }
   .dsh-wb-title-btn {
-    max-width: 42vw;
+    max-width: 100%;
     font-size: 13.5px;
   }
   .dsh-wb-title-input {
     width: 190px;
-    max-width: 40vw;
+    max-width: 100%;
   }
   .dsh-wb-rev {
     display: none;
@@ -2476,8 +2587,11 @@
   .dsh-wb-blank-nav {
     left: 10px;
     bottom: 12px;
+    max-width: calc(100% - 20px);
+    gap: 6px;
     transform: none;
   }
+  .dsh-wb-activity { font-size: 12px; height: 34px; padding: 0 10px; gap: 6px; }
   .dsh-wb-blank-btn {
     height: 34px;
     padding: 0 10px;
@@ -2537,6 +2651,10 @@
 }
 
 @media (max-width: 520px) {
+  .dsh-wb-activity-text { display: none; }
+  .dsh-wb-brand-mark { display: none; }
+  .dsh-wb-heading-meta { overflow: hidden; }
+  .dsh-wb-header-actions { gap: 3px; }
   .dsh-wb-question {
     font-size: 14px;
     gap: 8px;
@@ -2592,6 +2710,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dsh-wb-activity-dots i { animation: none; }
+  .dsh-wb-overlay,
   .dsh-wb-overlay *,
   .dsh-wb-card {
     animation-duration: 0.001ms !important;

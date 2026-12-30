@@ -1,5 +1,14 @@
 import { BLANK_AREA_GAP, BLANK_AREA_HEIGHT, BLANK_AREA_WIDTH, BOARD_HEIGHT, BOARD_WIDTH } from './constants.js';
 
+/** Keep the same world point at the center of a manually positioned viewport. */
+export function resizeView(view, before, after) {
+  return {
+    ...view,
+    tx: view.tx + (after.width - before.width) / 2,
+    ty: view.ty + (after.height - before.height) / 2,
+  };
+}
+
 /** Bounding box of all elements, or null for an empty board. */
 export function contentBounds(elements) {
   const list = Array.isArray(elements) ? elements : [];

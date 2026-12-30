@@ -1,4 +1,5 @@
 import { boardImagePlan, renderBoardImage } from './board-image.js';
+import { activityAfterLive } from './activity.js';
 
 function errorMessage(error) {
   return error instanceof Error ? error.message : String(error ?? 'Error');
@@ -30,6 +31,7 @@ export class WhiteboardClient {
       imageMode: 'auto',
       live: null,
       liveError: null,
+      activity: null,
       loading: true,
       error: null,
       syncing: false,
@@ -46,6 +48,7 @@ export class WhiteboardClient {
     this.loopToken = null;
     this.pendingMutations = 0;
     this.pendingWrites = new Set();
+    this.nextActivityId = 0;
     this.getSnapshot = this.getSnapshot.bind(this);
     this.subscribe = this.subscribe.bind(this);
   }
@@ -199,7 +202,10 @@ export class WhiteboardClient {
           this.boardPrompt = null;
           if (this.state.fastTurn) this._set({ fastTurn: false });
         }
-        if (advanced || this.state.liveError) this._set({ live, liveError: null });
+        if (advanced || this.state.liveError) {
+          const activity = activityAfterLive(this.state.activity, this.state.live, live);
+          this._set({ live, liveError: null, activity });
+        }
         since = live.revision;
         // Re-arm a normal long poll immediately. Back off only on fast empty responses.
         if (!advanced && Date.now() - requestedAt < 150) await delay(160, signal);
@@ -215,6 +221,20 @@ export class WhiteboardClient {
   canPreempt() {
     const { live } = this.state;
     return Boolean(live?.running && live.streaming && this.boardPrompt && this.boardPrompt === live.lastUserMessage);
+  }
+
+  // The Session can finish before a disconnected live feed catches up.
+  // A steer may first end the previous turn, so wait for its own live echo.
+  observeSession(running) {
+    const { activity, live, liveError } = this.state;
+    if (running === true) {
+      this.sessionActivityId = activity?.mode === 'queue' ? activity.id : null;
+    } else if (running === false && this.sessionActivityId != null) {
+      if (activity?.id === this.sessionActivityId && (!live?.running || liveError)) {
+        this._set({ activity: null });
+      }
+      this.sessionActivityId = null;
+    }
   }
 
   setQuickStart(model) {
@@ -237,13 +257,33 @@ export class WhiteboardClient {
       preview: this.state.live?.preview?.callId, previous: new Map(this.state.board?.elements.map(e => [e.id, e.updatedAt])),
     };
     this.timing = timing;
-    this._set({ firstInkMs: null });
+    const activity = {
+      id: ++this.nextActivityId,
+      start: timing.start, text: text.trim().replace(/\r\n/g, '\n').slice(0, 280),
+      mode, stage: 'sending', runId: this.state.live?.runId,
+    };
+    this._set({ firstInkMs: null, activity });
+    const failed = () => {
+      if (this.timing === timing) this.timing = null;
+      if (this.state.activity?.id === activity.id) this._set({ activity: null });
+    };
     let armed = false;
     try {
       // A question can follow pointer-up before the last pen stroke is acknowledged.
       if (this.pendingWrites.size) await Promise.all(this.pendingWrites);
       const { board, imageMode } = this.state;
       const plan = boardImagePlan(board, this.boardView, imageMode, this.sentInk);
+      // Give the sending indicator a paint before synchronous PNG encoding.
+      // Hidden windows can suspend animation frames, so bound the wait.
+      if (plan && typeof requestAnimationFrame === 'function') {
+        await new Promise(resolve => {
+          const fallback = setTimeout(resolve, 80);
+          requestAnimationFrame(() => {
+            clearTimeout(fallback);
+            setTimeout(resolve, 0);
+          });
+        });
+      }
       const image = plan ? renderBoardImage(plan, board.revision) : null;
       // Only interrupt generation we started in this board. Leave other session
       // work and active tools on Harness's ordinary next-step steering path.
@@ -258,12 +298,16 @@ export class WhiteboardClient {
         armed = false;
         this._set({ quickStart: null, fastTurn: true });
       }
-      if (result?.ok) this.boardPrompt = text.trim().slice(0, 280);
+      if (result?.ok && this.state.activity?.id === activity.id) {
+        this.boardPrompt = activity.text;
+        // Do not regress to waiting if the live feed won the race.
+        if (this.state.activity === activity) this._set({ activity: { ...activity, stage: 'waiting' } });
+      }
       if (result?.ok && imageMode !== 'off') this.sentInk = plan?.signature ?? this.sentInk;
-      if (!result?.ok && this.timing === timing) this.timing = null;
+      if (!result?.ok) failed();
       return result;
     } catch (error) {
-      if (this.timing === timing) this.timing = null;
+      failed();
       throw error;
     } finally {
       if (armed) await this._call('effort.disarm', { sessionId: this.sessionId }).catch(() => {});
@@ -289,7 +333,7 @@ export class WhiteboardClient {
       const live = await this._call('interrupt', { sessionId: this.sessionId });
       if (live && Number.isInteger(live.revision)) {
         const current = this.state.live;
-        if (!current || live.revision >= current.revision) this._set({ live });
+        if (!current || live.revision >= current.revision) this._set({ live, activity: null });
       }
       return live;
     } finally {

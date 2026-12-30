@@ -126,6 +126,17 @@ test('Host plugin wires the tool, RPC mutations, live prompt context and voice r
     assert.match(contextText, /User viewport: center \(900, 500\)/);
     assert.equal(promptContext.text({ agent: { id: 'another-session' } }), '');
 
+    const sessionId = 'figure-session';
+    const definition = { kind: 'plot', id: 'curve', range: [-3,3,-2,6], marks: [{ type: 'function', expr: 'x^2' }] };
+    const chart = await tools[0].execute({ action: 'figure', figure: definition }, { agent: { id: sessionId } });
+    assert.deepEqual(chart.elements[0].figure, definition);
+    assert.equal(chart.elements[0].scene, undefined);
+    const snapshot = await rpcHandler('state', { sessionId }, signal, owner);
+    assert.ok(snapshot.value.elements[0].scene.parts.some(p => p.points?.length > 100));
+    assert.match(promptContext.text({ agent: { id: sessionId } }), /curve.*plot.*x\^2/);
+    const activity = await rpcHandler('live.get', { sessionId }, signal, owner);
+    assert.equal(activity.value.tool.action, 'figure');
+
     result = await rpcHandler('state', { sessionId: 'host-session' }, signal, {
       principal: { kind: 'viewer' },
     });

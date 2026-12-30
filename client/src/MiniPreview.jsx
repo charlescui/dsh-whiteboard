@@ -46,6 +46,17 @@ function PreviewText({ element, color, fill, size = 30, anchor = 'start', x, y }
   ));
 }
 
+function previewParts(element) {
+  if (!element.scene) return [element];
+  const { width, height, parts } = element.scene;
+  const k = Math.min(element.w / width, element.h / height);
+  return parts.filter(part => part.weight !== 1).map((part, i) => ({
+    ...part, id: element.id + ':' + i,
+    x: element.x + part.x * k, y: element.y + part.y * k, w: part.w * k, h: part.h * k,
+    fontSize: part.fontSize * k,
+  }));
+}
+
 /** Render a bounded snapshot only when the dock preview is visible. */
 export function MiniPreview({ board }) {
   const elements = Array.isArray(board?.elements) ? board.elements.slice(-80) : [];
@@ -64,7 +75,7 @@ export function MiniPreview({ board }) {
       </defs>
       <rect x={viewX} y={viewY} width={viewW} height={viewH} rx="32" fill="var(--dsw-alias-bg-layer-2, #f8fafc)" />
       <rect x={viewX} y={viewY} width={viewW} height={viewH} rx="32" fill="url(#dsh-wb-mini-grid)" />
-      {elements.map(element => {
+      {elements.flatMap(previewParts).map(element => {
         const stroke = strokeOf(element.color);
         const soft = PALETTE[element.color]?.soft ?? PALETTE.blue.soft;
         const sticky = PALETTE[element.color]?.sticky ?? PALETTE.amber.sticky;
@@ -100,7 +111,7 @@ export function MiniPreview({ board }) {
         if (element.type === 'ellipse') {
           return (
             <g key={element.id}>
-              <ellipse cx={element.x + element.w / 2} cy={element.y + element.h / 2} rx={element.w / 2} ry={element.h / 2} fill={soft} fillOpacity=".62" stroke={stroke} strokeWidth="8" />
+              <ellipse cx={element.x + element.w / 2} cy={element.y + element.h / 2} rx={element.w / 2} ry={element.h / 2} fill={element.outline ? 'none' : soft} fillOpacity=".62" stroke={stroke} strokeWidth="8" />
               <PreviewText element={element} color={element.color} fill={textOf(element.color)} size={element.fontSize || 22} anchor="middle" x={element.x + element.w / 2} y={element.y + element.h / 2 + 8} />
             </g>
           );
@@ -123,7 +134,7 @@ export function MiniPreview({ board }) {
               strokeWidth={element.type === 'draw' ? 10 : 12}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeDasharray={element.type === 'draw' ? undefined : '24 18'}
+              strokeDasharray={element.style === 'dashed' ? '24 18' : undefined}
             />
           );
         }

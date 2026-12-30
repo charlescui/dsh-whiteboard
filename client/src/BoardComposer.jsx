@@ -50,11 +50,13 @@ export function BoardComposer({ t, client, running = false, inputActions, useInp
     if (!text || busy || (!client && !inputActions)) return;
     if (typeof client?.sendMessage === 'function' && typeof client?.sendPrompt === 'function') {
       const mode = running ? 'steer' : 'queue';
+      setNotice('');
       setSubmission(mode);
       try {
         const result = await client.sendMessage(text, mode);
         if (!result?.ok) throw new Error(result?.error || t('composer.error'));
-        setValue('');
+        // Preserve a follow-up typed while the first submission was in flight.
+        setValue(current => current === value ? '' : current);
         flash(mode === 'steer' ? t('composer.steered') : t('composer.sent'));
       } catch (error) {
         flash(t('composer.error').replace('{message}', error instanceof Error ? error.message : String(error)));

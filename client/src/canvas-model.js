@@ -1,4 +1,4 @@
-import { BOARD_HEIGHT, PALETTE, WORLD_MAX, WORLD_MIN } from './constants.js';
+import { BOARD_HEIGHT, BOARD_WIDTH, PALETTE, WORLD_MAX, WORLD_MIN } from './constants.js';
 
 export const FONT_FAMILY = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
 
@@ -212,7 +212,7 @@ function drawStroke(ctx, pts) {
 
 /** Return the leading fraction of a freehand polyline, interpolating the last segment. */
 function partialStrokePoints(points, progress) {
-  if (progress >= 1 || points.length < 3) return points;
+  if (progress >= 1 || points.length < 2) return points;
   const lengths = [];
   let total = 0;
   for (let index = 1; index < points.length; index += 1) {
@@ -254,6 +254,27 @@ export function drawElement(ctx, element, theme, { placeholder = '', placeholder
     opacity,
   };
   switch (element.type) {
+    case 'figure': {
+      if (!element.scene) break;
+      const { width, height, parts } = element.scene;
+      const k = Math.min(element.w / width, element.h / height);
+      ctx.save();
+      ctx.translate(element.x, element.y);
+      ctx.scale(k, k);
+      for (const [i, part] of parts.entries()) {
+        const progress = clamp(opacity * 1.35 - i / parts.length * .35, 0, 1);
+        if (part.halo && progress > 0) {
+          ctx.save();
+          ctx.globalAlpha = .94 * progress;
+          ctx.fillStyle = theme.paper;
+          ctx.fillRect(part.x + 3, part.y + 5, part.w - 6, part.h - 10);
+          ctx.restore();
+        }
+        drawElement(ctx, part, theme, { reveal: progress, printing: true });
+      }
+      ctx.restore();
+      break;
+    }
     case 'text': {
       if (element.lesson && !skipText) {
         drawLesson(ctx, element, theme, textColor, opacity);
@@ -308,10 +329,14 @@ export function drawElement(ctx, element, theme, { placeholder = '', placeholder
       ctx.beginPath();
       ctx.ellipse(element.x + element.w / 2, element.y + element.h / 2, element.w / 2, element.h / 2, 0, 0, Math.PI * 2);
       ctx.save();
-      ctx.globalAlpha = 0.10 * opacity;
+      ctx.globalAlpha = (element.dot ? 1 : 0.10) * opacity;
       ctx.fillStyle = color;
-      ctx.fill();
+      if (!element.outline) ctx.fill();
       ctx.restore();
+      if (element.dot) {
+        ctx.restore();
+        break;
+      }
       ctx.save();
       ctx.strokeStyle = color;
       ctx.lineWidth = 3.2;
@@ -351,21 +376,24 @@ export function drawElement(ctx, element, theme, { placeholder = '', placeholder
     }
     case 'line':
     case 'arrow': {
-      const pts = absolutePoints(element);
+      const pts = partialStrokePoints(absolutePoints(element), opacity);
       if (pts.length < 2) break;
-      const [start, end] = pts;
-      const tipX = start[0] + (end[0] - start[0]) * opacity;
-      const tipY = start[1] + (end[1] - start[1]) * opacity;
+      const end = pts.at(-1);
+      let last = pts.length - 2;
+      while (last >= 0 && pts[last][0] === end[0] && pts[last][1] === end[1]) last--;
+      if (last < 0) break;
+      const start = pts[last];
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.lineWidth = 3.6;
+      ctx.lineWidth = element.weight ?? 3.6;
+      if (element.weight === 1) ctx.globalAlpha = .32;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.setLineDash(element.style === 'dashed' ? [12, 9] : []);
       ctx.beginPath();
-      ctx.moveTo(start[0], start[1]);
-      ctx.lineTo(tipX, tipY);
+      ctx.moveTo(...pts[0]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(...pts[i]);
       ctx.stroke();
       if (element.type === 'arrow' && opacity > 0.88) {
         ctx.globalAlpha = clamp((opacity - 0.88) / 0.12, 0, 1);
@@ -502,6 +530,13 @@ export function resizeBox(original, handle, point) {
   if (handle.includes('e')) right = clamp(point.x, left + minW, WORLD_MAX);
   if (handle.includes('n')) top = clamp(point.y, WORLD_MIN, bottom - minH);
   if (handle.includes('s')) bottom = clamp(point.y, top + minH, WORLD_MAX);
+  if (original.type === 'figure') {
+    const k = clamp(Math.min(/[ew]/.test(handle) ? (right - left) / original.w : Infinity,
+      /[ns]/.test(handle) ? (bottom - top) / original.h : Infinity),
+      Math.max(minW / original.w, minH / original.h), Math.min(BOARD_WIDTH / original.w, BOARD_HEIGHT / original.h));
+    const w = original.w * k, h = original.h * k;
+    return { x: handle.includes('w') ? right - w : left, y: handle.includes('n') ? bottom - h : top, w, h };
+  }
   return { x: left, y: top, w: right - left, h: bottom - top };
 }
 

@@ -3,6 +3,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { BoardExport } from './BoardExport.jsx';
+import { BoardActivity, useActivityPhase } from './BoardActivity.jsx';
 import { COLOR_KEYS, PALETTE, TOOLS } from './constants.js';
 import { Icon } from './icons.jsx';
 import { WhiteboardCanvas } from './WhiteboardCanvas.jsx';
@@ -40,6 +41,9 @@ export function WhiteboardOverlay({
   const [zoomScale, setZoomScale] = useState(0.5);
   const [showSettings, setShowSettings] = useState(false);
   const [showMemory, setShowMemory] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenNotice, setFullscreenNotice] = useState('');
+  const fullscreenPending = useRef(false);
   const [exportSnapshot, setExportSnapshot] = useState(null);
   const [liveExpanded, setLiveExpanded] = useState(false);
   const [interrupting, setInterrupting] = useState(false);
@@ -59,6 +63,37 @@ export function WhiteboardOverlay({
   const memoryCopyTimerRef = useRef(null);
   const viewReportTimerRef = useRef(null);
   const lastReportedViewRef = useRef({ region: -1, scale: 0 });
+
+  // Only enter on a direct gesture. The browser also exits on its own
+  // (Escape, changing tabs or removing the board from the document).
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const sync = () => setFullscreen(document.fullscreenElement === dialog);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreenNotice) return;
+    const timer = setTimeout(() => setFullscreenNotice(''), 4200);
+    return () => clearTimeout(timer);
+  }, [fullscreenNotice]);
+
+  const toggleFullscreen = async () => {
+    const dialog = dialogRef.current;
+    if (!dialog || fullscreenPending.current) return;
+    const exiting = document.fullscreenElement === dialog;
+    fullscreenPending.current = true;
+    setFullscreenNotice('');
+    try {
+      if (exiting) await document.exitFullscreen();
+      else await dialog.requestFullscreen({ navigationUI: 'hide' });
+    } catch {
+      setFullscreenNotice(exiting ? 'board.exitFullscreenHint' : 'board.fullscreenHint');
+    } finally {
+      fullscreenPending.current = false;
+    }
+  };
 
   const commit = useCallback(async (ops, undoOps, redoOps) => {
     try {
@@ -143,12 +178,12 @@ export function WhiteboardOverlay({
     if (!view || !Number.isFinite(view.cx) || !Number.isFinite(view.cy)) return;
     client.boardView = view;
     const last = lastReportedViewRef.current;
+    if (viewReportTimerRef.current) clearTimeout(viewReportTimerRef.current);
     if (last
       && Math.abs((last.cx ?? 0) - view.cx) < 1
       && Math.abs((last.cy ?? 0) - view.cy) < 1
       && Math.abs((last.width ?? 0) - (view.width ?? 0)) < 1
       && Math.abs((last.height ?? 0) - (view.height ?? 0)) < 1) return;
-    if (viewReportTimerRef.current) clearTimeout(viewReportTimerRef.current);
     viewReportTimerRef.current = setTimeout(() => {
       viewReportTimerRef.current = null;
       lastReportedViewRef.current = view;
@@ -331,7 +366,7 @@ export function WhiteboardOverlay({
     const undos = [];
     const redos = [];
     for (const element of board.elements) {
-      if (!wanted.has(element.id) || element.color === next) continue;
+      if (!wanted.has(element.id) || element.color === next || element.type === 'figure') continue;
       ops.push({ type: 'update', id: element.id, patch: { color: next } });
       undos.push({ type: 'update', id: element.id, patch: { color: element.color } });
       redos.push({ type: 'update', id: element.id, patch: { color: next } });
@@ -379,7 +414,7 @@ export function WhiteboardOverlay({
 
   useEffect(() => {
     const onKeyDown = event => {
-      if (exportSnapshot) return;
+      if (exportSnapshot || event.defaultPrevented || event.isComposing) return;
       const target = event.target;
       if (showSettings && event.key === 'Escape') {
         event.preventDefault();
@@ -389,6 +424,11 @@ export function WhiteboardOverlay({
       if (showMemory && event.key === 'Escape') {
         event.preventDefault();
         closeMemory();
+        return;
+      }
+      if (event.key === 'Escape' && (fullscreen || event.repeat)) {
+        event.preventDefault();
+        if (!event.repeat && document.fullscreenElement === dialogRef.current) void toggleFullscreen();
         return;
       }
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
@@ -421,6 +461,11 @@ export function WhiteboardOverlay({
         return;
       }
       if (modifier || event.altKey) return;
+      if (event.key.toLowerCase() === 'f' && !event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat) void toggleFullscreen();
+        return;
+      }
       const matched = TOOLS.find(item => item.key === event.key.toLowerCase());
       if (matched) {
         event.preventDefault();
@@ -431,11 +476,17 @@ export function WhiteboardOverlay({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
+  const progress = useActivityPhase(client, live, running, interrupting);
   if (!board) return null;
 
-  const preview = live?.preview?.revision === board.revision ? live.preview : null;
+  const { activity } = client.state;
+  const pending = activity && activity.stage !== 'active';
+  // An existing drawing often has a completed answer or a question in its
+  // live feed. Hide that stale status as soon as the next submission starts.
+  const visibleLive = pending ? { phase: 'thinking', lastUserMessage: activity.text } : live;
+  const preview = visibleLive?.preview?.revision === board.revision ? visibleLive.preview : null;
   const isEmpty = board.elements.length === 0;
-  const showNext = live?.reading || (!running && client.sendPrompt && (live?.question || live?.paused || board.elements.at(-1)?.lesson));
+  const showNext = !pending && (live?.reading || (!running && client.sendPrompt && (live?.question || live?.paused || board.elements.at(-1)?.lesson)));
   const history = historyRef.current;
   const selectedColors = selection.length > 0
     ? [...new Set(board.elements.filter(element => selection.includes(element.id)).map(element => element.color))]
@@ -459,13 +510,9 @@ export function WhiteboardOverlay({
     }
   }
 
+  const fullscreenLabel = t(fullscreen ? 'board.exitFullscreen' : 'board.fullscreen');
   return createPortal(
-    <div
-      className="dsh-wb-overlay"
-      onMouseDown={event => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
+    <div className="dsh-wb-overlay">
       <section
         ref={dialogRef}
         className="dsh-wb-dialog"
@@ -561,6 +608,17 @@ export function WhiteboardOverlay({
                 <Icon name="redo" size={18} />
               </button>
             </div>
+            <button
+              type="button"
+              className="dsh-wb-header-btn dsh-wb-fullscreen-btn"
+              onClick={toggleFullscreen}
+              aria-label={fullscreenLabel}
+              aria-keyshortcuts="F"
+              title={`${fullscreenLabel} · F`}
+            >
+              <Icon name={fullscreen ? 'shrink' : 'expand'} size={16} />
+              <span>{fullscreenLabel}</span>
+            </button>
             <button type="button" className="dsh-wb-icon-btn dsh-wb-close-btn" onClick={onClose} aria-label={t('board.close')} title={t('board.close')}>
               <Icon name="close" size={19} />
             </button>
@@ -569,7 +627,8 @@ export function WhiteboardOverlay({
 
         <LiveTeacher
           t={t}
-          live={live}
+          live={visibleLive}
+          progress={progress}
           client={client}
           preview={preview}
           onAdvance={showNext ? () => advance() : null}
@@ -583,6 +642,7 @@ export function WhiteboardOverlay({
         />
 
         <div className="dsh-wb-body" onPointerDown={() => setLiveExpanded(false)}>
+          {fullscreenNotice && <div className="dsh-wb-fullscreen-notice" role="status">{t(fullscreenNotice)}</div>}
           <aside className="dsh-wb-toolbar" role="toolbar" aria-label={t('board.toolbar.aria')} aria-orientation="vertical">
             <div className="dsh-wb-tool-list">
               {TOOLS.map(item => (
@@ -663,9 +723,9 @@ export function WhiteboardOverlay({
           {isEmpty && !preview && (
             <div className="dsh-wb-empty" aria-hidden="true">
               <div className="dsh-wb-empty-orb"><Icon name="sparkle" size={24} /></div>
-              <h2>{running ? t('live.prompt') : t('board.empty.title')}</h2>
-              <p>{running ? live?.lastUserMessage || t('live.thinkingHint') : t('board.empty.hint')}</p>
-              {!running && <span className="dsh-wb-empty-kbd">{t('board.empty.kbd')}</span>}
+              <h2>{progress ? t('activity.' + progress) : running ? t('live.prompt') : t('board.empty.title')}</h2>
+              <p>{progress || running ? visibleLive?.lastUserMessage || t('live.thinkingHint') : t('board.empty.hint')}</p>
+              {!progress && !running && <span className="dsh-wb-empty-kbd">{t('board.empty.kbd')}</span>}
             </div>
           )}
 
@@ -690,6 +750,7 @@ export function WhiteboardOverlay({
           </div>
 
           <div className="dsh-wb-blank-nav" role="group" aria-label={t('canvas.nav')}>
+            {progress && <BoardActivity key={activity.id} activity={activity} phase={progress} t={t} />}
             <button
               type="button"
               className="dsh-wb-blank-btn"
@@ -780,7 +841,7 @@ export function WhiteboardOverlay({
         </div>
 
         <footer onFocus={() => setLiveExpanded(false)} className="dsh-wb-dock" aria-label={t('composer.dock')}>
-          {live?.question && !live.paused && (
+          {visibleLive?.question && !visibleLive.paused && (
             <div className="dsh-wb-question">
               <strong>{t('live.try')}</strong>
               <span role="status">{live.question}</span>
